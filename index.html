@@ -11059,4 +11059,79 @@ window.renderStockOnly=renderStockOnly;
 })();
 </script>
 
+
+<script>
+/* HR ease simplification: 3 closed cards; employee file arrow sections, one at a time */
+(function(){
+let hrOpen=null,empSecOpen=null;const L4=(en,ar)=>lang==='ar'?ar:en;
+const arrow='<span class="ease-acc-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>';
+window.hrToggle=function(key){hrOpen=hrOpen===key?null:key;
+ document.querySelectorAll(".hr-stack .ease-acc").forEach(card=>{const open=card.dataset.hrSection===hrOpen;
+  card.classList.toggle("open",open);
+  const h=card.querySelector(".ease-acc-head"),b=card.querySelector(".ease-acc-body");
+  if(h)h.setAttribute("aria-expanded",String(open)); if(b)b.inert=!open;});};
+function hrCard(key,title,summary,body){const open=hrOpen===key;
+ return `<article class="card ease-acc${open?" open":""}" data-hr-section="${key}">
+ <button type="button" class="ease-acc-head" aria-expanded="${open}" aria-controls="hr-${key}-body" onclick="hrToggle('${key}')">
+ <span class="ease-acc-main"><h3>${title}</h3><span class="ease-acc-summary">${summary}</span></span>${arrow}</button>
+ <div class="ease-acc-body" id="hr-${key}-body" ${open?"":"inert"}><div class="ease-acc-inner">${body}</div></div></article>`;}
+renderEmployeesView=function(){
+ const active=O().employees.filter(e=>e.status!=="archived");
+ const list=filteredEmployees();
+ const alertRows=active.flatMap(e=>employeeWarnings(e).map(w=>({e,w})));
+ const owed=active.reduce((sum,e)=>sum+Math.max(0,employeeBalance(e).balance),0);
+ const canSalary=canSeeSalaryDetails();
+ const card1=hrCard("employees",L4("Employees","الموظفون"),
+  `${L4("Employees","الموظفون")} <b>${active.length}</b> · ${aa("active")} <b>${active.filter(e=>e.status==="active").length}</b> · ${aa("onLeave")} <b>${active.filter(e=>e.status==="onLeave").length}</b>`,
+  `<div class="row-actions" style="margin:6px 0 14px"><button class="btn small" onclick="employeeForm()">${aa("addEmployee")}</button></div>
+   <div class="toolbar wrap"><input class="input grow" placeholder="${aa("searchEmployees")}" value="${esc(empSearch)}" oninput="empSearch=this.value;renderEmployeesOnly()">
+   <select class="select" onchange="empStatus=this.value;render()"><option value="all">${aa("allEmployees")}</option><option value="active" ${empStatus==="active"?"selected":""}>${aa("active")}</option><option value="onLeave" ${empStatus==="onLeave"?"selected":""}>${aa("onLeave")}</option><option value="archived" ${empStatus==="archived"?"selected":""}>${aa("archived")}</option><option value="left" ${empStatus==="left"?"selected":""}>${aa("left")}</option></select></div>
+   <div id="employeesGrid" class="grid g2">${list.length?list.map(employeeCard).join(""):`<article class="card empty">${aa("noRecords")}</article>`}</div>`);
+ const card2=hrCard("alerts",L4("Document alerts","تنبيهات المستندات"),
+  `${L4("Alerts needing action","تنبيهات تحتاج إجراء")} <b>${alertRows.length}</b>`,
+  alertRows.length?alertRows.map(({e,w})=>`<div class="record-row"><div><b>${esc(e.name)}</b><div class="record-meta">${esc(e.role)} · ${esc(e.department)}</div></div><div style="text-align:end"><span class="pill ${w.cls}">⚠ ${esc(w.label)} · ${esc(w.detail)}</span><div class="row-actions" style="justify-content:flex-end;margin-top:9px"><button class="btn small ghost" onclick="employeeDetail('${e.id}')">${aa("openFile")}</button></div></div></div>`).join("")
+   :`<div class="empty">${L4("No document or contract alerts.","لا توجد تنبيهات مستندات أو عقود.")}</div>`);
+ const card3=hrCard("entitlements",L4("Entitlements","المستحقات"),
+  `${L4("Total owed to employees","إجمالي المستحق للموظفين")} <b>${canSalary?cur(owed):"•••"}</b>`,
+  `<p class="muted" style="margin:6px 0 12px">${aa("balanceFormula")}</p>`+
+  (active.length?active.map(e=>{const bal=employeeBalance(e);
+    return `<div class="record-row"><div><b>${esc(e.name)}</b><div class="record-meta">${bal.balance>0?aa("owedToEmployee"):bal.balance<0?aa("employeeOwes"):aa("balanced")}</div></div><div style="text-align:end"><b>${canSalary?cur(Math.abs(bal.balance)):"•••"}</b><div class="row-actions" style="justify-content:flex-end;margin-top:9px"><button class="btn small ghost" onclick="employeeDetail('${e.id}')">${aa("openFile")}</button></div></div></div>`}).join("")
+   :`<div class="empty">${aa("noRecords")}</div>`));
+ return `<div class="section-head"><div><h3>${aa("hrTitle")}</h3><p>${aa("hrCopy")}</p></div></div>
+ <div class="ease-stack hr-stack">${card1}${card2}${card3}</div>`;};
+window.renderEmployeesView=renderEmployeesView;renderEmployeesSectionView=renderEmployeesView;
+/* employee file: wrap each h4 section into a closed arrow card */
+window.empSecToggle=function(key){empSecOpen=empSecOpen===key?null:key;
+ document.querySelectorAll("#drawerBox .emp-sec").forEach(card=>{const open=card.dataset.empSection===empSecOpen;
+  card.classList.toggle("open",open);
+  const h=card.querySelector(".ease-acc-head"),b=card.querySelector(".ease-acc-body");
+  if(h)h.setAttribute("aria-expanded",String(open)); if(b)b.inert=!open;});};
+const _detail=employeeDetail;
+employeeDetail=function(id){
+ empSecOpen=null;_detail(id);
+ const box=document.querySelector("#drawerBox");if(!box)return;
+ const heads=[...box.querySelectorAll(":scope > h4")];
+ if(!heads.length)return;
+ const stack=document.createElement("div");stack.className="ease-stack emp-stack";
+ heads[0].before(stack);
+ heads.forEach((h,i)=>{
+  const key="sec"+i,title=h.textContent.trim();
+  const nodes=[];let n=h.nextSibling;
+  while(n&&!(n.nodeType===1&&n.tagName==="H4")){const next=n.nextSibling;
+   /* final Edit/Close action row stays outside sections */
+   if(i===heads.length-1&&n.nodeType===1&&n.classList.contains("row-actions")&&n.querySelector('[onclick^="employeeForm"]'))break;
+   nodes.push(n);n=next;}
+  const card=document.createElement("article");
+  card.className="card ease-acc emp-sec";card.dataset.empSection=key;
+  card.innerHTML=`<button type="button" class="ease-acc-head" aria-expanded="false" aria-controls="emp-${key}-body" onclick="empSecToggle('${key}')"><span class="ease-acc-main"><h3></h3></span>${arrow}</button><div class="ease-acc-body" id="emp-${key}-body" inert><div class="ease-acc-inner"></div></div>`;
+  card.querySelector("h3").textContent=title;
+  const inner=card.querySelector(".ease-acc-inner");
+  nodes.forEach(node=>inner.appendChild(node));
+  stack.appendChild(card);h.remove();
+ });
+};
+window.employeeDetail=employeeDetail;
+})();
+</script>
+
 </body></html>
