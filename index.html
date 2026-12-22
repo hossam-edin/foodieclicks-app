@@ -11167,7 +11167,7 @@ window.employeeDetail=employeeDetail;
 <script>
 /* Real Supabase auth (Phase 1): account, restaurant membership and invites
    are real and server-enforced. Operational sections still use the clearly
-   labelled sample workspace until their data phases migrate; demo entry is
+   empty own workspace until their data phases migrate; demo entry is
    a separate explicit choice and never uses a real session. */
 (function(){
 "use strict";
@@ -11204,7 +11204,7 @@ const TEXT={
  generic:["Something went wrong. Please try again.","حدث خطأ. يرجى المحاولة مرة أخرى."],
  inviteBad:["This invitation could not be accepted. Sign in with the invited email, or ask the owner for a new link.","تعذّر قبول هذه الدعوة. سجّل الدخول بالبريد المدعو، أو اطلب رابطًا جديدًا من المالك."],
  inviteDone:["Invitation accepted. Welcome to the restaurant.","قُبلت الدعوة. مرحبًا بك في المطعم."],
- realFoot:["Real account · sample workspace data until each section migrates.","حساب حقيقي · بيانات مساحة العمل تجريبية حتى ينتقل كل قسم."],
+ realFoot:["Real account · your own workspace; sections start empty until each migrates.","حساب حقيقي · مساحة عملك الخاصة؛ تبدأ الأقسام فارغة حتى ينتقل كل قسم."],
  demoFoot:["Demo version with sample data.","نسخة تجريبية ببيانات تجريبية."],
  restaurant:["Restaurant","المطعم"],demoRestaurant:["Demo restaurant","مطعم تجريبي"],logout:["Log out","تسجيل الخروج"],
  creating:["Creating your restaurant…","جارٍ إنشاء مطعمك…"],createFailed:["Your restaurant could not be created yet. Press Enter my dashboard to try again.","تعذّر إنشاء مطعمك بعد. اضغط «الدخول إلى لوحة التحكم» للمحاولة مرة أخرى."]
@@ -11747,8 +11747,8 @@ async function loadReal(membership){
   if(typeof CARTS!=="undefined"&&!CARTS[tenantId])CARTS[tenantId]=[];
   realLoaded=true;
   const foot=document.querySelector(".side-foot");
-  if(foot)foot.textContent=L("Real account · menu & orders are live; other sections still sample data.",
-    "حساب حقيقي · القائمة والطلبات مباشرة، وبقية الأقسام ما زالت بيانات تجريبية.")
+  if(foot)foot.textContent=L("Real account · menu & orders are live; other sections start empty until they migrate.",
+    "حساب حقيقي · القائمة والطلبات مباشرة، وبقية الأقسام تبدأ فارغة حتى تنتقل إلى الخادم.")
     +(FC_AUTH.session&&FC_AUTH.session.user?" · "+FC_AUTH.session.user.email:"");
   /* First dish from onboarding into an empty real menu. */
   if(pendingFirstDish&&!R().categories.length){
