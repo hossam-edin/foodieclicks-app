@@ -1313,7 +1313,15 @@ html[data-theme="dark"] .login-box{background:rgba(4,12,23,.74)}@media(max-width
   .login-copy p{font-size:15.5px;margin-top:16px}
   .login-copy p:before{margin-bottom:12px}.login-box{padding:20px 26px}
   .login-box .wordmark{height:42px;margin-bottom:12px}.login-box p{margin-bottom:12px}}@media(prefers-reduced-motion:reduce){.login-video video{animation:none}}
-.lang-seg{display:inline-flex;align-items:center;gap:6px}.lang-seg .lang-opt{background:none;border:0;color:inherit;font:inherit;font-weight:500;cursor:pointer;padding:6px 4px;opacity:.65}.lang-seg .lang-opt.on{opacity:1;text-decoration:underline;text-underline-offset:4px}.login-box .lang-seg{align-self:flex-end;color:#fff;margin-bottom:8px}</style>
+.lang-seg{display:inline-flex;align-items:center;gap:6px}.lang-seg .lang-opt{background:none;border:0;color:inherit;font:inherit;font-weight:500;cursor:pointer;padding:6px 4px;opacity:.65}.lang-seg .lang-opt.on{opacity:1;text-decoration:underline;text-underline-offset:4px}.login-box .lang-seg{align-self:flex-end;color:#fff;margin-bottom:8px}.auth-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 16px;padding:5px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.07)}
+.auth-tabs button{border:0;border-radius:999px;padding:9px 6px;background:transparent;color:#dbe6f2;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:40px}
+.auth-tabs button.on{background:var(--amber);color:#172033}
+.auth-status{display:none;margin:0 0 14px;padding:11px 13px;border-radius:13px;font-size:13.5px;line-height:1.55;background:rgba(255,255,255,.1);color:#fff}
+.auth-status.show{display:block}.auth-status.error{background:rgba(220,70,70,.2);border:1px solid rgba(255,140,140,.35)}
+.auth-status.success{background:rgba(70,190,120,.18);border:1px solid rgba(120,230,170,.35)}
+.auth-divider{height:1px;background:rgba(255,255,255,.18);margin:18px 0 8px}
+.login-box .btn:disabled{opacity:.65;cursor:wait}
+</style>
 
 <style id="onboarding-style">
 /* First-time onboarding (2026-12-21): create profile before dashboard. */
@@ -7286,15 +7294,24 @@ new MutationObserver(records=>{
     <h1 data-i18n="loginTitle">From the table to the back office.</h1>
     <p data-i18n="loginCopy">Menu, ordering, accounting, staff, suppliers and inventory — one platform for the whole restaurant.</p>
     </div></div>
-    <div class="login-panel"><form class="login-box" id="loginForm" novalidate onsubmit="return enterDemo(event)">
+    <div class="login-panel"><form class="login-box" id="loginForm" novalidate onsubmit="return fcAuthSubmit(event)">
     <div class="lang-seg" id="langSegLogin" role="group" aria-label="Language"><button type="button" class="lang-opt" data-set-lang="en">EN</button><span aria-hidden="true">|</span><button type="button" class="lang-opt" data-set-lang="ar">العربية</button></div><img class="wordmark" data-asset="assets/wordmark.png" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="FOODIECLICKS">
-    <div class="eyebrow" data-i18n="welcome">Welcome back</div><h2 data-i18n="signIn">Sign in to your restaurant</h2>
-    <p data-i18n="signInCopy">Demo version with sample data.</p>
-    <div class="field"><label data-i18n="email">Email</label><input type="email" value="demo@foodieclicks-in.com" autocomplete="email"></div>
-    <div class="field"><label data-i18n="password">Password</label><input type="password" value="demo-password" autocomplete="current-password"></div>
-    <button class="btn amber" type="button" onclick="enterDemo(event)" data-i18n="enterDemo">Enter demo</button>
+    <div class="eyebrow" data-i18n="welcome">Welcome back</div><h2 id="authTitle">Sign in</h2>
+    <p id="authCopy">Sign in with your real Foodieclicks account.</p>
+    <div class="auth-tabs" role="tablist" aria-label="Account">
+      <button type="button" id="authTabSignin" data-auth-mode="signin" onclick="fcAuthMode('signin')">Sign in</button>
+      <button type="button" id="authTabSignup" data-auth-mode="signup" onclick="fcAuthMode('signup')">Create account</button>
+      <button type="button" id="authTabForgot" data-auth-mode="forgot" onclick="fcAuthMode('forgot')">Forgot password</button>
+    </div>
+    <div class="auth-status" id="authStatus" role="status" aria-live="polite"></div>
+    <div class="field" id="authNameField" style="display:none"><label id="authNameLabel" for="authName">Your name</label><input id="authName" type="text" autocomplete="name"></div>
+    <div class="field"><label id="authEmailLabel" for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" dir="ltr"></div>
+    <div class="field" id="authPasswordField"><label id="authPasswordLabel" for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password"></div>
+    <button class="btn amber" id="authPrimary" type="submit">Sign in</button>
+    <div class="auth-divider"><span></span></div>
+    <button class="btn ghost" type="button" id="authDemoBtn" onclick="fcEnterDemo(event)">Explore the demo</button>
     <button class="btn ghost onboarding-preview-btn" type="button" id="onboardingPreviewBtn" onclick="previewOnboarding(event)">See first-time setup</button>
-    <div class="demo-note" data-i18n="demoNote">Switching the demo restaurant changes every number, menu and order.</div>
+    <div class="demo-note" id="authDemoNote">Demo only: sample restaurants and sample numbers. It does not use your real account.</div>
   </form></div>
   </div>
 </section>
@@ -7311,12 +7328,12 @@ function enterDemo(e){if(e)e.preventDefault();var v=document.getElementById('log
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
   </div>
-  <div class="tenant-box"><label data-i18n="activeRestaurant">Demo restaurant</label>
-    <select id="tenantSelect" aria-label="Demo restaurant"></select>
+  <div class="tenant-box"><label data-i18n="activeRestaurant">Restaurant</label>
+    <select id="tenantSelect" aria-label="Restaurant"></select>
     <div class="isolation" id="isolationText"></div>
   </div>
   <nav id="mainNav"></nav>
-  <div class="side-foot" data-i18n="sideFoot">Demo version with sample data.</div>
+  <div class="side-foot">Demo version with sample data.</div><button class="btn ghost" type="button" id="fcLogoutBtn" onclick="fcLogout()" style="width:100%;margin-top:10px">Log out</button>
 </aside>
 <main>
   <div class="topbar"><div><div class="eyebrow" id="topEyebrow"></div><h2 id="topTitle"></h2></div>
@@ -7330,8 +7347,8 @@ function enterDemo(e){if(e)e.preventDefault();var v=document.getElementById('log
 <div class="drawer-wrap" id="drawerWrap"><aside class="drawer" id="drawerBox" style="position:absolute;height:100%"></aside></div>
 <script>
 const I18N={
-en:{loginEyebrow:"One platform for the whole restaurant",loginSlogan:"Perfect DINING Flow",loginTitle:"From the table to the back office.",loginCopy:"Menu, ordering, accounting, staff, suppliers and inventory — one platform for the whole restaurant.",welcome:"Welcome back",signIn:"Sign in to your restaurant",signInCopy:"Demo version with sample data.",email:"Email",password:"Password",enterDemo:"Enter demo",demoNote:"Switching the demo restaurant changes every number, menu and order.",activeRestaurant:"Demo restaurant",sideFoot:"Demo version with sample data.",dashboard:"Dashboard",menu:"Categories & items",publicMenu:"Public menu",orders:"Orders",accounting:"Accounting",operations:"Employees / HR",plans:"Plans & admin",today:"Today at a glance",revenue:"Revenue today",ordersToday:"Orders today",avgOrder:"Average order",lowStock:"Low-stock items",liveOrders:"Live orders",viewAll:"View all",salesMix:"Sales mix",topItems:"Top items",menuTitle:"Menu management",menuCopy:"Categories, dishes, prices and availability for this restaurant only.",all:"All",addItem:"＋ Add item",available:"Available",paused:"Paused",publicTitle:"Guest menu preview",publicCopy:"What the guest sees after scanning this restaurant’s QR code.",add:"Add",cart:"Your order",items:"items",sendOrder:"Send order",ordersTitle:"Orders",ordersCopy:"New, preparing and ready orders for your restaurant.",advance:"Advance status",table:"Table",accountingTitle:"Accounting overview",accountingCopy:"A calm daily view of revenue, supplier payments, salaries and cash movement.",income:"Income this month",supplierPayments:"Supplier payments",salaries:"Salaries & advances",net:"Estimated net",recent:"Recent records",date:"Date",record:"Record",type:"Type",amount:"Amount",operationsTitle:"Employees / HR",operationsCopy:"Private employee files, documents and entitlements — separate from stock control.",employees:"Employees / HR",role:"Role",status:"Status",active:"Active",leave:"On leave",stock:"Inventory",item:"Item",qty:"Quantity",threshold:"Alert at",plansTitle:"Plans & admin boundary",plansCopy:"Restaurant users see their plan. Platform administration stays behind a separate, audited boundary.",current:"Current plan",growth:"Growth",growthCopy:"Menu, orders, accounting, stock and team tools for a busy restaurant.",pro:"Pro",proCopy:"Everything in Growth, plus advanced reports, AI tools and multi-branch controls.",adminTitle:"Platform admin is separate",adminCopy:"Support access is never silent: it requires a reason, a time limit and an audit record. Restaurant data does not open just because someone is an admin.",requestAccess:"Request access",isolated:"Your restaurant",onlyData:"Demo version with sample data.",switched:"Workspace switched. All visible data changed with the restaurant.",added:"Demo item added to this restaurant only.",cartAdded:"Added to the guest demo order.",orderSent:"Demo order sent to this restaurant’s order board.",statusUpdated:"Order status updated.",support:"Demo support request recorded. No data was opened.",aed:"AED",featured:"Featured",categories:"categories",dishes:"dishes",qr:"QR menu",scan:"Scan. Order. Done."},
-ar:{loginEyebrow:"منصة واحدة لمطعمك بالكامل",loginSlogan:"ضيافة بانسيابية مثالية",loginTitle:"من الطاولة إلى إدارة المطعم.",loginCopy:"القائمة والطلبات والمحاسبة والموظفون والموردون والمخزون — منصة واحدة لمطعمك بالكامل.",welcome:"مرحبًا بعودتك",signIn:"سجّل الدخول إلى مطعمك",signInCopy:"نسخة تجريبية ببيانات وهمية.",email:"البريد الإلكتروني",password:"كلمة المرور",enterDemo:"دخول التجربة",demoNote:"تبديل المطعم التجريبي يغيّر كل رقم وقائمة وطلب.",activeRestaurant:"مطعم تجريبي",sideFoot:"نسخة تجريبية ببيانات وهمية.",dashboard:"لوحة التحكم",menu:"التصنيفات والأصناف",publicMenu:"القائمة العامة",orders:"الطلبات",accounting:"المحاسبة",operations:"الموظفون",plans:"الباقات والإدارة",today:"نظرة على اليوم",revenue:"إيرادات اليوم",ordersToday:"طلبات اليوم",avgOrder:"متوسط الطلب",lowStock:"أصناف منخفضة المخزون",liveOrders:"الطلبات المباشرة",viewAll:"عرض الكل",salesMix:"توزيع المبيعات",topItems:"الأصناف الأكثر طلبًا",menuTitle:"إدارة القائمة",menuCopy:"التصنيفات والأطباق والأسعار والتوفر لهذا المطعم فقط.",all:"الكل",addItem:"＋ إضافة صنف",available:"متاح",paused:"متوقف مؤقتًا",publicTitle:"معاينة قائمة الضيف",publicCopy:"ما يراه الضيف بعد مسح رمز هذا المطعم.",add:"إضافة",cart:"طلبك",items:"أصناف",sendOrder:"إرسال الطلب",ordersTitle:"الطلبات",ordersCopy:"الطلبات الجديدة وقيد التحضير والجاهزة في مطعمك.",advance:"تقديم الحالة",table:"طاولة",accountingTitle:"نظرة عامة على المحاسبة",accountingCopy:"عرض يومي هادئ للإيرادات ومدفوعات الموردين والرواتب وحركة النقد.",income:"دخل هذا الشهر",supplierPayments:"مدفوعات الموردين",salaries:"الرواتب والسُلف",net:"الصافي التقديري",recent:"أحدث السجلات",date:"التاريخ",record:"السجل",type:"النوع",amount:"المبلغ",operationsTitle:"الموظفون",operationsCopy:"ملفات الموظفين والمستندات والمستحقات خاصة، ومنفصلة عن مراقبة المخزون.",employees:"الموظفون",role:"الدور",status:"الحالة",active:"نشط",leave:"في إجازة",stock:"المخزون",item:"الصنف",qty:"الكمية",threshold:"التنبيه عند",plansTitle:"الباقات وحدود الإدارة",plansCopy:"يرى مستخدمو المطعم باقتهم، بينما تبقى إدارة المنصة خلف حد منفصل ومسجل.",current:"الباقة الحالية",growth:"باقة التطوير",growthCopy:"القائمة والطلبات والمحاسبة والمخزون وأدوات الفريق لمطعم كثير الطلبات.",pro:"باقة احتراف",proCopy:"كل ما تشمله باقة التطوير، مع تقارير متقدمة وأدوات ذكاء اصطناعي وتحكم متعدد الفروع.",adminTitle:"إدارة المنصة منفصلة",adminCopy:"وصول فريق الدعم لا يكون صامتًا أبدًا: يحتاج إلى سبب ومدة محددة وسجل تدقيق. بيانات المطعم لا تُفتح لمجرد أن الشخص مدير.",requestAccess:"طلب الوصول",isolated:"مطعمك",onlyData:"نسخة تجريبية ببيانات وهمية.",switched:"تم تبديل مساحة العمل، وتغيّرت كل البيانات الظاهرة مع المطعم.",added:"أُضيف الصنف التجريبي إلى هذا المطعم فقط.",cartAdded:"أُضيف إلى طلب الضيف التجريبي.",orderSent:"أُرسل الطلب التجريبي إلى لوحة طلبات هذا المطعم.",statusUpdated:"تم تحديث حالة الطلب.",support:"سُجل طلب الدعم التجريبي، ولم تُفتح أي بيانات.",aed:"درهم",featured:"مميز",categories:"تصنيفات",dishes:"أطباق",qr:"قائمة رمز QR",scan:"امسح. اطلب. انتهى."}};
+en:{loginEyebrow:"One platform for the whole restaurant",loginSlogan:"Perfect DINING Flow",loginTitle:"From the table to the back office.",loginCopy:"Menu, ordering, accounting, staff, suppliers and inventory — one platform for the whole restaurant.",welcome:"Welcome back",signIn:"Sign in to your restaurant",signInCopy:"Sign in with your real Foodieclicks account.",email:"Email",password:"Password",enterDemo:"Enter demo",demoNote:"Switching the demo restaurant changes every number, menu and order.",activeRestaurant:"Restaurant",sideFoot:"Demo version with sample data.",dashboard:"Dashboard",menu:"Categories & items",publicMenu:"Public menu",orders:"Orders",accounting:"Accounting",operations:"Employees / HR",plans:"Plans & admin",today:"Today at a glance",revenue:"Revenue today",ordersToday:"Orders today",avgOrder:"Average order",lowStock:"Low-stock items",liveOrders:"Live orders",viewAll:"View all",salesMix:"Sales mix",topItems:"Top items",menuTitle:"Menu management",menuCopy:"Categories, dishes, prices and availability for this restaurant only.",all:"All",addItem:"＋ Add item",available:"Available",paused:"Paused",publicTitle:"Guest menu preview",publicCopy:"What the guest sees after scanning this restaurant’s QR code.",add:"Add",cart:"Your order",items:"items",sendOrder:"Send order",ordersTitle:"Orders",ordersCopy:"New, preparing and ready orders for your restaurant.",advance:"Advance status",table:"Table",accountingTitle:"Accounting overview",accountingCopy:"A calm daily view of revenue, supplier payments, salaries and cash movement.",income:"Income this month",supplierPayments:"Supplier payments",salaries:"Salaries & advances",net:"Estimated net",recent:"Recent records",date:"Date",record:"Record",type:"Type",amount:"Amount",operationsTitle:"Employees / HR",operationsCopy:"Private employee files, documents and entitlements — separate from stock control.",employees:"Employees / HR",role:"Role",status:"Status",active:"Active",leave:"On leave",stock:"Inventory",item:"Item",qty:"Quantity",threshold:"Alert at",plansTitle:"Plans & admin boundary",plansCopy:"Restaurant users see their plan. Platform administration stays behind a separate, audited boundary.",current:"Current plan",growth:"Growth",growthCopy:"Menu, orders, accounting, stock and team tools for a busy restaurant.",pro:"Pro",proCopy:"Everything in Growth, plus advanced reports, AI tools and multi-branch controls.",adminTitle:"Platform admin is separate",adminCopy:"Support access is never silent: it requires a reason, a time limit and an audit record. Restaurant data does not open just because someone is an admin.",requestAccess:"Request access",isolated:"Your restaurant",onlyData:"Demo version with sample data.",switched:"Workspace switched. All visible data changed with the restaurant.",added:"Demo item added to this restaurant only.",cartAdded:"Added to the guest demo order.",orderSent:"Demo order sent to this restaurant’s order board.",statusUpdated:"Order status updated.",support:"Demo support request recorded. No data was opened.",aed:"AED",featured:"Featured",categories:"categories",dishes:"dishes",qr:"QR menu",scan:"Scan. Order. Done."},
+ar:{loginEyebrow:"منصة واحدة لمطعمك بالكامل",loginSlogan:"ضيافة بانسيابية مثالية",loginTitle:"من الطاولة إلى إدارة المطعم.",loginCopy:"القائمة والطلبات والمحاسبة والموظفون والموردون والمخزون — منصة واحدة لمطعمك بالكامل.",welcome:"مرحبًا بعودتك",signIn:"سجّل الدخول إلى مطعمك",signInCopy:"سجّل الدخول بحساب فودي كليكس الحقيقي.",email:"البريد الإلكتروني",password:"كلمة المرور",enterDemo:"دخول التجربة",demoNote:"تبديل المطعم التجريبي يغيّر كل رقم وقائمة وطلب.",activeRestaurant:"المطعم",sideFoot:"نسخة تجريبية ببيانات وهمية.",dashboard:"لوحة التحكم",menu:"التصنيفات والأصناف",publicMenu:"القائمة العامة",orders:"الطلبات",accounting:"المحاسبة",operations:"الموظفون",plans:"الباقات والإدارة",today:"نظرة على اليوم",revenue:"إيرادات اليوم",ordersToday:"طلبات اليوم",avgOrder:"متوسط الطلب",lowStock:"أصناف منخفضة المخزون",liveOrders:"الطلبات المباشرة",viewAll:"عرض الكل",salesMix:"توزيع المبيعات",topItems:"الأصناف الأكثر طلبًا",menuTitle:"إدارة القائمة",menuCopy:"التصنيفات والأطباق والأسعار والتوفر لهذا المطعم فقط.",all:"الكل",addItem:"＋ إضافة صنف",available:"متاح",paused:"متوقف مؤقتًا",publicTitle:"معاينة قائمة الضيف",publicCopy:"ما يراه الضيف بعد مسح رمز هذا المطعم.",add:"إضافة",cart:"طلبك",items:"أصناف",sendOrder:"إرسال الطلب",ordersTitle:"الطلبات",ordersCopy:"الطلبات الجديدة وقيد التحضير والجاهزة في مطعمك.",advance:"تقديم الحالة",table:"طاولة",accountingTitle:"نظرة عامة على المحاسبة",accountingCopy:"عرض يومي هادئ للإيرادات ومدفوعات الموردين والرواتب وحركة النقد.",income:"دخل هذا الشهر",supplierPayments:"مدفوعات الموردين",salaries:"الرواتب والسُلف",net:"الصافي التقديري",recent:"أحدث السجلات",date:"التاريخ",record:"السجل",type:"النوع",amount:"المبلغ",operationsTitle:"الموظفون",operationsCopy:"ملفات الموظفين والمستندات والمستحقات خاصة، ومنفصلة عن مراقبة المخزون.",employees:"الموظفون",role:"الدور",status:"الحالة",active:"نشط",leave:"في إجازة",stock:"المخزون",item:"الصنف",qty:"الكمية",threshold:"التنبيه عند",plansTitle:"الباقات وحدود الإدارة",plansCopy:"يرى مستخدمو المطعم باقتهم، بينما تبقى إدارة المنصة خلف حد منفصل ومسجل.",current:"الباقة الحالية",growth:"باقة التطوير",growthCopy:"القائمة والطلبات والمحاسبة والمخزون وأدوات الفريق لمطعم كثير الطلبات.",pro:"باقة احتراف",proCopy:"كل ما تشمله باقة التطوير، مع تقارير متقدمة وأدوات ذكاء اصطناعي وتحكم متعدد الفروع.",adminTitle:"إدارة المنصة منفصلة",adminCopy:"وصول فريق الدعم لا يكون صامتًا أبدًا: يحتاج إلى سبب ومدة محددة وسجل تدقيق. بيانات المطعم لا تُفتح لمجرد أن الشخص مدير.",requestAccess:"طلب الوصول",isolated:"مطعمك",onlyData:"نسخة تجريبية ببيانات وهمية.",switched:"تم تبديل مساحة العمل، وتغيّرت كل البيانات الظاهرة مع المطعم.",added:"أُضيف الصنف التجريبي إلى هذا المطعم فقط.",cartAdded:"أُضيف إلى طلب الضيف التجريبي.",orderSent:"أُرسل الطلب التجريبي إلى لوحة طلبات هذا المطعم.",statusUpdated:"تم تحديث حالة الطلب.",support:"سُجل طلب الدعم التجريبي، ولم تُفتح أي بيانات.",aed:"درهم",featured:"مميز",categories:"تصنيفات",dishes:"أطباق",qr:"قائمة رمز QR",scan:"امسح. اطلب. انتهى."}};
 const DATA={
 crispy:{id:"crispy",name:{en:"Crispy House",ar:"بيت القرمشة"},slug:"crispy-house",hero:"assets/crispy-fried-chicken.jpg",stats:{revenue:4820,orders:126,avg:38,low:3},mix:[["Chicken",72],["Burgers",18],["Sides",10]],categories:[{id:"chicken",name:{en:"Crispy chicken",ar:"الدجاج المقرمش"}},{id:"sides",name:{en:"Sides & drinks",ar:"الأطباق الجانبية والمشروبات"}}],
 items:[{id:1,cat:"chicken",img:"assets/crispy-fried-chicken.jpg",price:39,available:true,name:{en:"Signature crispy chicken",ar:"الدجاج المقرمش المميز"},desc:{en:"Golden, crunchy and served with house sauce.",ar:"ذهبي ومقرمش ويُقدّم مع صلصة المطعم الخاصة."}},{id:2,cat:"chicken",img:"assets/spicy-wings.jpg",price:34,available:true,name:{en:"Spicy glazed wings",ar:"أجنحة حارة لامعة"},desc:{en:"A warm glaze with a gentle chilli finish.",ar:"تتبيلة دافئة بلمسة حارة خفيفة."}},{id:3,cat:"sides",img:"assets/golden-fries.jpg",price:16,available:true,name:{en:"Golden fries",ar:"بطاطس ذهبية"},desc:{en:"Crisp outside, soft inside.",ar:"مقرمشة من الخارج وطرية من الداخل."}},{id:4,cat:"sides",img:"assets/iced-drink.jpg",price:14,available:false,name:{en:"Iced citrus drink",ar:"مشروب حمضيات مثلج"},desc:{en:"Bright, cold and refreshing.",ar:"منعش وبارد بنكهة حمضيات واضحة."}}],
@@ -11133,6 +11150,340 @@ employeeDetail=function(id){
  });
 };
 window.employeeDetail=employeeDetail;
+})();
+</script>
+
+<script>
+/* Real Supabase auth (Phase 1): account, restaurant membership and invites
+   are real and server-enforced. Operational sections still use the clearly
+   labelled sample workspace until their data phases migrate; demo entry is
+   a separate explicit choice and never uses a real session. */
+(function(){
+"use strict";
+const SB_URL="https://tipjdwrkxhmbydqtpyeu.supabase.co";
+const SB_KEY="sb_publishable_Ts9iepcbjL-AYdkrCyBw5A_zgTLf90u";
+const SESSION_KEY="foodieclicks-supabase-session-v1";
+const INVITE_KEY="foodieclicks-pending-invite";
+const APP_URL=location.origin+location.pathname;
+let mode="signin",busy=false,session=null,context=null,activeMembership=null,recovery=false,realPendingOnboarding=false,createdRestaurantId=null;
+const $id=id=>document.getElementById(id);
+const ar=()=>typeof lang!=="undefined"&&lang==="ar";
+const L=(en,arText)=>ar()?arText:en;
+const TEXT={
+ signin:["Sign in","تسجيل الدخول"],signup:["Create account","إنشاء حساب"],forgot:["Forgot password","نسيت كلمة المرور"],
+ welcome:["Welcome back","مرحبًا بعودتك"],createTitle:["Create your account","أنشئ حسابك"],resetTitle:["Reset your password","استعد كلمة المرور"],newPassTitle:["Choose a new password","اختر كلمة مرور جديدة"],
+ signinCopy:["Sign in with your real Foodieclicks account.","سجّل الدخول بحساب فودي كليكس الحقيقي."],
+ signupCopy:["Create your account, confirm your email, then set up your restaurant.","أنشئ حسابك، أكّد بريدك الإلكتروني، ثم جهّز مطعمك."],
+ forgotCopy:["Write your email and we will send you a reset link.","اكتب بريدك الإلكتروني وسنرسل إليك رابط الاستعادة."],
+ recoveryCopy:["Write a new password for your account.","اكتب كلمة مرور جديدة لحسابك."],
+ name:["Your name","اسمك"],email:["Email","البريد الإلكتروني"],password:["Password","كلمة المرور"],newPassword:["New password","كلمة المرور الجديدة"],
+ sendReset:["Send reset link","إرسال رابط الاستعادة"],savePassword:["Save new password","حفظ كلمة المرور الجديدة"],
+ demo:["Explore the demo","استكشف النسخة التجريبية"],demoNote:["Demo only: sample restaurants and sample numbers. It does not use your real account.","للتجربة فقط: مطاعم وأرقام تجريبية، ولا تستخدم حسابك الحقيقي."],
+ inviteNote:["You have a restaurant invitation. Sign in or create an account with the invited email to accept it.","لديك دعوة إلى مطعم. سجّل الدخول أو أنشئ حسابًا بالبريد المدعو لقبولها."],
+ checkEmail:["Check your email and confirm your account, then sign in.","راجع بريدك الإلكتروني وأكّد حسابك، ثم سجّل الدخول."],
+ resetSent:["If this email has an account, a reset link is on its way.","إذا كان لهذا البريد حساب، فسيصله رابط الاستعادة."],
+ working:["Please wait…","يرجى الانتظار…"],needFields:["Write your email and password.","اكتب البريد الإلكتروني وكلمة المرور."],
+ needEmail:["Write your email.","اكتب البريد الإلكتروني."],shortPass:["Use a password of at least 10 characters.","استخدم كلمة مرور من ١٠ أحرف على الأقل."],
+ badLogin:["Email or password is not correct.","البريد الإلكتروني أو كلمة المرور غير صحيح."],
+ confirmFirst:["Confirm your email first, then sign in.","أكّد بريدك الإلكتروني أولًا، ثم سجّل الدخول."],
+ exists:["This email already has an account. Sign in instead.","هذا البريد لديه حساب بالفعل. سجّل الدخول بدلًا من ذلك."],
+ rate:["Too many attempts. Wait a little and try again.","محاولات كثيرة. انتظر قليلًا وحاول مرة أخرى."],
+ network:["Could not reach Foodieclicks. Check your connection and try again.","تعذّر الوصول إلى فودي كليكس. تحقق من الاتصال وحاول مرة أخرى."],
+ generic:["Something went wrong. Please try again.","حدث خطأ. يرجى المحاولة مرة أخرى."],
+ inviteBad:["This invitation could not be accepted. Sign in with the invited email, or ask the owner for a new link.","تعذّر قبول هذه الدعوة. سجّل الدخول بالبريد المدعو، أو اطلب رابطًا جديدًا من المالك."],
+ inviteDone:["Invitation accepted. Welcome to the restaurant.","قُبلت الدعوة. مرحبًا بك في المطعم."],
+ realFoot:["Real account · sample workspace data until each section migrates.","حساب حقيقي · بيانات مساحة العمل تجريبية حتى ينتقل كل قسم."],
+ demoFoot:["Demo version with sample data.","نسخة تجريبية ببيانات تجريبية."],
+ restaurant:["Restaurant","المطعم"],demoRestaurant:["Demo restaurant","مطعم تجريبي"],logout:["Log out","تسجيل الخروج"],
+ creating:["Creating your restaurant…","جارٍ إنشاء مطعمك…"],createFailed:["Your restaurant could not be created yet. Press Enter my dashboard to try again.","تعذّر إنشاء مطعمك بعد. اضغط «الدخول إلى لوحة التحكم» للمحاولة مرة أخرى."]
+};
+const tx=k=>TEXT[k][ar()?1:0];
+function setStatus(msg,kind){
+ const el=$id("authStatus");if(!el)return;
+ el.textContent=msg||"";el.className="auth-status"+(msg?" show":"")+(kind?" "+kind:"");
+}
+function renderAuth(){
+ const title=$id("authTitle"),copy=$id("authCopy"),primary=$id("authPrimary"),nameField=$id("authNameField"),passField=$id("authPasswordField");
+ if(!title)return;
+ document.querySelectorAll("[data-auth-mode]").forEach(b=>{b.classList.toggle("on",b.dataset.authMode===mode);b.setAttribute("aria-selected",String(b.dataset.authMode===mode))});
+ $id("authTabSignin").textContent=tx("signin");$id("authTabSignup").textContent=tx("signup");$id("authTabForgot").textContent=tx("forgot");
+ $id("authNameLabel").textContent=tx("name");$id("authEmailLabel").textContent=tx("email");
+ $id("authPasswordLabel").textContent=recovery?tx("newPassword"):tx("password");
+ $id("authDemoBtn").textContent=tx("demo");$id("authDemoNote").textContent=sessionStorage.getItem(INVITE_KEY)?tx("inviteNote"):tx("demoNote");
+ nameField.style.display=mode==="signup"&&!recovery?"":"none";
+ passField.style.display=mode==="forgot"&&!recovery?"none":"";
+ $id("authPassword").autocomplete=recovery||mode==="signup"?"new-password":"current-password";
+ if(recovery){title.textContent=tx("newPassTitle");copy.textContent=tx("recoveryCopy");primary.textContent=tx("savePassword")}
+ else if(mode==="signup"){title.textContent=tx("createTitle");copy.textContent=tx("signupCopy");primary.textContent=tx("signup")}
+ else if(mode==="forgot"){title.textContent=tx("resetTitle");copy.textContent=tx("forgotCopy");primary.textContent=tx("sendReset")}
+ else{title.textContent=tx("signin");copy.textContent=tx("signinCopy");primary.textContent=tx("signin")}
+ primary.disabled=busy;
+}
+window.fcAuthMode=function(next){mode=next;recovery=false;setStatus("");renderAuth()};
+function saveSession(next){
+ session=next&&next.access_token?next:null;
+ try{if(session)localStorage.setItem(SESSION_KEY,JSON.stringify(session));else localStorage.removeItem(SESSION_KEY)}catch(e){}
+}
+function loadSession(){try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch(e){session=null}return session}
+async function api(path,options){
+ const opts=options||{},headers={"apikey":SB_KEY,"Content-Type":"application/json",...(opts.headers||{})};
+ if(session&&session.access_token)headers.Authorization="Bearer "+session.access_token;
+ let res;
+ try{res=await fetch(SB_URL+path,{...opts,headers})}catch(e){const err=new Error("network");err.code="network";throw err}
+ const text=await res.text();let data=null;try{data=text?JSON.parse(text):null}catch(e){data=text}
+ if(!res.ok){const err=new Error((data&&(data.msg||data.message||data.error_description||data.error))||("HTTP "+res.status));err.status=res.status;err.data=data;throw err}
+ return data;
+}
+async function refreshSession(){
+ if(!session||!session.refresh_token)return false;
+ try{const next=await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:session.refresh_token})});saveSession(next);return true}
+ catch(e){saveSession(null);return false}
+}
+async function ensureFresh(){
+ if(!session)return false;
+ const exp=session.expires_at?session.expires_at*1000:(session.expires_in?Date.now()+session.expires_in*1000:0);
+ if(exp&&exp-Date.now()<60000)return refreshSession();
+ return true;
+}
+function friendlyError(e){
+ const m=String(e&&e.message||"").toLowerCase();
+ if(e&&e.code==="network")return tx("network");
+ if(m.includes("invalid login")||m.includes("invalid credentials"))return tx("badLogin");
+ if(m.includes("email not confirmed"))return tx("confirmFirst");
+ if(m.includes("already registered")||m.includes("already exists")||m.includes("user already"))return tx("exists");
+ if(e&&e.status===429||m.includes("rate limit"))return tx("rate");
+ if(m.includes("password"))return tx("shortPass");
+ return tx("generic");
+}
+async function rpc(name,args){
+ await ensureFresh();
+ return api("/rest/v1/rpc/"+name,{method:"POST",body:JSON.stringify(args||{})});
+}
+function slugify(value){
+ return String(value||"restaurant").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48)||"restaurant";
+}
+function applyRealIdentity(){
+ if(!activeMembership)return;
+ const r=activeMembership.restaurant||{};
+ const nameEn=r.name||"My restaurant",nameAr=r.name_ar||r.name||"مطعمي";
+ if(typeof DATA!=="undefined"&&DATA[tenantId]){DATA[tenantId].name={en:nameEn,ar:nameAr};DATA[tenantId].slug=r.slug||DATA[tenantId].slug}
+ if(typeof NEXT!=="undefined"&&NEXT[tenantId]&&NEXT[tenantId].profile){
+  const p=NEXT[tenantId].profile;p.nameEn=nameEn;p.nameAr=nameAr;p.slug=r.slug||p.slug;
+  if(r.phone){p.phone=r.phone;p.whatsapp=r.phone}
+  if(r.slogan)p.tagline={en:r.slogan,ar:r.slogan};
+  if(r.address)p.address={en:r.address,ar:r.address};
+  if(r.city)p.city={en:r.city,ar:r.city};
+  if(r.logo_path)p.logo=SB_URL+"/storage/v1/object/public/restaurant-public/"+r.logo_path;
+  if(r.cover_path){p.cover=SB_URL+"/storage/v1/object/public/restaurant-public/"+r.cover_path;if(DATA[tenantId])DATA[tenantId].hero=p.cover}
+ }
+ if(typeof CURRENT_USER!=="undefined"){
+  const roleMap={owner:"owner",manager:"manager",hr_manager:"hrManager",stock_manager:"stockManager",accountant:"accountant",cashier:"cashier",viewer:"viewer"};
+  CURRENT_USER.role=roleMap[activeMembership.role]||"viewer";
+  CURRENT_USER.grants=Array.isArray(activeMembership.grants)?activeMembership.grants.slice():[];
+  CURRENT_USER.isSuperAdmin=!!(context&&context.is_platform_admin);
+  if(CURRENT_USER.isSuperAdmin)CURRENT_USER.role="platform_admin";
+  CURRENT_USER.email=session&&session.user&&session.user.email;
+  CURRENT_USER.restaurantId=r.id;
+ }
+ const label=document.querySelector('[data-i18n="activeRestaurant"]');if(label)label.textContent=tx("restaurant");
+ const foot=document.querySelector(".side-foot");if(foot)foot.textContent=tx("realFoot")+(session&&session.user?" · "+session.user.email:"");
+ const memberships=(context&&context.memberships)||[activeMembership];
+ [$id("tenantSelect"),$id("mobileTenantSelect")].forEach(sel=>{
+  if(!sel)return;sel.innerHTML="";
+  memberships.forEach(m=>{const mr=m.restaurant||{},opt=document.createElement("option");opt.value=mr.id||tenantId;opt.textContent=ar()?(mr.name_ar||mr.name||nameAr):(mr.name||nameEn);opt.selected=m===activeMembership;sel.appendChild(opt)});
+  sel.disabled=memberships.length<2;
+ });
+ const mobileLabel=$id("mobileTenantLabel");if(mobileLabel)mobileLabel.textContent=tx("restaurant");
+ const logoutBtn=$id("fcLogoutBtn");if(logoutBtn)logoutBtn.textContent=tx("logout");
+}
+function enterApp(){
+ const login=$id("login"),app=$id("app"),video=$id("loginPizzaVideo");
+ if(video)video.pause();if(login)login.style.display="none";if(app)app.style.display="block";
+ if(typeof view!=="undefined")view="dashboard";
+ if(typeof render==="function")render();
+ applyRealIdentity();
+ if(typeof render==="function")render();applyRealIdentity();
+ window.scrollTo(0,0);
+}
+async function acceptPendingInvite(){
+ const token=sessionStorage.getItem(INVITE_KEY);
+ if(!token||!session)return false;
+ try{await rpc("accept_staff_invite",{p_token:token});sessionStorage.removeItem(INVITE_KEY);if(typeof toast==="function")toast(tx("inviteDone"));return true}
+ catch(e){setStatus(tx("inviteBad"),"error");return false}
+}
+async function bootContext(){
+ if(!session)return false;
+ await ensureFresh();if(!session)return false;
+ await acceptPendingInvite();
+ context=await rpc("get_my_context",{});
+ const memberships=context&&Array.isArray(context.memberships)?context.memberships:[];
+ if(!memberships.length){startRealOnboarding();return true}
+ activeMembership=memberships[0];realPendingOnboarding=false;
+ enterApp();return true;
+}
+function blankDraft(){
+ return{step:0,draft:{logo:"",logoName:"",cover:"",coverName:"",nameEn:"",nameAr:"",slogan:"",phone:"",address:"",city:"",currency:"AED",opening:"11:00",closing:"23:30",openDays:ar()?"من الاثنين إلى الأحد":"Mon–Sun",catName:"",dishName:"",dishPrice:"",dishDesc:""}};
+}
+function startRealOnboarding(){
+ realPendingOnboarding=true;createdRestaurantId=null;
+ try{
+  localStorage.setItem("foodieclicks-prototype-onboarding-done:"+tenantId,"0");
+  if(!localStorage.getItem("foodieclicks-prototype-onboarding-draft:"+tenantId))localStorage.setItem("foodieclicks-prototype-onboarding-draft:"+tenantId,JSON.stringify(blankDraft()));
+ }catch(e){}
+ const login=$id("login");if(login)login.style.display="";
+ if(typeof window.enterDemo==="function")window.enterDemo();
+}
+async function uploadProfileImage(restaurantId,kind,dataUrl){
+ if(!dataUrl||!String(dataUrl).startsWith("data:image/"))return null;
+ const match=String(dataUrl).match(/^data:([^;]+);base64,(.*)$/);if(!match)return null;
+ const ext=match[1].includes("png")?"png":match[1].includes("webp")?"webp":"jpg";
+ const path=restaurantId+"/"+kind+"."+ext;
+ const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));
+ await ensureFresh();
+ const res=await fetch(SB_URL+"/storage/v1/object/restaurant-public/"+path,{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+session.access_token,"Content-Type":match[1],"x-upsert":"true"},body:bytes});
+ if(!res.ok)throw new Error("upload failed");
+ return path;
+}
+async function createRealRestaurant(){
+ if(createdRestaurantId)return createdRestaurantId;
+ const p=(typeof NEXT!=="undefined"&&NEXT[tenantId]&&NEXT[tenantId].profile)||{};
+ const name=p.nameEn||p.nameAr;if(!name)throw new Error("name required");
+ const loc=v=>typeof v==="object"?(v.en||v.ar||""):(v||"");
+ const args={p_name:name,p_slug:slugify(p.slug||name),p_name_ar:p.nameAr||null,p_slogan:loc(p.tagline)||null,p_phone:p.phone||null,p_address:loc(p.address)||null,p_city:loc(p.city)||null,p_country_code:"AE",p_currency:(typeof currencyCode==="function"?currencyCode():"AED"),p_timezone:"Asia/Dubai"};
+ let restaurant;
+ try{restaurant=await rpc("create_restaurant",args)}
+ catch(e){
+  if(String(e.message||"").toLowerCase().includes("slug")||e.status===409){args.p_slug=args.p_slug+"-"+Math.random().toString(36).slice(2,7);restaurant=await rpc("create_restaurant",args)}
+  else throw e;
+ }
+ createdRestaurantId=restaurant.id;
+ try{
+  const logoPath=await uploadProfileImage(restaurant.id,"logo",p.logo);
+  const coverPath=await uploadProfileImage(restaurant.id,"cover",p.cover);
+  if(logoPath||coverPath)await api("/rest/v1/restaurants?id=eq."+encodeURIComponent(restaurant.id),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({logo_path:logoPath,cover_path:coverPath})});
+ }catch(e){/* Restaurant is created; photos can be saved again from Profile. */}
+ context=await rpc("get_my_context",{});
+ activeMembership=(context.memberships||[]).find(m=>m.restaurant&&m.restaurant.id===restaurant.id)||(context.memberships||[])[0]||null;
+ realPendingOnboarding=false;
+ return restaurant.id;
+}
+const originalObEnter=window.obEnterDashboard;
+window.obEnterDashboard=async function(){
+ if(session&&realPendingOnboarding){
+  if(busy)return;busy=true;
+  const btn=document.querySelector(".ob-greeting .btn");if(btn){btn.disabled=true;btn.textContent=tx("creating")}
+  try{await createRealRestaurant()}
+  catch(e){busy=false;if(btn){btn.disabled=false;btn.textContent=ar()?"الدخول إلى لوحة التحكم":"Enter my dashboard"};if(typeof toast==="function")toast(tx("createFailed"));return}
+  busy=false;
+ }
+ if(originalObEnter)originalObEnter();
+ if(session&&activeMembership)applyRealIdentity();
+};
+window.fcAuthSubmit=async function(event){
+ if(event)event.preventDefault();if(busy)return false;
+ const email=($id("authEmail").value||"").trim().toLowerCase(),password=$id("authPassword").value||"",name=($id("authName").value||"").trim();
+ setStatus("");
+ if(recovery){
+  if(password.length<10){setStatus(tx("shortPass"),"error");return false}
+  busy=true;renderAuth();setStatus(tx("working"));
+  try{await api("/auth/v1/user",{method:"PUT",body:JSON.stringify({password})});recovery=false;$id("authPassword").value="";await bootContext()}
+  catch(e){setStatus(friendlyError(e),"error")}
+  busy=false;renderAuth();return false;
+ }
+ if(!email){setStatus(tx("needEmail"),"error");return false}
+ if(mode!=="forgot"&&!password){setStatus(tx("needFields"),"error");return false}
+ if(mode==="signup"&&password.length<10){setStatus(tx("shortPass"),"error");return false}
+ busy=true;renderAuth();setStatus(tx("working"));
+ try{
+  if(mode==="forgot"){
+   await api("/auth/v1/recover?redirect_to="+encodeURIComponent(APP_URL),{method:"POST",body:JSON.stringify({email})});
+   setStatus(tx("resetSent"),"success");
+  }else if(mode==="signup"){
+   const data=await api("/auth/v1/signup?redirect_to="+encodeURIComponent(APP_URL),{method:"POST",body:JSON.stringify({email,password,data:{display_name:name,locale:ar()?"ar":"en"}})});
+   if(data&&data.access_token){saveSession(data);await bootContext()}
+   else{mode="signin";setStatus(tx("checkEmail"),"success")}
+  }else{
+   const data=await api("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});
+   saveSession(data);await bootContext();
+  }
+ }catch(e){setStatus(friendlyError(e),"error")}
+ busy=false;renderAuth();return false;
+};
+window.fcEnterDemo=function(event){
+ if(event)event.preventDefault();
+ saveSession(null);context=null;activeMembership=null;realPendingOnboarding=false;
+ const label=document.querySelector('[data-i18n="activeRestaurant"]');if(label)label.textContent=tx("demoRestaurant");
+ const foot=document.querySelector(".side-foot");if(foot)foot.textContent=tx("demoFoot");
+ const sel=$id("tenantSelect");if(sel)sel.disabled=false;
+ if(typeof window.enterDemo==="function")return window.enterDemo(event);
+ return false;
+};
+window.fcLogout=async function(){
+ try{if(session)await api("/auth/v1/logout",{method:"POST",body:"{}"})}catch(e){}
+ saveSession(null);context=null;activeMembership=null;realPendingOnboarding=false;createdRestaurantId=null;
+ const app=$id("app"),login=$id("login");if(app)app.style.display="none";if(login)login.style.display="";
+ const video=$id("loginPizzaVideo");if(video&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))(video.play()||Promise.resolve()).catch(()=>{});
+ mode="signin";setStatus("");renderAuth();window.scrollTo(0,0);
+};
+const originalMobileLogout=window.mobileLogout;
+window.mobileLogout=function(){if(session){if(typeof closeMobileDrawer==="function")closeMobileDrawer();window.fcLogout()}else if(originalMobileLogout)originalMobileLogout()};
+/* Owner invite link from the existing Users & roles invite form. */
+const originalMemberForm=window.memberForm;
+window.memberForm=function(id){
+ if(!session||!activeMembership||activeMembership.role!=="owner"||id)return originalMemberForm&&originalMemberForm(id);
+ const roleMap={manager:"manager",hrManager:"hr_manager",stockManager:"stock_manager",cashier:"cashier",accountant:"accountant",viewer:"viewer"};
+ openModal(`<div class="eyebrow">${L("Users & roles","المستخدمون والأدوار")}</div><h3>${L("Invite to your restaurant","ادعُ إلى مطعمك")}</h3><form id="realInviteForm" class="form-grid"><label class="full">${tx("email")}<input class="input" name="email" type="email" required dir="ltr"></label><label class="full">${L("Role","الدور")}<select class="select" name="role">${Object.keys(roleMap).map(r=>`<option value="${roleMap[r]}">${r}</option>`).join("")}</select></label><div id="realInviteResult" class="full"></div><div class="modal-actions full"><button type="button" class="btn ghost" onclick="closeModal()">${L("Cancel","إلغاء")}</button><button class="btn">${L("Create invite link","إنشاء رابط الدعوة")}</button></div></form>`);
+ $id("realInviteForm").onsubmit=async e=>{
+  e.preventDefault();const f=new FormData(e.target),result=$id("realInviteResult");
+  result.textContent=tx("working");
+  try{
+   const rows=await rpc("create_staff_invite",{p_restaurant_id:activeMembership.restaurant.id,p_email:String(f.get("email")).trim(),p_role:f.get("role"),p_grants:[],p_expires_in_days:7});
+   const row=Array.isArray(rows)?rows[0]:rows,link=APP_URL+"?invite="+encodeURIComponent(row.invite_token);
+   result.innerHTML=`<label>${L("Share this link with the invited person. It works only with that email.","شارك هذا الرابط مع الشخص المدعو. يعمل فقط مع ذلك البريد.")}<input class="input" readonly dir="ltr" value="${link}"></label>`;
+   const input=result.querySelector("input");input.focus();input.select();
+   try{await navigator.clipboard.writeText(link)}catch(err){}
+  }catch(err){result.textContent=friendlyError(err)}
+ };
+};
+function parseAuthHash(){
+ if(!location.hash||location.hash.length<2)return;
+ const params=new URLSearchParams(location.hash.slice(1));
+ if(params.get("access_token")){
+  saveSession({access_token:params.get("access_token"),refresh_token:params.get("refresh_token"),expires_in:Number(params.get("expires_in")||3600),expires_at:Math.floor(Date.now()/1000)+Number(params.get("expires_in")||3600),token_type:params.get("token_type")||"bearer",user:null});
+  recovery=params.get("type")==="recovery";
+  history.replaceState(null,"",location.pathname+location.search);
+ }
+}
+async function init(){
+ const params=new URLSearchParams(location.search);
+ if(params.get("invite")){sessionStorage.setItem(INVITE_KEY,params.get("invite"));params.delete("invite");history.replaceState(null,"",location.pathname+(params.toString()?"?"+params.toString():""))}
+ parseAuthHash();loadSession();renderAuth();
+ new MutationObserver(()=>{renderAuth();if(session&&activeMembership)applyRealIdentity()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+ if(session&&!recovery){
+  try{
+   const user=await api("/auth/v1/user",{method:"GET"});
+   session.user=user;saveSession(session);await bootContext();
+  }catch(e){
+   if(await refreshSession()){try{session.user=await api("/auth/v1/user",{method:"GET"});saveSession(session);await bootContext()}catch(err){saveSession(null);renderAuth()}}
+   else renderAuth();
+  }
+ }else if(recovery){mode="signin";renderAuth()}
+}
+
+/* Keep real identity after every shell re-render (demo tenant list must not
+   reappear inside a real session). */
+try{
+ const originalRenderShell=renderShell;
+ renderShell=function(){originalRenderShell();if(session&&activeMembership)applyRealIdentity()};
+}catch(e){}
+document.addEventListener("change",e=>{
+ if(e.target&&e.target.id==="tenantSelect"&&session&&context){
+  const m=(context.memberships||[]).find(x=>x.restaurant&&x.restaurant.id===e.target.value);
+  if(m){activeMembership=m;applyRealIdentity();if(typeof render==="function")render()}
+ }
+},true);
+window.FC_AUTH={get session(){return session},get context(){return context},get membership(){return activeMembership},rpc,logout:window.fcLogout};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
 
