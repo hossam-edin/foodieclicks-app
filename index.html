@@ -11245,14 +11245,53 @@ function renderAuth(){
  primary.disabled=busy;
 }
 window.fcAuthMode=function(next){mode=next;recovery=false;const p=$id("authPassword");if(p)p.type="password";setStatus("");renderAuth()};
-function saveSession(next){
- session=next&&next.access_token?next:null;
- try{if(session)localStorage.setItem(SESSION_KEY,JSON.stringify(session));else localStorage.removeItem(SESSION_KEY)}catch(e){}
+const CONTEXT_KEY="foodieclicks-real-context-v1";
+function persistSet(key,value){
+ const store=window.FC_STORE||localStorage;
+ try{store.setItem(key,value);return store.getItem(key)===value}catch(e){}
+ /* Quota: a real session outranks demo caches. Evict crispy/golden
+    demo tenant caches (reseeded on demo entry) and retry once. */
+ try{
+  const ls=window.localStorage,drop=[];
+  for(let i=0;i<ls.length;i++){const k=ls.key(i);
+   if(k&&k!==key&&/:(crispy|golden)$/.test(k))drop.push(k)}
+  drop.forEach(k=>{try{ls.removeItem(k)}catch(e){}});
+  store.setItem(key,value);return store.getItem(key)===value;
+ }catch(e){return false}
 }
-function loadSession(){try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch(e){session=null}return session}
+function saveSession(next){
+ if(next&&next.access_token){
+  const u=next.user||(session&&session.user)||null;
+  session={access_token:next.access_token,refresh_token:next.refresh_token||(session&&session.refresh_token)||null,
+   expires_at:next.expires_at||(next.expires_in?Math.floor(Date.now()/1000)+Number(next.expires_in):null),
+   token_type:next.token_type||"bearer",
+   user:u?{id:u.id,email:u.email}:null};
+  persistSet(SESSION_KEY,JSON.stringify(session));
+ }else{
+  session=null;
+  try{(window.FC_STORE||localStorage).removeItem(SESSION_KEY)}catch(e){}
+  try{(window.FC_STORE||localStorage).removeItem(CONTEXT_KEY)}catch(e){}
+ }
+}
+function loadSession(){try{session=JSON.parse((window.FC_STORE||localStorage).getItem(SESSION_KEY)||"null")}catch(e){session=null}
+ if(session&&!session.access_token)session=null;return session}
+function saveContextCache(){
+ if(!session||!context)return;
+ try{persistSet(CONTEXT_KEY,JSON.stringify({user_id:context.user_id||(session.user&&session.user.id),
+  is_platform_admin:!!context.is_platform_admin,memberships:context.memberships||[]}))}catch(e){}
+}
+function loadContextCache(){
+ try{
+  const c=JSON.parse((window.FC_STORE||localStorage).getItem(CONTEXT_KEY)||"null");
+  if(!c||!Array.isArray(c.memberships))return null;
+  const uid=session&&session.user&&session.user.id;
+  if(uid&&c.user_id&&c.user_id!==uid)return null;
+  return c;
+ }catch(e){return null}
+}
 async function api(path,options){
  const opts=options||{},headers={"apikey":SB_KEY,"Content-Type":"application/json",...(opts.headers||{})};
- if(session&&session.access_token)headers.Authorization="Bearer "+session.access_token;
+ if(session&&session.access_token&&!opts.noAuth)headers.Authorization="Bearer "+session.access_token;
  let res;
  try{res=await fetch(SB_URL+path,{...opts,headers})}catch(e){const err=new Error("network");err.code="network";throw err}
  const text=await res.text();let data=null;try{data=text?JSON.parse(text):null}catch(e){data=text}
@@ -11261,14 +11300,34 @@ async function api(path,options){
 }
 async function refreshSession(){
  if(!session||!session.refresh_token)return false;
- try{const next=await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:session.refresh_token})});saveSession(next);return true}
- catch(e){saveSession(null);return false}
+ try{const next=await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",noAuth:true,body:JSON.stringify({refresh_token:session.refresh_token})});
+  if(next&&next.access_token){saveSession(next);return true}return false}
+ catch(e){
+  /* Only a definitively dead refresh token ends the session. A network
+     blip or server error must never log the user out: only the explicit
+     Log out (confirmed) does that. */
+  const m=String(e&&e.message||"").toLowerCase();
+  const code=String(e&&e.data&&(e.data.error_code||e.data.error)||"").toLowerCase();
+  if(code.includes("invalid_grant")||m.includes("invalid refresh token")||
+     m.includes("refresh token not found")||m.includes("refresh token revoked")||
+     m.includes("already used"))saveSession(null);
+  return false}
+}
+function sessionExpiryMs(){
+ if(session&&session.expires_at)return Number(session.expires_at)*1000;
+ try{
+  const part=String(session.access_token).split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+  const payload=JSON.parse(atob(part+"=".repeat((4-part.length%4)%4)));
+  if(payload.exp)return payload.exp*1000;
+  if(!session.user&&payload.sub)session.user={id:payload.sub,email:payload.email||null};
+ }catch(e){}
+ return 0;
 }
 async function ensureFresh(){
  if(!session)return false;
- const exp=session.expires_at?session.expires_at*1000:(session.expires_in?Date.now()+session.expires_in*1000:0);
- if(exp&&exp-Date.now()<60000)return refreshSession();
- return true;
+ const exp=sessionExpiryMs();
+ if(exp&&exp-Date.now()<60000)await refreshSession();
+ return !!session;
 }
 function friendlyError(e){
  const m=String(e&&e.message||"").toLowerCase();
@@ -11406,15 +11465,25 @@ async function acceptPendingInvite(){
  try{await rpc("accept_staff_invite",{p_token:token});sessionStorage.removeItem(INVITE_KEY);if(typeof toast==="function")toast(tx("inviteDone"));return true}
  catch(e){setStatus(tx("inviteBad"),"error");return false}
 }
+function applyContext(ctx){
+ context=ctx;
+ const memberships=context&&Array.isArray(context.memberships)?context.memberships:[];
+ if(!memberships.length){startRealOnboarding();return true}
+ const keep=activeMembership&&memberships.find(m=>m.restaurant&&activeMembership.restaurant&&m.restaurant.id===activeMembership.restaurant.id);
+ activeMembership=keep||memberships[0];realPendingOnboarding=false;
+ enterApp();return true;
+}
 async function bootContext(){
  if(!session)return false;
  await ensureFresh();if(!session)return false;
  await acceptPendingInvite();
- context=await rpc("get_my_context",{});
- const memberships=context&&Array.isArray(context.memberships)?context.memberships:[];
- if(!memberships.length){startRealOnboarding();return true}
- activeMembership=memberships[0];realPendingOnboarding=false;
- enterApp();return true;
+ let ctx;
+ try{ctx=await rpc("get_my_context",{})}
+ catch(e){
+  if(e&&e.status===401&&await refreshSession())ctx=await rpc("get_my_context",{});
+  else throw e;
+ }
+ const ok=applyContext(ctx);saveContextCache();return ok;
 }
 function blankDraft(){
  return{step:0,draft:{logo:"",logoName:"",cover:"",coverName:"",nameEn:"",nameAr:"",slogan:"",phone:"",address:"",city:"",currency:"AED",opening:"11:00",closing:"23:30",openDays:ar()?"من الاثنين إلى الأحد":"Mon–Sun",catName:"",dishName:"",dishPrice:"",dishDesc:""}};
@@ -11461,7 +11530,7 @@ async function createRealRestaurant(){
   const coverPath=await uploadProfileImage(restaurant.id,"cover",p.cover);
   if(logoPath||coverPath)await api("/rest/v1/restaurants?id=eq."+encodeURIComponent(restaurant.id),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({logo_path:logoPath,cover_path:coverPath})});
  }catch(e){/* Restaurant is created; photos can be saved again from Profile. */}
- context=await rpc("get_my_context",{});
+ context=await rpc("get_my_context",{});saveContextCache();
  activeMembership=(context.memberships||[]).find(m=>m.restaurant&&m.restaurant.id===restaurant.id)||(context.memberships||[])[0]||null;
  realPendingOnboarding=false;
  if(activeMembership){
@@ -11533,11 +11602,14 @@ window.fcEnterDemo=function(event){
  return false;
 };
 window.fcLogout=async function(){
+ if(session&&typeof confirm==="function"&&
+    !confirm(L("Log out of Foodieclicks?","تسجيل الخروج من فودي كليكس؟")))return false;
  try{if(session)await api("/auth/v1/logout",{method:"POST",body:"{}"})}catch(e){}
  saveSession(null);context=null;activeMembership=null;realPendingOnboarding=false;createdRestaurantId=null;leaveRealWorkspace();
  const app=$id("app"),login=$id("login");if(app)app.style.display="none";if(login)login.style.display="";
  const video=$id("loginPizzaVideo");if(video&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))(video.play()||Promise.resolve()).catch(()=>{});
  mode="signin";setStatus("");renderAuth();window.scrollTo(0,0);
+ return true;
 };
 const originalMobileLogout=window.mobileLogout;
 window.mobileLogout=function(){if(session){if(typeof closeMobileDrawer==="function")closeMobileDrawer();window.fcLogout()}else if(originalMobileLogout)originalMobileLogout()};
@@ -11574,12 +11646,19 @@ async function init(){
  parseAuthHash();loadSession();renderAuth();
  new MutationObserver(()=>{renderAuth();if(session&&activeMembership)applyRealIdentity()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
  if(session&&!recovery){
-  try{
-   const user=await api("/auth/v1/user",{method:"GET"});
-   session.user=user;saveSession(session);await bootContext();
-  }catch(e){
-   if(await refreshSession()){try{session.user=await api("/auth/v1/user",{method:"GET"});saveSession(session);await bootContext()}catch(err){saveSession(null);renderAuth()}}
-   else renderAuth();
+  sessionExpiryMs(); /* fills user id/email from JWT when absent */
+  const cached=loadContextCache();
+  if(cached&&cached.memberships.length)applyContext(cached);
+  try{await bootContext()}
+  catch(e){
+   if(!session){renderAuth()} /* dead refresh token already cleared it */
+   else if(!activeMembership){
+    /* Signed in but context unreachable (offline/server): stay signed in,
+       keep the stored session, and let them retry — never bounce to a
+       logged-out state or a demo tenant. */
+    setStatus(tx("network"),"error");renderAuth();
+   }
+   /* else: already inside their real workspace from cache; stay there. */
   }
  }else if(recovery){mode="signin";renderAuth()}
 }
@@ -11589,6 +11668,11 @@ async function init(){
 try{
  const originalRenderShell=renderShell;
  renderShell=function(){originalRenderShell();if(session&&activeMembership)applyRealIdentity()};
+}catch(e){}
+try{
+ const originalRenderMobileNav=window.renderMobileNav;
+ if(originalRenderMobileNav)window.renderMobileNav=function(){
+  originalRenderMobileNav();if(session&&activeMembership)applyRealIdentity()};
 }catch(e){}
 document.addEventListener("change",e=>{
  if(e.target&&e.target.id==="tenantSelect"&&session&&context){
@@ -11986,8 +12070,10 @@ const previousEnterDemo=window.fcEnterDemo;
 window.fcEnterDemo=function(event){restoreDemo();
  return previousEnterDemo?previousEnterDemo(event):false};
 const previousLogout=window.fcLogout;
-window.fcLogout=async function(){restoreDemo();
- if(previousLogout)await previousLogout()};
+window.fcLogout=async function(){
+ const result=previousLogout?await previousLogout():true;
+ if(result!==false)restoreDemo(); /* cancelled confirm: stay fully signed in */
+ return result};
 
 /* --------------------------------------------------------------- boot */
 let orderPollTimer=null;
@@ -12019,7 +12105,7 @@ function boot(){
  /* Session restore on page load; later sign-ins hook fcAuthSubmit.
     No stored session = nothing to restore, so no polling. */
  let stored=false;
- try{stored=!!localStorage.getItem("foodieclicks-supabase-session-v1")}catch(e){}
+ try{stored=!!(window.FC_STORE||localStorage).getItem("foodieclicks-supabase-session-v1")}catch(e){}
  if(!stored)return;
  let tries=0;
  const timer=setInterval(()=>{
