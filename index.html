@@ -8982,6 +8982,7 @@ const DASH_T={
 };
 const dd=k=>DASH_T[lang][k]||k;
 function dashEnsureSeed(){
+ if(tenantId!=="crispy"&&tenantId!=="golden")return; /* demo seed never enters a real workspace */
  const o=O();let changed=false;
  const add=r=>{if(!o.records.some(x=>x.id===r.id)){o.records.push(r);changed=true}};
  if(tenantId==="crispy"){
@@ -12146,6 +12147,496 @@ window.FC_MENU_ORDERS={get realLoaded(){return realLoaded},
  get guestMode(){return guestMode},loadReal,loadGuest,refreshOrders,syncMenuNow};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
 else boot();
+})();
+</script>
+
+<script>
+/* ===== Phase 3+4: Inventory + Accounting on Supabase (2026-12-22) =====
+   Real sessions load grant-aware inventory/accounting from
+   get_inventory_accounting (migrations 005+006) and every approved-UI
+   mutation is diffed against the last server-confirmed snapshot and sent
+   to the matching RPC (receiving, adjustment, correction, repayment,
+   closing...). The server re-checks role/grants, locked periods and the
+   >10% approval rule on every call; the client diff is only transport.
+   Demo tenants keep the localStorage demo layer untouched and separate.
+   If migrations 005/006 are not applied yet, the real workspace stays
+   empty (never demo data) and edits are not persisted locally. */
+(function(){
+"use strict";
+const SB_URL="https://tipjdwrkxhmbydqtpyeu.supabase.co";
+const SB_KEY="sb_publishable_Ts9iepcbjL-AYdkrCyBw5A_zgTLf90u";
+const ar=()=>typeof lang!=="undefined"&&lang==="ar";
+const L=(en,arText)=>ar()?arText:en;
+const clone=v=>JSON.parse(JSON.stringify(v==null?null:v));
+const todayLocal=()=>{const d=new Date();return d.getFullYear()+"-"+
+  String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let realRestaurantId=null,opsLoaded=false,opsLoading=false;
+let baseline=null,syncTimer=null,syncing=false,syncQueued=false;
+let summary=null,permissions=null,pendingCorrection=null;
+
+const membership=()=>window.FC_AUTH&&FC_AUTH.session&&FC_AUTH.membership;
+const isRealSession=()=>!!membership();
+const isRealOps=()=>!!(opsLoaded&&membership()&&
+  membership().restaurant&&membership().restaurant.id===realRestaurantId&&
+  typeof tenantId!=="undefined"&&
+  tenantId===FC_AUTH.realWorkspaceId(membership()));
+
+async function rpc(name,args){
+ const headers={"apikey":SB_KEY,"Content-Type":"application/json"};
+ const session=window.FC_AUTH&&FC_AUTH.session;
+ if(session&&session.access_token)headers.Authorization="Bearer "+session.access_token;
+ const res=await fetch(SB_URL+"/rest/v1/rpc/"+name,
+   {method:"POST",headers,body:JSON.stringify(args||{})});
+ const text=await res.text();let data=null;
+ try{data=text?JSON.parse(text):null}catch(e){data=text}
+ if(!res.ok){const err=new Error((data&&(data.message||data.msg||data.hint))||
+   ("HTTP "+res.status));err.status=res.status;throw err}
+ return data;
+}
+
+/* ---- real identity for grant checks (never the demo owner fallback) ---- */
+const roleMap={owner:"owner",manager:"manager",hr_manager:"hrManager",
+  stock_manager:"stockManager",accountant:"accountant",cashier:"cashier",
+  viewer:"viewer"};
+function realMember(){
+ const m=membership();if(!m)return null;
+ return{name:(FC_AUTH.session&&FC_AUTH.session.user&&
+    FC_AUTH.session.user.email)||"Member",
+  role:roleMap[m.role]||"viewer",
+  grants:Array.isArray(m.grants)?m.grants.slice():[]};
+}
+function grantFor(key){
+ const m=realMember();if(!m)return false;
+ if(m.role==="owner")return true;
+ if(m.grants.includes(key))return true;
+ if((key==="salaryDetails"||key==="identityDetails")&&m.role==="hrManager")return true;
+ if(key==="supplierCosts"&&(m.role==="stockManager"||m.role==="accountant"))return true;
+ return false;
+}
+const origCurrentMember=window.currentMember;
+window.currentMember=function(){return isRealSession()?realMember():
+  (origCurrentMember?origCurrentMember():{name:"Owner",role:"owner",grants:[]})};
+[["canSeeSupplierCosts","supplierCosts"],["canSeeSalaryDetails","salaryDetails"],
+ ["canSeeIdentity","identityDetails"]].forEach(([fn,key])=>{
+ const orig=window[fn];
+ window[fn]=function(m){return isRealSession()?grantFor(key):
+   (orig?orig(m):false)};
+});
+const origHasGrant=window.hasGrant;
+window.hasGrant=function(key,m){return isRealSession()?grantFor(key):
+  (origHasGrant?origHasGrant(key,m):false)};
+
+/* ---- apply server payload into the approved OPS shape ---- */
+const SYNC_FIELDS=["sources","suppliers","stockCategories","stock",
+  "purchases","movements","records","trash","closings","lockedThrough",
+  "foodCostMethod","inventorySnapshots","acctCategories"];
+function snapshotOps(){
+ const o=O(),out={};
+ SYNC_FIELDS.forEach(k=>{out[k]=clone(o[k]==null?
+   (k==="closings"||k==="inventorySnapshots"||k==="acctCategories"?{}:
+    k==="lockedThrough"?"":k==="foodCostMethod"?"recipe":[]):o[k])});
+ return out;
+}
+function applyServer(data){
+ const o=O(),inv=data.inventory,acct=data.accounting;
+ permissions=data.permissions||null;
+ if(inv){
+  o.stockCategories=inv.stockCategories||[];
+  o.suppliers=(inv.suppliers||[]).map(s=>({...s,opening:Number(s.opening||0)}));
+  o.stock=(inv.stock||[]).map(s=>({...s,qty:Number(s.qty||0),
+    threshold:Number(s.threshold||0),cost:Number(s.cost||0),
+    categoryId:s.categoryId||"",supplierId:s.supplierId||""}));
+  o.purchases=inv.purchases||[];
+  o.movements=inv.movements||[];
+ }else{o.stockCategories=o.stockCategories||[];o.suppliers=[];o.stock=[];
+  o.purchases=[];o.movements=[]}
+ if(acct){
+  o.sources=acct.sources||[];o.records=acct.records||[];
+  o.trash=acct.trash||[];o.closings=acct.closings||{};
+  o.lockedThrough=acct.lockedThrough||"";
+  o.foodCostMethod=acct.foodCostMethod||"recipe";
+  o.inventorySnapshots=acct.inventorySnapshots||{};
+  o.acctCategories=acct.acctCategories||{};
+  summary=acct.summary||null;
+ }else{o.sources=o.sources||[];o.records=[];o.trash=[];o.closings={};
+  o.lockedThrough="";summary=null}
+ o.purchaseAudit=o.purchaseAudit||[];
+ baseline=snapshotOps();
+}
+function setFoot(){
+ const foot=document.querySelector(".side-foot");
+ if(foot&&isRealOps())foot.textContent=L(
+  "Real account · menu, orders, inventory & accounting are live; HR starts empty until it migrates.",
+  "حساب حقيقي · القائمة والطلبات والمخزون والمحاسبة مباشرة، والموظفون يبدأون فارغين حتى ينتقلوا إلى الخادم.")
+  +(FC_AUTH.session&&FC_AUTH.session.user?" · "+FC_AUTH.session.user.email:"");
+}
+async function loadOpsReal(m){
+ if(!m||!m.restaurant||opsLoading)return;
+ if(opsLoaded&&realRestaurantId===m.restaurant.id)return;
+ opsLoading=true;realRestaurantId=m.restaurant.id;
+ try{
+  const data=await rpc("get_inventory_accounting",
+    {p_restaurant_id:realRestaurantId});
+  /* Land in the restaurant the session belongs to, never a demo tenant. */
+  if(typeof FC_AUTH.ensureRealWorkspace==="function")
+    tenantId=FC_AUTH.ensureRealWorkspace(m);
+  applyServer(data);opsLoaded=true;
+  try{acctMonth=todayLocal().slice(0,7);acctDate=todayLocal()}catch(e){}
+  if(document.getElementById("app")&&
+     document.getElementById("app").style.display==="block")render();
+  setFoot();
+ }catch(e){
+  /* Migrations 005/006 not applied yet or offline: keep this restaurant's
+     own empty workspace rather than falling back to demo/sample data. */
+  opsLoaded=false;baseline=null;
+ }finally{opsLoading=false}
+}
+
+/* ---- diff transport: approved-UI mutation -> matching RPC ---- */
+const byId=list=>{const m={};(list||[]).forEach(x=>{if(x&&x.id!=null)m[x.id]=x});return m};
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const pick=(obj,keys)=>{const out={};keys.forEach(k=>{out[k]=obj?obj[k]:undefined});return out};
+async function diffSync(){
+ if(!isRealOps()||!baseline)return;
+ if(syncing){syncQueued=true;return}
+ const cur=snapshotOps(),base=baseline;
+ if(same(cur,base))return;
+ syncing=true;
+ const rid=realRestaurantId;
+ const call=(name,args)=>rpc(name,{p_restaurant_id:rid,...args});
+ try{
+  const bCat=byId(base.stockCategories),cCat=byId(cur.stockCategories);
+  for(const c of cur.stockCategories)
+   if(!bCat[c.id]||!same(pick(bCat[c.id],["name","nameAr"]),
+        pick(c,["name","nameAr"])))
+    await call("upsert_stock_category",{p_payload:c});
+  const bSup=byId(base.suppliers),cSup=byId(cur.suppliers);
+  for(const s of cur.suppliers)
+   if(!bSup[s.id]||!same(pick(bSup[s.id],
+        ["name","category","contact","phone","email","type","opening"]),
+        pick(s,["name","category","contact","phone","email","type","opening"])))
+    await call("upsert_supplier",{p_payload:s});
+  const bSrc=byId(base.sources),cSrc=byId(cur.sources);
+  for(const s of cur.sources)
+   if(!bSrc[s.id]||!same(pick(bSrc[s.id],["name","type","active"]),
+        pick(s,["name","type","active"])))
+    await call("upsert_money_source",{p_payload:s});
+  const bStock=byId(base.stock),cStock=byId(cur.stock);
+  for(const s of cur.stock){
+   const b=bStock[s.id];
+   if(!b||!same(pick(b,["name","unit","threshold","categoryId","supplierId"]),
+        pick(s,["name","unit","threshold","categoryId","supplierId"])))
+    await call("upsert_stock_item",{p_payload:s});
+   if(b&&!b.archived&&s.archived)
+    await call("archive_stock_item",
+      {p_ref:s.id,p_reason:s.archivedReason||"Archived"});
+   if(b&&b.archived&&!s.archived)
+    await call("restore_stock_item",{p_ref:s.id});
+  }
+  /* Purchases: receiving, correction groups, notes. */
+  const bPur=byId(base.purchases),cPur=byId(cur.purchases);
+  const addedPurchases=cur.purchases.filter(p=>!bPur[p.id]);
+  const correctionGroups={};
+  for(const p of addedPurchases){
+   if(p.isCorrection||p.correctionOf){
+    (correctionGroups[p.correctionOf]=correctionGroups[p.correctionOf]||[]).push(p);
+    continue;
+   }
+   const rec=cur.records.find(r=>r.purchaseId===p.id);
+   const mv=cur.movements.find(m=>m.purchaseId===p.id&&m.type==="in");
+   await call("receive_purchase",{p_payload:{...p,
+     sourceId:rec?rec.sourceId:"",movementId:mv?mv.id:"",
+     movementReason:mv?mv.reason:""}});
+  }
+  for(const origId of Object.keys(correctionGroups)){
+   const deltas=correctionGroups[origId],origBase=bPur[origId],
+     origCur=cPur[origId];
+   if(!origBase)continue;
+   const effQty=origBase.qty+(base.purchases
+     .filter(p=>p.correctionOf===origId)
+     .reduce((s,p)=>s+Number(p.qty||0),0));
+   const effTotal=origBase.total+(base.purchases
+     .filter(p=>p.correctionOf===origId)
+     .reduce((s,p)=>s+Number(p.total||0),0));
+   const targetQty=Math.round((effQty+deltas
+     .reduce((s,p)=>s+Number(p.qty||0),0))*1000)/1000;
+   const targetTotal=Math.round((effTotal+deltas
+     .reduce((s,p)=>s+Number(p.total||0),0))*100)/100;
+   await call("correct_purchase",{p_payload:{
+     purchaseId:origId,qty:targetQty,
+     unitCost:targetQty>0?Math.round(targetTotal/targetQty*10000)/10000:
+       deltas[deltas.length-1].unitCost,
+     supplierId:deltas[deltas.length-1].supplierId,
+     reason:(origCur&&origCur.correctionReason)||
+       String(deltas[0].notes||"").replace(/^.*?—\s*/,"")||"Correction",
+     inputVatDelta:deltas.reduce((s,p)=>s+Number(p.inputVatAmount||0),0)}});
+  }
+  for(const p of cur.purchases){
+   const b=bPur[p.id];if(!b)continue;
+   if(b.notes!==p.notes||!same(b.attachments||[],p.attachments||[]))
+    await call("update_purchase_notes",{p_ref:p.id,p_notes:p.notes||"",
+      p_attachments:p.attachments||[]});
+  }
+  /* Movements: adjustments, consumption, approval decisions. */
+  const bMv=byId(base.movements);
+  for(const m of cur.movements){
+   const b=bMv[m.id];
+   if(!b){
+    if(m.type==="adjustment"&&!m.correctionOf)
+     await call("adjust_stock",{p_payload:m});
+    else if(m.type==="out")
+     await call("record_consumption",{p_payload:m});
+    /* 'in' movements are written by receiving; correction movements by
+       the purchase correction. */
+   }else if(b.status==="pendingApproval"&&
+       (m.status==="applied"||m.status==="rejected")){
+    await call("decide_adjustment",{p_ref:m.id,p_approve:m.status==="applied"});
+   }
+  }
+  /* Records. */
+  const bRec=byId(base.records),cRec=byId(cur.records);
+  const bTrashRecIds=new Set((base.trash||[]).map(t=>t.record&&t.record.id));
+  const cTrashRecIds=new Set((cur.trash||[]).map(t=>t.record&&t.record.id));
+  const employeeName=id=>{const e=(O().employees||[])
+    .find(x=>x.id===id);return e?e.name:""};
+  for(const r of cur.records){
+   if(String(r.id).startsWith("agg-"))continue; /* redacted totals */
+   const b=bRec[r.id];
+   if(!b){
+    if(bTrashRecIds.has(r.id)){await call("restore_accounting_record",
+      {p_ref:r.id});continue}
+    if(r.purchaseId&&r.repaymentOf&&cPur[r.repaymentOf]){
+     await call("pay_purchase_remaining",{p_payload:{
+       purchaseId:r.repaymentOf,amount:r.amount,method:r.method,
+       date:r.date,recordId:r.id}});continue;
+    }
+    if(r.purchaseId)continue; /* written by receiving/correction */
+    if(r.type==="advanceRepayment"){
+     await call("repay_advance",{p_payload:{id:r.id,recordId:r.repaymentOf,
+       amount:r.amount,method:r.method,date:r.date}});continue;
+    }
+    if(r.type==="deduction"&&r.repaymentOf&&
+       cur.records.some(x=>x.type==="advanceRepayment"&&
+         x.repaymentOf===r.repaymentOf&&!bRec[x.id]))
+     continue; /* salary-deduction half is written by repay_advance */
+    if(r.settlementOf){
+     await call("settle_supplier_record",{p_payload:{id:r.id,
+       recordId:r.settlementOf,amount:r.amount,method:r.method,
+       date:r.date}});continue;
+    }
+    if(r.correctionOf){
+     const pc=pendingCorrection&&pendingCorrection.recordId===r.correctionOf?
+       pendingCorrection:null;
+     await call("correct_accounting_record",{p_payload:{id:r.id,
+       recordId:r.correctionOf,
+       amount:pc?pc.amount:(r.status==="pending"?r.amount:-r.amount),
+       reason:pc?pc.reason:String(r.notes||"").replace(/^.*?—\s*/,"")}});
+     pendingCorrection=null;continue;
+    }
+    if(String(r.id).startsWith("order-")){
+     await call("upsert_order_accounting",{p_payload:{...r,
+       orderRef:String(r.id).slice(6)}});continue;
+    }
+    await call("upsert_accounting_record",{p_payload:
+      {...r,employeeName:employeeName(r.employeeId)}});
+   }else if(!r.purchaseId&&!same(
+       pick(b,["type","date","title","category","sourceId","amount","method",
+         "status","notes","supplierId","employeeId","vatAmount",
+         "serviceAmount","inputVatAmount","channel"]),
+       pick(r,["type","date","title","category","sourceId","amount","method",
+         "status","notes","supplierId","employeeId","vatAmount",
+         "serviceAmount","inputVatAmount","channel"]))){
+    await call("upsert_accounting_record",{p_payload:
+      {...r,employeeName:employeeName(r.employeeId)}});
+   }
+  }
+  for(const r of base.records){
+   if(cRec[r.id]||String(r.id).startsWith("agg-"))continue;
+   if(cTrashRecIds.has(r.id))
+    await call("trash_accounting_record",{p_ref:r.id});
+   else if(String(r.id).startsWith("order-"))
+    await call("remove_order_accounting",
+      {p_order_ref:String(r.id).slice(6)});
+  }
+  for(const t of base.trash||[]){
+   const recId=t.record&&t.record.id;
+   if(recId&&!cTrashRecIds.has(recId)&&!cRec[recId])
+    await call("delete_trashed_record",{p_ref:recId});
+  }
+  /* Closings: close locks, reopen needs the captured reason. */
+  const dates=new Set([...Object.keys(base.closings||{}),
+    ...Object.keys(cur.closings||{})]);
+  for(const date of dates){
+   const b=(base.closings||{})[date],c=(cur.closings||{})[date];
+   if(!c)continue;
+   if(c.locked&&(!b||!b.locked||b.float!==c.float||b.counted!==c.counted))
+    await call("close_day",{p_payload:{date,float:c.float,counted:c.counted}});
+   else if(b&&b.locked&&!c.locked){
+    const log=c.reopenLog||[],last=log[log.length-1];
+    await call("reopen_day",{p_date:date,
+      p_reason:(last&&last.reason)||"Reopened"});
+   }
+  }
+  if(base.foodCostMethod!==cur.foodCostMethod||
+     !same(base.inventorySnapshots,cur.inventorySnapshots)||
+     !same(base.acctCategories,cur.acctCategories))
+   await call("save_ops_settings",{p_payload:{
+     foodCostMethod:cur.foodCostMethod,
+     inventorySnapshots:cur.inventorySnapshots,
+     acctCategories:cur.acctCategories}});
+  /* Deletes last, after anything that referenced them. */
+  for(const c of base.stockCategories)
+   if(!cCat[c.id])await call("delete_stock_category",{p_ref:c.id});
+  for(const s of base.suppliers)
+   if(!cSup[s.id])await call("delete_supplier",{p_ref:s.id});
+  for(const s of base.sources)
+   if(!cSrc[s.id])await call("delete_money_source",{p_ref:s.id});
+
+  const data=await rpc("get_inventory_accounting",{p_restaurant_id:rid});
+  applyServer(data);
+  const modalOpen=document.querySelector("#modalWrap.show");
+  if(!modalOpen&&document.getElementById("app")&&
+     document.getElementById("app").style.display==="block")render();
+  setFoot();
+ }catch(e){
+  if(typeof toast==="function")toast(L(
+   "Could not save to the server: ","تعذّر الحفظ على الخادم: ")+
+   String(e&&e.message||e));
+  try{const data=await rpc("get_inventory_accounting",
+    {p_restaurant_id:rid});applyServer(data);render();setFoot()}catch(_){}
+ }finally{
+  syncing=false;
+  if(syncQueued){syncQueued=false;scheduleDiffSync()}
+ }
+}
+function scheduleDiffSync(){
+ if(!isRealOps())return;
+ clearTimeout(syncTimer);syncTimer=setTimeout(diffSync,600);
+}
+
+/* saveOps: real sessions sync to the server and never write ops (salary,
+   costs) to localStorage; demo keeps its local layer exactly as before. */
+const originalSaveOps=window.saveOps;
+window.saveOps=function(){
+ if(isRealOps()){scheduleDiffSync();return true}
+ if(isRealSession())return true; /* real workspace, migrations pending */
+ return originalSaveOps?originalSaveOps():true;
+};
+const originalResetOps=window.resetOps;
+window.resetOps=function(){
+ if(isRealSession()){
+  if(typeof toast==="function")toast(L(
+   "Reset is demo-only. Real records stay on the server.",
+   "إعادة التعيين للتجربة فقط. السجلات الحقيقية تبقى على الخادم."));
+  return;
+ }
+ return originalResetOps&&originalResetOps();
+};
+
+/* Capture the signed correction amount/reason (the created record alone
+   cannot encode its sign for revenue). */
+const originalCorrectionForm=window.correctionEntryForm;
+if(originalCorrectionForm){
+ window.correctionEntryForm=function(id){
+  originalCorrectionForm(id);
+  const form=document.querySelector("#correctionEntryForm");
+  if(form)form.addEventListener("submit",()=>{
+   const f=new FormData(form);
+   pendingCorrection={recordId:id,amount:Number(f.get("amount"))||0,
+     reason:String(f.get("reason")||"")};
+  },true);
+ };
+}
+
+/* Real dates in forms (demo defaults stay for the demo tenants). */
+document.addEventListener("click",()=>{
+ if(!isRealSession())return;
+ setTimeout(()=>{
+  document.querySelectorAll("#modalBox input[type='date']").forEach(inp=>{
+   if(inp.value==="2026-12-20")inp.value=todayLocal();
+  });
+ },0);
+},true);
+
+/* Paid orders flow into accounting; completed/cancelled attempt recipe
+   deduction (ingredients persist once the menu recipe mapping migrates). */
+async function syncOrderToAccounting(order){
+ if(!isRealOps()||!order)return;
+ try{
+  if(order.payment==="paid"&&order.state!=="cancelled")
+   await rpc("upsert_order_accounting",{p_restaurant_id:realRestaurantId,
+    p_payload:{id:"order-"+order.id,orderRef:order._uuid||String(order.id),
+     date:String(order.time||todayLocal()).slice(0,10),
+     title:"QR order #"+order.id,amount:Number(order.total||0),
+     vatAmount:Number(order.vat||0),serviceAmount:Number(order.service||0),
+     method:order.paymentMethod||"cash",
+     notes:"VAT "+Number(order.vat||0).toFixed(2)+" · Service "+
+       Number(order.service||0).toFixed(2)}});
+  else
+   await rpc("remove_order_accounting",{p_restaurant_id:realRestaurantId,
+    p_order_ref:order._uuid||String(order.id)});
+  const data=await rpc("get_inventory_accounting",
+    {p_restaurant_id:realRestaurantId});
+  applyServer(data);setFoot();
+ }catch(e){/* accounting summary refreshes on next load/sync */}
+}
+const prevTogglePayment=window.togglePayment;
+if(prevTogglePayment)window.togglePayment=async function(id,stay){
+ const out=await prevTogglePayment(id,stay);
+ if(isRealOps()){const o=R().orders.find(x=>x.id===id);
+  if(o)await syncOrderToAccounting(o)}
+ return out;
+};
+const prevSetOrderState=window.setOrderState;
+if(prevSetOrderState)window.setOrderState=async function(id,state){
+ const out=await prevSetOrderState(id,state);
+ if(isRealOps()){
+  const o=R().orders.find(x=>x.id===id);
+  if(o&&(state==="completed"||state==="cancelled")&&
+     typeof deductRecipeStock==="function")
+   deductRecipeStock(o,state==="completed"?"deduction":"waste",
+     o.cancelReason||o.cancelNote||"");
+  if(o)await syncOrderToAccounting(o);
+ }
+ return out;
+};
+
+/* Boot / tenant switch / sign-in hooks (mirrors the menu/orders layer). */
+function checkSession(){
+ const m=membership();
+ if(m&&m.restaurant&&(!opsLoaded||realRestaurantId!==m.restaurant.id))
+  loadOpsReal(m);
+ if(!m){opsLoaded=false;baseline=null;realRestaurantId=null}
+}
+const prevAuthSubmit=window.fcAuthSubmit;
+if(prevAuthSubmit)window.fcAuthSubmit=async function(event){
+ const out=await prevAuthSubmit(event);checkSession();return out;
+};
+document.addEventListener("change",e=>{
+ if(e.target&&(e.target.id==="tenantSelect"||
+    e.target.id==="mobileTenantSelect"))setTimeout(checkSession,80);
+},true);
+const prevEnterDemo=window.fcEnterDemo;
+if(prevEnterDemo)window.fcEnterDemo=function(event){
+ opsLoaded=false;baseline=null;realRestaurantId=null;
+ return prevEnterDemo(event);
+};
+const prevLogout=window.fcLogout;
+if(prevLogout)window.fcLogout=async function(){
+ const out=await prevLogout();
+ if(out!==false){opsLoaded=false;baseline=null;realRestaurantId=null}
+ return out;
+};
+let tries=0;
+const bootTimer=setInterval(()=>{
+ tries++;checkSession();
+ if(opsLoaded||tries>=30)clearInterval(bootTimer);
+},1000);
+if(bootTimer&&bootTimer.unref)bootTimer.unref();
+
+window.FC_OPS={get loaded(){return opsLoaded},
+ get summary(){return summary},get permissions(){return permissions},
+ loadReal:loadOpsReal,syncNow:diffSync,isRealOps};
 })();
 </script>
 

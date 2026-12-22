@@ -1,4 +1,4 @@
-# Foodieclicks backend — Phase 0–2 (Supabase)
+# Foodieclicks backend — Phase 0–4 (Supabase)
 
 Project `tipjdwrkxhmbydqtpyeu`, Frankfurt, Free plan, MFA enabled on the
 owning Supabase account (support@foodieclicks-in.com). API URL:
@@ -19,6 +19,8 @@ The publishable key is wired into the app build (2026-12-22).
 | `migrations/202612220002_phase1_onboarding_invites.sql` | RPCs: `create_restaurant` (atomic restaurant + owner), `get_my_context`, `create_staff_invite` (owner-only, raw token returned once), `accept_staff_invite` (email must match), `revoke_staff_invite`, `set_membership_access` (audited, last-owner protected), `list_restaurant_members` |
 | `migrations/202612220003_phase1_storage_buckets.sql` | `restaurant-public` (logo/cover, public read, owner/manager write) and `employee-documents` (private, owner/HR only), paths `{restaurant_id}/…` |
 | `migrations/202612220004_phase2_menu_orders.sql` | menu_settings/categories/items/options, orders/order_items (snapshotted lines), per-restaurant order numbers, RLS (members read; owner/manager edit menu; owner/manager/cashier work orders, column-limited + transition trigger), RPCs `get_public_menu` (anon, published only), `place_guest_order` (anon/member, server-priced, idempotent), `get_menu_orders`, `sync_menu` (atomic snapshot, owner/manager) |
+| `migrations/202612220005_phase3_inventory.sql` | stock_categories/suppliers/stock_items/purchases/stock_movements, RLS (narrow column-granted reads; purchases/movements RPC-only), RPCs `get_inventory` (supplierCosts-aware: costs/totals/balances omitted without the grant), category/supplier/item upserts (qty/cost payload ignored), archive/restore (reason, balance block), `receive_purchase` (receiving-only stock-in, weighted-average cost, input VAT separate), `adjust_stock` (mandatory reason, priced at avg cost, >10% increase waits for owner approval), `decide_adjustment`, `record_consumption` (once per order+item), `correct_purchase` (new dated delta entry, original marked), `pay_purchase_remaining` | 
+| `migrations/202612220006_phase4_accounting.sql` | money_sources/accounting_records/day_closings/ops_settings/inventory_snapshots, records RPC-only (salaryDetails/supplierCosts collapse staff/supplier rows to month totals, totals exact), RPCs `get_inventory_accounting`, `accounting_summary` (two numbers: cash closing first, operating profit; VAT liability output−input), record upsert/trash/restore, `correct_accounting_record` (new entry today, reason), `repay_advance`/`settle_supplier_record` (new dated events), `close_day`/`reopen_day` (locking, owner+reason reopen), order-accounting upsert; receiving/correction/pay wrappers now write accounting records in the same transaction + backfill |
 
 Apply either way, once, in order:
 
@@ -26,16 +28,19 @@ Apply either way, once, in order:
    (asks for DB password interactively), then `supabase db push`.
 2. Dashboard SQL editor: paste each file in order and run.
 
-Then run `tests/rls_phase0_1.sql` and `tests/rls_phase2.sql` with two
-confirmed test users and check the expected counts.
+Then run `tests/rls_phase0_1.sql`, `tests/rls_phase2.sql` and
+`tests/rls_phase3_4.sql` with confirmed test users and check the
+expected counts.
 
-**Phase 2 apply step (2026-12-22):** migrations 001–003 are already live.
-Apply only `202612220004_phase2_menu_orders.sql` (SQL editor paste or
-`supabase db push`), then run `tests/rls_phase2.sql`. Until it is applied
-the app keeps the labelled sample workspace for menu/orders; after it,
-real sessions load/sync the real menu and orders, the owner publishes
-from the Menu page, and guests use `https://app.foodieclicks-in.com/?menu=<slug>`.
-No new dashboard settings, keys, SMTP or spend are needed for Phase 2.
+**Phase 3+4 apply step (2026-12-22):** migrations 001–004 are already
+live. Apply `202612220005_phase3_inventory.sql` first, then
+`202612220006_phase4_accounting.sql` (SQL editor paste in that order, or
+`supabase db push`), then run `tests/rls_phase3_4.sql` with owner,
+manager, accountant and other test users. Until both are applied, real
+sessions keep their own empty inventory/accounting workspace (never demo
+data) and edits there are not persisted; after them, real sessions
+load/sync inventory + accounting, grant-aware, with the approved UI.
+No new dashboard settings, keys, SMTP or spend are needed.
 
 ## Dashboard settings (one-time, signed-in session)
 
@@ -95,9 +100,12 @@ clearly labelled, never mixed with a real restaurant's rows.
 
 ## Deliberately not in Phase 0–1
 
-Menu + orders landed in Phase 2 (above). Inventory, accounting and HR
-records arrive in Phases 3–6 per `../backend-plan.md`, each with `restaurant_id`, RLS
-from `../permissions-matrix.md`, and grant-aware views/RPCs so salary and
-supplier-cost fields are omitted server-side, not hidden in the UI.
+Menu + orders landed in Phase 2, inventory + accounting in Phases 3+4
+(above). HR records arrive in the next phase per `../backend-plan.md`,
+with `restaurant_id`, RLS from `../permissions-matrix.md`, and
+grant-aware RPCs so salary/identity fields are omitted server-side, not
+hidden in the UI. Until HR lands, staff-money records carry an
+`employee_ref` text + name snapshot; employee files stay empty in real
+workspaces.
 
-App auth wired 2026-12-22: sign up/in/reset, `get_my_context` boot, onboarding `create_restaurant`, invite accept/create link, demo separate. Phase 2 UI wired same day: real menu/orders load + `sync_menu` on edit, order status/payment PATCH, owner publish toggle, guest `?menu=<slug>` QR menu + `place_guest_order`, demo slugs still open the labelled demo menu. See `../app-prototype/README.md`.
+App auth wired 2026-12-22: sign up/in/reset, `get_my_context` boot, onboarding `create_restaurant`, invite accept/create link, demo separate. Phase 2 UI wired same day: real menu/orders load + `sync_menu` on edit, order status/payment PATCH, owner publish toggle, guest `?menu=<slug>` QR menu + `place_guest_order`, demo slugs still open the labelled demo menu. Phase 3+4 UI wired same day: real inventory/accounting load via `get_inventory_accounting`; approved-UI mutations are diffed against the last server snapshot and sent to the matching RPC (receiving/adjustment/correction/repayment/closing/record), then reloaded from the server; real ops never write to localStorage; paid orders post order accounting. See `../app-prototype/README.md`.
