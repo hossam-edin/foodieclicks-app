@@ -1,0 +1,396 @@
+#!/usr/bin/env python3
+"""Automated tenant-isolation test for Foodieclicks (replaces the manual
+rls_phase*.sql scripts, which only printed counts with 'expect: 0' comments).
+
+Runs the eight migrations on a throwaway PostgreSQL with a minimal Supabase
+stub (auth/storage/roles), seeds restaurants A and B with owner / manager /
+cashier / accountant / HR users plus a user with no membership, then asserts
+pass/fail per check. Exit code 0 = all passed, 1 = failures listed.
+
+Usage:
+  pip install "psycopg[binary]" pgserver
+  python3 run_isolation_tests.py            # local throwaway Postgres
+  DATABASE_URL=postgres://... python3 run_isolation_tests.py
+      # staging only: applies migrations to an EMPTY database.
+      # Refuses the production project ref and non-empty databases.
+Never point this at production: it creates users/restaurants and rolls
+nothing back on a staging database (use a disposable staging project).
+"""
+import glob
+import json
+import os
+import sys
+import uuid
+
+sys.path.insert(0, "/tmp/pgs")  # local tooling fallback; harmless if absent
+import psycopg  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MIGRATIONS = sorted(glob.glob(os.path.join(HERE, "..", "migrations", "*.sql")))
+PROD_REF = "tipjdwrkxhmbydqtpyeu"
+
+U = {name: str(uuid.uuid5(uuid.NAMESPACE_DNS, f"fc-iso-{name}"))
+     for name in ["ownerA", "managerA", "cashierA", "accountantA", "hrA",
+                  "ownerB", "outsider", "invitee"]}
+EMAIL = {k: f"{k.lower()}@example.test" for k in U}
+
+results = []
+
+
+def check(name, fn):
+    try:
+        ok, detail = fn()
+    except Exception as e:  # noqa: BLE001
+        ok, detail = False, f"exception: {str(e).splitlines()[0][:200]}"
+    results.append((name, ok, detail))
+    print(f"{'PASS' if ok else 'FAIL'}  {name}" + (f"  -- {detail}" if detail else ""))
+
+
+class DB:
+    def __init__(self, conn):
+        self.c = conn
+
+    def sql(self, q, params=None):
+        if not params and q.lstrip().lower().startswith(("select", "with")) \
+                and "%" not in q:
+            with self.c.cursor() as cur:
+                cur.execute(q)
+                return cur.fetchall() if cur.description else []
+        if not params:
+            # literal SQL via simple-query protocol (migrations contain %
+            # operators and multi-statement scripts)
+            res = self.c.pgconn.exec_(q.encode())
+            if res.status not in (psycopg.pq.ExecStatus.COMMAND_OK,
+                                  psycopg.pq.ExecStatus.TUPLES_OK):
+                raise psycopg.errors.lookup(res.error_field(
+                    psycopg.pq.DiagnosticField.SQLSTATE) or "XX000")(
+                    res.error_message.decode(errors="replace"))
+            return []
+        with self.c.cursor() as cur:
+            cur.execute(q, params)
+            if cur.description:
+                return cur.fetchall()
+            return []
+
+    def one(self, q, params=None):
+        rows = self.sql(q, params)
+        return rows[0][0] if rows else None
+
+    def as_user(self, user):
+        """Run subsequent statements as this authenticated user (or anon)."""
+        self.c.rollback()
+        if user is None:
+            self.sql("select set_config('request.jwt.claims', %s, false)",
+                     (json.dumps({"role": "anon"}),))
+            self.sql("set role anon")
+        else:
+            self.sql("select set_config('request.jwt.claims', %s, false)",
+                     (json.dumps({"sub": U[user], "role": "authenticated"}),))
+            self.sql("set role authenticated")
+
+    def as_admin(self):
+        self.c.rollback()
+        self.sql("reset role")
+        self.sql("select set_config('request.jwt.claims', '{}', false)")
+
+    def denied(self, q, params=None):
+        """True if statement raises (permission/RLS/RPC guard)."""
+        try:
+            self.sql(q, params)
+            self.c.rollback()
+            return False
+        except psycopg.Error:
+            self.c.rollback()
+            return True
+
+    def count(self, q, params=None):
+        try:
+            n = self.one(q, params)
+            self.c.rollback()
+            return n
+        except psycopg.Error:
+            self.c.rollback()
+            return -1  # permission denied counts as zero visibility
+
+
+def main():
+    url = os.environ.get("DATABASE_URL")
+    server = None
+    if url:
+        if PROD_REF in url:
+            sys.exit("REFUSED: DATABASE_URL points at the production project.")
+    else:
+        import pgserver
+        server = pgserver.get_server("/tmp/fc-isolation-pg")
+        url = server.get_uri()
+    conn = psycopg.connect(url, autocommit=False)
+    db = DB(conn)
+
+    existing = db.one("select count(*) from pg_tables where schemaname='public'")
+    if existing and os.environ.get("DATABASE_URL"):
+        sys.exit(f"REFUSED: database already has {existing} public tables; "
+                 "use an empty staging database.")
+    if existing:  # local throwaway: reset
+        db.sql("drop schema public cascade; create schema public; "
+               "drop schema if exists auth cascade; "
+               "drop schema if exists storage cascade; "
+               "drop schema if exists extensions cascade")
+        conn.commit()
+
+    db.sql(open(os.path.join(HERE, "isolation_bootstrap_local.sql")).read())
+    conn.commit()
+    for path in MIGRATIONS:
+        sql_text = open(path).read()
+        if not os.environ.get("DATABASE_URL"):
+            # local stub provides pgcrypto functions; see bootstrap file
+            sql_text = sql_text.replace(
+                "create extension if not exists pgcrypto with schema extensions;",
+                "-- pgcrypto stubbed locally")
+        db.sql(sql_text)
+        conn.commit()
+    print(f"applied {len(MIGRATIONS)} migrations")
+
+    # ---- seed users + restaurants A/B through the real RPCs -------------
+    for name, uid in U.items():
+        db.sql("insert into auth.users (id, email) values (%s, %s)",
+               (uid, EMAIL[name]))
+    conn.commit()
+
+    def make_restaurant(owner, name, slug):
+        db.as_user(owner)
+        rid = db.one("select (public.create_restaurant(%s, %s)).id", (name, slug))
+        conn.commit()
+        return str(rid)
+
+    A = make_restaurant("ownerA", "Isolation A", "iso-a")
+    B = make_restaurant("ownerB", "Isolation B", "iso-b")
+
+    db.as_admin()
+    for user, role in [("managerA", "manager"), ("cashierA", "cashier"),
+                       ("accountantA", "accountant"), ("hrA", "hr_manager")]:
+        db.sql("insert into public.memberships (restaurant_id, user_id, role, status) "
+               "values (%s, %s, %s, 'active')", (A, U[user], role))
+    # employee with salary + passport in A; a stock item + supplier in A
+    db.sql("insert into public.employees (restaurant_id, name, salary, passport_no) "
+           "values (%s, 'Secret Employee', 7777, 'P-SECRET-1')", (A,))
+    emp_id = str(db.one("select id from public.employees where restaurant_id=%s", (A,)))
+    db.sql("insert into storage.objects (bucket_id, name) values "
+           "('employee-documents', %s)", (f"{A}/{emp_id}/passport.pdf",))
+    conn.commit()
+
+    # owner A publishes a menu with one dish (for guest-order checks)
+    db.as_user("ownerA")
+    menu = db.one(
+        "select public.sync_menu(%s, %s::jsonb)", (A, json.dumps({
+            "settings": {"currency": "AED", "vat_rate": 5, "vat_inclusive": True,
+                         "service_rate": 0, "ordering_enabled": True,
+                         "table_ordering": True, "pickup_pay_first": False},
+            "categories": [{"name_en": "Mains", "name_ar": "الرئيسية",
+                            "is_active": True, "sort_order": 0}],
+            "items": [{"category_index": 0, "name_en": "Fish", "name_ar": "سمك",
+                       "price": 55, "is_available": True, "options": []}]})))
+    item_id = menu["items"][0]["id"]
+    conn.commit()
+
+    tables = [r[0] for r in db.sql(
+        "select tablename from pg_tables where schemaname='public' order by 1")]
+    db.as_admin()
+    rls_off = [r[0] for r in db.sql(
+        "select tablename from pg_tables where schemaname='public' "
+        "and not rowsecurity")]
+    check("RLS enabled on every public table",
+          lambda: (not rls_off, f"{len(tables)} tables, RLS off: {rls_off}"))
+
+    # ---- cross-tenant table visibility -----------------------------------
+    def cross_table(user, rid):
+        db.as_user(user)
+        leaked = []
+        for t in tables:
+            n = db.count(f"select count(*) from public.{t} "
+                         f"where restaurant_id = %s", (rid,)) \
+                if t not in ("restaurants", "profiles", "platform_admins") else \
+                db.count(f"select count(*) from public.{t} where id = %s", (rid,)) \
+                if t == "restaurants" else 0
+            if n and n > 0:
+                leaked.append(t)
+            db.as_user(user)
+        return leaked
+
+    check("owner B sees zero rows of A in every table",
+          lambda: (not cross_table("ownerB", A), str(cross_table("ownerB", A))))
+    check("user with no membership sees zero rows of A in every table",
+          lambda: (not cross_table("outsider", A), ""))
+    check("anon sees zero rows of A in every table",
+          lambda: (not cross_table(None, A), ""))
+
+    # ---- cross-tenant RPCs ------------------------------------------------
+    rpcs = [
+        ("get_hr", "select public.get_hr(%s)"),
+        ("get_inventory", "select public.get_inventory(%s)"),
+        ("get_inventory_accounting", "select public.get_inventory_accounting(%s)"),
+        ("get_menu_orders", "select public.get_menu_orders(%s)"),
+        ("get_workspace", "select public.get_workspace(%s)"),
+        ("list_restaurant_members", "select public.list_restaurant_members(%s)"),
+    ]
+    for user in ["ownerB", "outsider"]:
+        for name, q in rpcs:
+            def run(user=user, q=q):
+                db.as_user(user)
+                try:
+                    val = db.one(q, (A,))
+                    conn.rollback()
+                    empty = val in (None, [], {}) or (
+                        isinstance(val, dict) and not any(
+                            v for k, v in val.items()
+                            if k not in ("permissions", "alerts", "counts")))
+                    return empty, f"returned {str(val)[:120]}" if not empty else ""
+                except psycopg.Error:
+                    conn.rollback()
+                    return True, "denied"
+            check(f"{user} cannot read A via {name}", run)
+
+    # ---- cross-tenant write RPCs ------------------------------------------
+    writes = [
+        ("sync_menu", "select public.sync_menu(%s, '{}'::jsonb)"),
+        ("upsert_employee", "select public.upsert_employee(%s, '{}'::jsonb)"),
+        ("create_staff_invite",
+         "select public.create_staff_invite(%s, 'x@example.test', 'manager')"),
+    ]
+    for user in ["ownerB", "outsider", "cashierA"]:
+        for name, q in writes:
+            check(f"{user} cannot write A via {name}",
+                  lambda u=user, q=q: (db.as_user(u) or db.denied(q, (A,)), ""))
+
+    # ---- salary / identity redaction without grant ------------------------
+    def hr_payload(user):
+        db.as_user(user)
+        val = db.one("select public.get_hr(%s)", (A,))
+        conn.rollback()
+        return val
+
+    def salary_hidden(user):
+        try:
+            payload = hr_payload(user)
+        except psycopg.Error:
+            conn.rollback()
+            return True, "denied"
+        text = json.dumps(payload or {})
+        return ("7777" not in text and "P-SECRET-1" not in text), text[:160]
+
+    for user in ["managerA", "cashierA", "accountantA"]:
+        check(f"{user} (no salaryDetails grant) sees no salary/passport",
+              lambda u=user: salary_hidden(u))
+    check("owner A does see salary (positive control)",
+          lambda: ("7777" in json.dumps(hr_payload("ownerA") or {}), ""))
+    check("direct select on employees denied for managerA",
+          lambda: (db.as_user("managerA") or db.denied(
+              "select salary from public.employees"), ""))
+
+    # ---- self role escalation ---------------------------------------------
+    def self_escalate():
+        db.as_user("cashierA")
+        mid = None
+        db.as_admin()
+        mid = str(db.one("select id from public.memberships "
+                         "where restaurant_id=%s and user_id=%s", (A, U["cashierA"])))
+        db.as_user("cashierA")
+        rpc = db.denied("select public.set_membership_access(%s, 'owner')", (mid,))
+        db.as_user("cashierA")
+        direct = db.count("update public.memberships set role='owner' "
+                          "where id=%s returning 1", (mid,)) in (0, -1)
+        db.as_admin()
+        role = db.one("select role from public.memberships where id=%s", (mid,))
+        return rpc and direct and role == "cashier", f"role now {role}"
+    check("cashier cannot promote self to owner (RPC or direct update)",
+          self_escalate)
+
+    check("outsider cannot insert own membership into A",
+          lambda: (db.as_user("outsider") or db.denied(
+              "insert into public.memberships (restaurant_id, user_id, role) "
+              "values (%s, %s, 'owner')", (A, U["outsider"])), ""))
+
+    # ---- invite redeemed with wrong email ---------------------------------
+    def invite_wrong_email():
+        db.as_user("ownerA")
+        invite = db.one("select public.create_staff_invite(%s, %s, 'manager')",
+                        (A, EMAIL["invitee"]))
+        conn.commit()
+        token = invite[1] if isinstance(invite, tuple) else None
+        if not token:
+            db.as_admin()
+            return False, f"no token in invite result: {str(invite)[:120]}"
+        db.as_user("outsider")
+        wrong = db.denied("select public.accept_staff_invite(%s)", (token,))
+        db.as_user("invitee")
+        try:
+            db.one("select (public.accept_staff_invite(%s)).role", (token,))
+            conn.commit()
+            right = True
+        except psycopg.Error:
+            conn.rollback()
+            right = False
+        return wrong and right, f"wrong-email denied={wrong}, invitee ok={right}"
+    check("invite cannot be accepted with a different email", invite_wrong_email)
+
+    # ---- employee document in another tenant's folder ----------------------
+    def doc_cross():
+        db.as_user("ownerB")
+        seen = db.count("select count(*) from storage.objects "
+                        "where bucket_id='employee-documents' and name like %s",
+                        (f"{A}/%",))
+        db.as_user("ownerB")
+        wrote = not db.denied(
+            "insert into storage.objects (bucket_id, name) "
+            "values ('employee-documents', %s)", (f"{A}/evil.pdf",))
+        conn.rollback()
+        return seen in (0, -1) and not wrote, f"seen={seen} wrote={wrote}"
+    check("owner B cannot read/write A's employee-document folder", doc_cross)
+
+    def doc_hr_ok():
+        db.as_user("hrA")
+        seen = db.count("select count(*) from storage.objects "
+                        "where bucket_id='employee-documents' and name like %s",
+                        (f"{A}/%",))
+        return seen == 1, f"hrA sees {seen}"
+    check("HR of A can read A's employee documents (positive control)", doc_hr_ok)
+
+    # ---- guest order on unpublished menu -----------------------------------
+    def guest_unpublished():
+        db.as_admin()
+        db.sql("update public.restaurants set is_published=false where id=%s", (A,))
+        conn.commit()
+        db.as_user(None)
+        menu_null = db.one("select public.get_public_menu('iso-a') is null")
+        conn.rollback()
+        db.as_user(None)
+        order_denied = db.denied(
+            "select public.place_guest_order('iso-a', %s::jsonb)",
+            (json.dumps([{"item_id": item_id, "qty": 1}]),))
+        return bool(menu_null) and order_denied, \
+            f"menu hidden={menu_null}, order denied={order_denied}"
+    check("guest cannot see/order from unpublished menu", guest_unpublished)
+
+    def guest_published_priced_by_server():
+        db.as_admin()
+        db.sql("update public.restaurants set is_published=true where id=%s", (A,))
+        conn.commit()
+        db.as_user(None)
+        order = db.one("select public.place_guest_order('iso-a', %s::jsonb, 'dine_in', 5)",
+                       (json.dumps([{"item_id": item_id, "qty": 2,
+                                     "price": 1}]),))
+        conn.commit()
+        total = float((order or {}).get("total", 0))
+        return total == 110.0, f"total={total} (client-sent price 1 ignored)"
+    check("guest order total recomputed on server", guest_published_priced_by_server)
+
+    failed = [r for r in results if not r[1]]
+    print(f"\n{len(results) - len(failed)}/{len(results)} passed"
+          + (f"; FAILED: {[f[0] for f in failed]}" if failed else ""))
+    conn.close()
+    if server:
+        server.cleanup()
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

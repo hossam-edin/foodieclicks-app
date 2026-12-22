@@ -156,3 +156,28 @@ spend, SMTP or backup change was made (separate approvals below).
   restore drill before real clients; final account review deferred to
   the end; lawyer review; external OWASP ZAP scan; header-layer
   decision (GitHub Pages cannot set HTTP security headers).
+
+## Addendum 2026-12-22 (later): automated isolation test + NULL-role fix
+
+- `supabase/tests/run_isolation_tests.py` replaces the manual
+  `rls_phase*.sql` count-printing scripts: it applies all migrations to a
+  throwaway local PostgreSQL (Supabase stub in
+  `isolation_bootstrap_local.sql`), seeds restaurants A/B with
+  owner/manager/cashier/accountant/HR + no-membership users, and asserts
+  pass/fail per check (37 checks, exit code). It refuses the production
+  project ref and non-empty databases.
+- The test found a real hole: `member_role()` returns NULL for
+  non-members, so role helpers (`is_owner`, `can_view_inventory`, …)
+  returned NULL and PL/pgSQL `if not <null> then raise` did not raise —
+  e.g. `get_inventory` answered any authenticated user for any
+  restaurant. Fixed in migration
+  `202612220009_phase7_null_role_guards.sql` (coalesce to false).
+  **Migration 009 still has to be applied to the production project**
+  (SQL editor) — until then the hole is open in production.
+- After 009: 37/37 checks pass locally (cross-tenant table/RPC reads and
+  writes, salary/passport redaction without grant, self-escalation,
+  invite wrong-email, employee-document folder isolation, unpublished
+  guest menu/order, server-recomputed guest totals).
+- Custom SMTP/Resend is now done (verified domain, templates, test
+  invite). Still open: apply 009 to production, Pro backups + restore
+  drill, lawyer review, OWASP ZAP, header layer.
