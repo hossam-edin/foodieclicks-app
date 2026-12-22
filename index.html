@@ -11487,4 +11487,439 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
+<script>
+/* Phase 2: real menu, public QR menu and orders (Supabase).
+   Real sessions load menu/settings/orders from the server into the approved
+   UI shapes; menu edits sync through sync_menu (owner/manager, atomic),
+   order actions PATCH status/payment columns (server trigger enforces
+   transitions), and guest QR (?menu=<slug>) reads get_public_menu and
+   orders through place_guest_order with server-side prices.
+   Demo entry is untouched: no real session + no guest slug = sample data. */
+(function(){
+"use strict";
+const SB_URL="https://tipjdwrkxhmbydqtpyeu.supabase.co";
+const SB_KEY="sb_publishable_Ts9iepcbjL-AYdkrCyBw5A_zgTLf90u";
+const ar=()=>typeof lang!=="undefined"&&lang==="ar";
+const L=(en,arText)=>ar()?arText:en;
+let realRestaurantId=null,realSlug=null,realPublished=false,realLoaded=false;
+let guestSlug=null,guestMode=false;
+let menuSnapshot="",syncTimer=null,syncing=false,syncQueued=false;
+let checkoutKey=null,pendingFirstDish=null,lastOrderPoll=0,demoBackup=null;
+
+const isReal=()=>!!(window.FC_AUTH&&FC_AUTH.session&&FC_AUTH.membership&&realLoaded);
+const isGuestOrReal=()=>guestMode||isReal();
+
+async function rest(path,options){
+ const opts=options||{},headers={"apikey":SB_KEY,"Content-Type":"application/json",...(opts.headers||{})};
+ const session=window.FC_AUTH&&FC_AUTH.session;
+ if(session&&session.access_token)headers.Authorization="Bearer "+session.access_token;
+ const res=await fetch(SB_URL+path,{...opts,headers});
+ const text=await res.text();let data=null;
+ try{data=text?JSON.parse(text):null}catch(e){data=text}
+ if(!res.ok){const err=new Error((data&&(data.message||data.msg||data.hint))||("HTTP "+res.status));err.status=res.status;throw err}
+ return data;
+}
+const rpc=(name,args)=>rest("/rest/v1/rpc/"+name,{method:"POST",body:JSON.stringify(args||{})});
+
+/* ------------------------------------------------------------ mapping */
+function mapSettings(s,currency){
+ s=s||{};
+ return{currency:s.currency||currency||"AED",vatRate:Number(s.vat_rate??5),
+  vatInclusive:s.vat_inclusive!==false,serviceRate:Number(s.service_rate??0),
+  ordering:s.ordering_enabled!==false,tableOrdering:s.table_ordering!==false,
+  pickupPayFirst:!!s.pickup_pay_first,whatsapp:s.whatsapp||""};
+}
+function mapMenu(menu,currency){
+ const cats=(menu.categories||[]).map(c=>({id:c.id,name:{en:c.name_en,ar:c.name_ar||c.name_en},
+   active:c.is_active!==false,sort:c.sort_order??0,image:c.image_url||""}));
+ const items=(menu.items||[]).map(i=>({id:i.id,cat:i.category_id,
+   img:i.image_url||"assets/crispy-fried-chicken.jpg",price:Number(i.price||0),
+   available:i.is_available!==false,featured:!!i.is_featured,
+   name:{en:i.name_en,ar:i.name_ar||i.name_en},
+   desc:{en:i.desc_en||"",ar:i.desc_ar||i.desc_en||""},
+   recipe:{en:i.recipe_en||"",ar:i.recipe_ar||i.recipe_en||""},
+   allergens:i.allergens||[],spice:i.spice_level??0,prep:i.prep_minutes??15,
+   recipeIngredients:[],
+   options:(i.options||[]).map(o=>({id:o.id,name:{en:o.name_en,ar:o.name_ar||o.name_en},
+     price:Number(o.price_delta||0)}))}));
+ return{settings:mapSettings(menu.settings,currency),categories:cats,items};
+}
+function mapOrder(o){
+ const lines=(o.lines||[]).map(li=>({id:li.id,itemId:li.menu_item_id,
+   name:{en:li.name_en,ar:li.name_ar||li.name_en},qty:li.qty,
+   unitPrice:Number(li.unit_price||0),
+   options:(li.options||[]).map(x=>({name:{en:x.name_en,ar:x.name_ar||x.name_en},price:Number(x.price||0)})),
+   notes:li.notes||""}));
+ return{id:String(o.order_number),_uuid:o.id,table:o.table_number||0,
+  total:Number(o.total||0),subtotal:Number(o.subtotal||0),vat:Number(o.vat_amount||0),
+  service:Number(o.service_amount||0),state:o.status,
+  status:{pending:0,preparing:1,ready:2,completed:3,cancelled:3}[o.status]??0,
+  payment:o.payment_status,paymentMethod:o.payment_method||"cash",
+  type:o.order_type==="pickup"?"pickup":"dine-in",
+  customer:o.customer_name||"",phone:o.customer_phone||"",
+  time:o.placed_at,cancelReason:o.cancel_reason||"",cancelNote:o.cancel_note||"",
+  accountingLinked:false,lines,
+  items:{en:lines.map(x=>x.qty+"× "+x.name.en).join(" · "),
+         ar:lines.map(x=>x.qty+"× "+x.name.ar).join(" · ")}};
+}
+function applyMenu(menu,currency){
+ const mapped=mapMenu(menu,currency),r=R();
+ r.settings=mapped.settings;r.categories=mapped.categories;r.items=mapped.items;
+ menuSnapshot=snapshotMenu();
+}
+function snapshotMenu(){
+ const r=R();
+ try{return JSON.stringify({s:r.settings,c:r.categories,i:r.items.map(x=>({...x,recipeIngredients:undefined,imgMeta:undefined}))})}catch(e){return ""}
+}
+function menuPayload(){
+ const r=R(),catIndex={};
+ r.categories.forEach((c,i)=>{catIndex[c.id]=i});
+ return{settings:{currency:r.settings.currency,vat_rate:r.settings.vatRate,
+    vat_inclusive:r.settings.vatInclusive,service_rate:r.settings.serviceRate,
+    ordering_enabled:r.settings.ordering,table_ordering:r.settings.tableOrdering,
+    pickup_pay_first:r.settings.pickupPayFirst,whatsapp:r.settings.whatsapp||null},
+  categories:r.categories.map((c,i)=>({id:c.id,name_en:c.name.en,name_ar:c.name.ar,
+    image_url:c.image&&String(c.image).length<2000000?c.image:null,
+    is_active:c.active!==false,sort_order:c.sort??i})),
+  items:r.items.map((it,i)=>({id:it.id,category_id:it.cat,
+    category_index:catIndex[it.cat]??0,name_en:it.name.en,name_ar:it.name.ar,
+    desc_en:it.desc.en,desc_ar:it.desc.ar,
+    recipe_en:(it.recipe&&it.recipe.en)||"",recipe_ar:(it.recipe&&it.recipe.ar)||"",
+    price:Number(it.price||0),
+    image_url:it.img&&!String(it.img).startsWith("assets/")&&String(it.img).length<2000000?it.img:null,
+    is_available:it.available!==false,is_featured:!!it.featured,
+    allergens:it.allergens||[],spice_level:it.spice??0,prep_minutes:it.prep??15,
+    sort_order:i,
+    options:(it.options||[]).map((o,j)=>({name_en:o.name.en,name_ar:o.name.ar,
+      price_delta:Number(o.price||0),sort_order:j}))}))};
+}
+
+/* ---------------------------------------------------------- menu sync */
+async function syncMenuNow(){
+ if(!isReal()||syncing){syncQueued=true;return}
+ const snap=snapshotMenu();
+ if(snap===menuSnapshot)return;
+ syncing=true;
+ try{
+  const menu=await rpc("sync_menu",{p_restaurant_id:realRestaurantId,p_payload:menuPayload()});
+  const modalOpen=document.querySelector("#modalWrap.show");
+  applyMenu(menu);
+  if(!modalOpen&&(view==="menu"||view==="publicMenu"))render();
+ }catch(e){
+  if(typeof toast==="function")toast(L("Menu could not be saved to the server. Check your connection and try again.",
+    "تعذّر حفظ القائمة على الخادم. تحقق من الاتصال وحاول مرة أخرى."));
+ }finally{
+  syncing=false;
+  if(syncQueued){syncQueued=false;scheduleSync()}
+ }
+}
+function scheduleSync(){
+ if(!isReal())return;
+ clearTimeout(syncTimer);syncTimer=setTimeout(syncMenuNow,700);
+}
+
+/* --------------------------------------------------------- real load */
+async function loadReal(membership){
+ const restaurant=membership.restaurant||{};
+ if(!demoBackup){const r=R();demoBackup=JSON.parse(JSON.stringify(
+  {categories:r.categories,items:r.items,orders:r.orders,settings:r.settings,
+   name:r.name,slug:r.slug}))}
+ realRestaurantId=restaurant.id;realSlug=restaurant.slug;
+ try{
+  const data=await rpc("get_menu_orders",{p_restaurant_id:realRestaurantId});
+  realPublished=!!data.is_published;
+  applyMenu(data.menu,restaurant.currency);
+  R().orders=(data.orders||[]).map(mapOrder);
+  if(typeof CARTS!=="undefined"&&!CARTS[tenantId])CARTS[tenantId]=[];
+  realLoaded=true;
+  const foot=document.querySelector(".side-foot");
+  if(foot)foot.textContent=L("Real account · menu & orders are live; other sections still sample data.",
+    "حساب حقيقي · القائمة والطلبات مباشرة، وبقية الأقسام ما زالت بيانات تجريبية.")
+    +(FC_AUTH.session&&FC_AUTH.session.user?" · "+FC_AUTH.session.user.email:"");
+  /* First dish from onboarding into an empty real menu. */
+  if(pendingFirstDish&&!R().categories.length){
+   const d=pendingFirstDish;pendingFirstDish=null;
+   R().categories=[{id:"cat-new",name:{en:d.catName,ar:d.catName},active:true,sort:0,image:""}];
+   R().items=[{id:"item-new",cat:"cat-new",img:R().hero,price:Number(d.dishPrice)||0,
+     available:true,featured:true,name:{en:d.dishName,ar:d.dishName},
+     desc:{en:d.dishDesc||"",ar:d.dishDesc||""},recipe:{en:"",ar:""},
+     allergens:[],spice:0,prep:15,recipeIngredients:[],options:[]}];
+   menuSnapshot="";await syncMenuNow();
+  }
+  if(document.getElementById("app").style.display==="block")render();
+ }catch(e){
+  /* Migration not applied yet or offline: keep the labelled sample
+     workspace rather than pretending. Menu/orders go live once
+     202612220004 is applied in Supabase. */
+  realLoaded=false;
+ }
+}
+async function refreshOrders(){
+ if(!isReal())return;
+ try{
+  const data=await rpc("get_menu_orders",{p_restaurant_id:realRestaurantId});
+  realPublished=!!data.is_published;
+  const before=JSON.stringify(R().orders.map(o=>o.id+o.state+o.payment));
+  R().orders=(data.orders||[]).map(mapOrder);
+  const after=JSON.stringify(R().orders.map(o=>o.id+o.state+o.payment));
+  if(before!==after&&(view==="orders"||view==="dashboard"))render();
+ }catch(e){}
+}
+
+/* ------------------------------------------------------------- guest */
+async function loadGuest(slug){
+ let data=null;
+ try{data=await rpc("get_public_menu",{p_slug:slug})}catch(e){}
+ if(!data||!data.restaurant){
+  /* Demo slugs keep working as the labelled demo public menu. */
+  const demo=Object.values(DATA).find(r=>r.slug===slug);
+  if(demo){tenantId=demo.id;enterGuestShell();return}
+  const login=document.getElementById("login");
+  if(login)login.style.display="";
+  if(typeof toast==="function")setTimeout(()=>toast(L(
+    "This menu link is not published yet. Ask the restaurant to publish its menu.",
+    "رابط القائمة هذا غير منشور بعد. اطلب من المطعم نشر قائمته.")),400);
+  return;
+ }
+ guestMode=true;guestSlug=slug;
+ const rest=data.restaurant;
+ DATA.guest={id:"guest",name:{en:rest.name,ar:rest.name_ar||rest.name},slug:rest.slug,
+  hero:rest.cover_path?SB_URL+"/storage/v1/object/public/restaurant-public/"+rest.cover_path
+                      :"assets/crispy-fried-chicken.jpg",
+  stats:{revenue:0,orders:0,avg:0,low:0},mix:[],categories:[],items:[],orders:[],
+  accounting:{income:0,suppliers:0,salaries:0,net:0,records:[]},employees:[],stock:[]};
+ tenantId="guest";
+ if(typeof CARTS!=="undefined")CARTS.guest=CARTS.guest||[];
+ applyMenu(data.menu,rest.currency);
+ enterGuestShell();
+}
+function enterGuestShell(){
+ const login=document.getElementById("login"),app=document.getElementById("app");
+ const video=document.getElementById("loginPizzaVideo");
+ if(video)video.pause();
+ if(login)login.style.display="none";
+ if(app)app.style.display="block";
+ const sidebar=document.getElementById("appSidebar");
+ if(sidebar)sidebar.style.display="none";
+ ["mobileTaskbar","mobileHamburger"].forEach(id=>{
+  const el=document.getElementById(id);if(el)el.style.display="none"});
+ view="publicMenu";render();
+ window.scrollTo(0,0);
+}
+
+/* ------------------------------------------- intercept demo mutations */
+const originalSaveTenant=window.saveTenant;
+window.saveTenant=function(){
+ if(isGuestOrReal()){scheduleSync();return true}
+ return originalSaveTenant?originalSaveTenant():true;
+};
+const originalMenuLink=window.menuLink;
+window.menuLink=function(){
+ const slug=(R()&&R().slug)||"";
+ return location.origin+location.pathname+"?menu="+encodeURIComponent(slug);
+};
+const originalOrderWait=window.orderWait;
+window.orderWait=function(o){
+ if(isGuestOrReal())return Math.max(0,Math.round((Date.now()-new Date(o.time).getTime())/60000));
+ return originalOrderWait?originalOrderWait(o):0;
+};
+
+async function patchOrder(order,fields){
+ await rest("/rest/v1/orders?id=eq."+encodeURIComponent(order._uuid),
+  {method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify(fields)});
+}
+function orderError(){
+ if(typeof toast==="function")toast(L("The order could not be updated on the server. Refresh and try again.",
+  "تعذّر تحديث الطلب على الخادم. حدّث الصفحة وحاول مرة أخرى."));
+ refreshOrders();
+}
+const originalSetOrderState=window.setOrderState;
+window.setOrderState=async function(id,state){
+ if(!isReal())return originalSetOrderState&&originalSetOrderState(id,state);
+ const o=R().orders.find(x=>x.id===id);if(!o||!o._uuid)return;
+ const fields={status:state};
+ if(state==="cancelled"){fields.cancel_reason=o.cancelReason||null;fields.cancel_note=o.cancelNote||null}
+ try{
+  await patchOrder(o,fields);
+  o.state=state;o.status={pending:0,preparing:1,ready:2,completed:3,cancelled:3}[state];
+  closeModal();render();
+  if(typeof toast==="function")toast(t("statusUpdated"));
+ }catch(e){orderError()}
+};
+const originalTogglePayment=window.togglePayment;
+window.togglePayment=async function(id,stay){
+ if(!isReal())return originalTogglePayment&&originalTogglePayment(id,stay);
+ const o=R().orders.find(x=>x.id===id);if(!o||!o._uuid)return;
+ const next=o.payment==="paid"?"unpaid":"paid";
+ try{
+  await patchOrder(o,{payment_status:next});
+  o.payment=next;render();if(!stay)orderDetail(id);
+ }catch(e){orderError()}
+};
+const originalSetPaymentMethod=window.setOrderPaymentMethod;
+window.setOrderPaymentMethod=async function(id,method){
+ if(!isReal())return originalSetPaymentMethod&&originalSetPaymentMethod(id,method);
+ const o=R().orders.find(x=>x.id===id);if(!o||!o._uuid)return;
+ try{
+  await patchOrder(o,{payment_method:method});
+  o.paymentMethod=method;render();orderDetail(id);
+ }catch(e){orderError()}
+};
+
+const originalSubmitGuestOrder=window.submitGuestOrder;
+window.submitGuestOrder=async function(f){
+ if(!isGuestOrReal())return originalSubmitGuestOrder&&originalSubmitGuestOrder(f);
+ const lines=cartLines();
+ if(!lines.length)return;
+ if(!checkoutKey)checkoutKey=(crypto.randomUUID?crypto.randomUUID():
+   "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
+     const r=Math.random()*16|0;return (c==="x"?r:(r&0x3|0x8)).toString(16)}));
+ const slug=guestMode?guestSlug:realSlug;
+ try{
+  const result=await rpc("place_guest_order",{
+   p_slug:slug,
+   p_lines:lines.map(x=>({item_id:x.itemId,qty:x.qty,
+     options:(x.options||[]).map(o=>({name_en:o.name.en})),notes:x.notes||""})),
+   p_order_type:f.get("type")==="pickup"?"pickup":"dine_in",
+   p_table_number:f.get("type")==="dine-in"?Number(f.get("table")||0)||null:null,
+   p_customer_name:f.get("customer")||null,
+   p_customer_phone:f.get("phone")||null,
+   p_idempotency_key:checkoutKey});
+  checkoutKey=null;
+  CARTS[tenantId]=[];
+  closeDrawer();
+  if(typeof beep==="function")beep();
+  if(isReal())await refreshOrders();
+  render();
+  openModal(`<div style="text-align:center"><div style="font-size:54px">✓</div>
+   <div class="eyebrow">${esc(R().name[lang])}</div><h3>${tt("orderConfirmed")}</h3>
+   <p class="muted">${tt("orderNo")}: <b style="color:var(--ink)">#${result.order_number}</b><br>
+   ${tt("status")}: <span class="pill amber">${tt("pending")}</span><br>
+   ${tt("total")}: <b style="color:var(--ink)">${cur(Number(result.total||0))}</b></p>
+   <div class="modal-actions" style="justify-content:center">
+   <button class="btn ghost" onclick="closeModal()">${tt("close")}</button>
+   ${isReal()?`<button class="btn amber" onclick="closeModal();go('orders')">${t("orders")}</button>`:""}
+   </div></div>`);
+ }catch(e){
+  if(typeof toast==="function")toast(L(
+   "The order could not be sent. Check the dishes are still available and try again.",
+   "تعذّر إرسال الطلب. تأكد أن الأطباق ما زالت متاحة وحاول مرة أخرى."));
+ }
+};
+
+/* Publish toggle for the owner, appended to the Menu view. */
+window.fcTogglePublish=async function(){
+ if(!isReal())return;
+ const role=FC_AUTH.membership&&FC_AUTH.membership.role;
+ if(role!=="owner"){
+  if(typeof toast==="function")toast(L("Only the owner can publish the menu.",
+   "المالك فقط يمكنه نشر القائمة."));return;
+ }
+ try{
+  await rest("/rest/v1/restaurants?id=eq."+encodeURIComponent(realRestaurantId),
+   {method:"PATCH",headers:{"Prefer":"return=minimal"},
+    body:JSON.stringify({is_published:!realPublished})});
+  realPublished=!realPublished;render();
+  if(typeof toast==="function")toast(realPublished
+   ?L("Menu published. Guests can open the QR link now.","نُشرت القائمة. يمكن للضيوف فتح رابط رمز QR الآن.")
+   :L("Menu unpublished. The QR link is closed to guests.","أُلغي نشر القائمة. رابط رمز QR مغلق أمام الضيوف."));
+ }catch(e){orderError()}
+};
+const originalRenderMenuView=window.renderMenuView;
+if(originalRenderMenuView){
+ window.renderMenuView=function(){
+  const html=originalRenderMenuView();
+  if(!isReal())return html;
+  const card=`<article class="card" style="margin-top:18px">
+   <div class="eyebrow">${L("Public QR menu","قائمة رمز QR العامة")}</div>
+   <h3 style="margin:6px 0">${realPublished
+     ?L("Your menu is published","قائمتك منشورة")
+     :L("Your menu is not published yet","قائمتك غير منشورة بعد")}</h3>
+   <p class="muted">${realPublished
+     ?L("Guests who scan the QR code see this menu and can order.","الضيوف الذين يمسحون رمز QR يرون هذه القائمة ويمكنهم الطلب.")
+     :L("Publish it so guests who scan the QR code can see the menu and order.","انشرها حتى يرى الضيوف الذين يمسحون رمز QR القائمة ويطلبوا.")}</p>
+   <div class="row-actions"><button class="btn ${realPublished?"ghost":"amber"}" onclick="fcTogglePublish()">${
+     realPublished?L("Unpublish menu","إلغاء النشر"):L("Publish menu","نشر القائمة")}</button></div>
+  </article>`;
+  return html+card;
+ };
+}
+
+/* Capture the onboarding first dish before the draft is cleared. */
+const previousObEnter=window.obEnterDashboard;
+window.obEnterDashboard=async function(){
+ try{
+  const raw=localStorage.getItem("foodieclicks-prototype-onboarding-draft:"+tenantId);
+  const draft=raw&&JSON.parse(raw).draft;
+  if(draft&&draft.catName&&draft.dishName)
+   pendingFirstDish={catName:draft.catName,dishName:draft.dishName,
+     dishPrice:draft.dishPrice,dishDesc:draft.dishDesc};
+ }catch(e){}
+ if(previousObEnter)await previousObEnter();
+};
+
+function restoreDemo(){
+ if(demoBackup&&DATA[tenantId]){
+  const r=DATA[tenantId];
+  r.categories=demoBackup.categories;r.items=demoBackup.items;
+  r.orders=demoBackup.orders;r.settings=demoBackup.settings;
+  r.name=demoBackup.name;r.slug=demoBackup.slug;
+ }
+ realLoaded=false;realRestaurantId=null;realSlug=null;menuSnapshot="";
+ if(typeof orderPollTimer!=="undefined"&&orderPollTimer){
+  clearInterval(orderPollTimer);orderPollTimer=null}
+}
+const previousEnterDemo=window.fcEnterDemo;
+window.fcEnterDemo=function(event){restoreDemo();
+ return previousEnterDemo?previousEnterDemo(event):false};
+const previousLogout=window.fcLogout;
+window.fcLogout=async function(){restoreDemo();
+ if(previousLogout)await previousLogout()};
+
+/* --------------------------------------------------------------- boot */
+let orderPollTimer=null;
+function checkRealSession(){
+ const membership=window.FC_AUTH&&FC_AUTH.session&&FC_AUTH.membership;
+ if(membership&&membership.restaurant&&membership.restaurant.id!==realRestaurantId){
+  loadReal(membership).then(()=>{
+   if(isReal()&&!orderPollTimer){
+    orderPollTimer=setInterval(()=>{
+     if(isReal()&&view==="orders")refreshOrders();
+    },15000);
+    if(orderPollTimer&&orderPollTimer.unref)orderPollTimer.unref();
+   }
+  });
+ }
+}
+const previousAuthSubmit=window.fcAuthSubmit;
+window.fcAuthSubmit=async function(event){
+ const result=previousAuthSubmit?await previousAuthSubmit(event):false;
+ checkRealSession();return result;
+};
+document.addEventListener("change",e=>{
+ if(e.target&&e.target.id==="tenantSelect")setTimeout(checkRealSession,50);
+},true);
+function boot(){
+ const params=new URLSearchParams(location.search);
+ const slug=params.get("menu");
+ if(slug){loadGuest(slug.toLowerCase());return}
+ /* Session restore on page load; later sign-ins hook fcAuthSubmit.
+    No stored session = nothing to restore, so no polling. */
+ let stored=false;
+ try{stored=!!localStorage.getItem("foodieclicks-supabase-session-v1")}catch(e){}
+ if(!stored)return;
+ let tries=0;
+ const timer=setInterval(()=>{
+  tries++;checkRealSession();
+  if(isReal()||tries>=30)clearInterval(timer);
+ },1000);
+ if(timer&&timer.unref)timer.unref();
+}
+window.FC_MENU_ORDERS={get realLoaded(){return realLoaded},
+ get guestMode(){return guestMode},loadReal,loadGuest,refreshOrders,syncMenuNow};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
+else boot();
+})();
+</script>
+
 </body></html>

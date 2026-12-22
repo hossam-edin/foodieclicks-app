@@ -1,4 +1,4 @@
-# Foodieclicks backend — Phase 0–1 (Supabase)
+# Foodieclicks backend — Phase 0–2 (Supabase)
 
 Project `tipjdwrkxhmbydqtpyeu`, Frankfurt, Free plan, MFA enabled on the
 owning Supabase account (support@foodieclicks-in.com). API URL:
@@ -9,9 +9,7 @@ Dashboard → Project Settings → API Keys. It is safe in the public client
 only because RLS enforces access on every table. The
 **service_role / secret key and the database password must never** be in
 this repo, the client, or chat — Edge Function secrets / Secure Vault only.
-Retrieving the publishable key needs a signed-in dashboard session
-(secure browser), then it goes into `client-config.example.js`'s copy in
-the app build.
+The publishable key is wired into the app build (2026-12-22).
 
 ## Migrations
 
@@ -20,6 +18,7 @@ the app build.
 | `migrations/202612220001_phase0_identity_tenancy.sql` | profiles, restaurants, memberships (role + owner-granted `salaryDetails`/`identityDetails`/`supplierCosts`), platform_admins, staff_invites (hashed tokens), audit/access logs, helper functions, RLS deny-by-default |
 | `migrations/202612220002_phase1_onboarding_invites.sql` | RPCs: `create_restaurant` (atomic restaurant + owner), `get_my_context`, `create_staff_invite` (owner-only, raw token returned once), `accept_staff_invite` (email must match), `revoke_staff_invite`, `set_membership_access` (audited, last-owner protected), `list_restaurant_members` |
 | `migrations/202612220003_phase1_storage_buckets.sql` | `restaurant-public` (logo/cover, public read, owner/manager write) and `employee-documents` (private, owner/HR only), paths `{restaurant_id}/…` |
+| `migrations/202612220004_phase2_menu_orders.sql` | menu_settings/categories/items/options, orders/order_items (snapshotted lines), per-restaurant order numbers, RLS (members read; owner/manager edit menu; owner/manager/cashier work orders, column-limited + transition trigger), RPCs `get_public_menu` (anon, published only), `place_guest_order` (anon/member, server-priced, idempotent), `get_menu_orders`, `sync_menu` (atomic snapshot, owner/manager) |
 
 Apply either way, once, in order:
 
@@ -27,8 +26,16 @@ Apply either way, once, in order:
    (asks for DB password interactively), then `supabase db push`.
 2. Dashboard SQL editor: paste each file in order and run.
 
-Then run `tests/rls_phase0_1.sql` with two confirmed test users and check
-the expected counts before wiring the UI.
+Then run `tests/rls_phase0_1.sql` and `tests/rls_phase2.sql` with two
+confirmed test users and check the expected counts.
+
+**Phase 2 apply step (2026-12-22):** migrations 001–003 are already live.
+Apply only `202612220004_phase2_menu_orders.sql` (SQL editor paste or
+`supabase db push`), then run `tests/rls_phase2.sql`. Until it is applied
+the app keeps the labelled sample workspace for menu/orders; after it,
+real sessions load/sync the real menu and orders, the owner publishes
+from the Menu page, and guests use `https://app.foodieclicks-in.com/?menu=<slug>`.
+No new dashboard settings, keys, SMTP or spend are needed for Phase 2.
 
 ## Dashboard settings (one-time, signed-in session)
 
@@ -88,7 +95,9 @@ clearly labelled, never mixed with a real restaurant's rows.
 
 ## Deliberately not in Phase 0–1
 
-Business tables (menu, orders, inventory, accounting, HR records) arrive
-in Phases 2–6 per `../backend-plan.md`, each with `restaurant_id`, RLS
+Menu + orders landed in Phase 2 (above). Inventory, accounting and HR
+records arrive in Phases 3–6 per `../backend-plan.md`, each with `restaurant_id`, RLS
 from `../permissions-matrix.md`, and grant-aware views/RPCs so salary and
 supplier-cost fields are omitted server-side, not hidden in the UI.
+
+App auth wired 2026-12-22: sign up/in/reset, `get_my_context` boot, onboarding `create_restaurant`, invite accept/create link, demo separate. Phase 2 UI wired same day: real menu/orders load + `sync_menu` on edit, order status/payment PATCH, owner publish toggle, guest `?menu=<slug>` QR menu + `place_guest_order`, demo slugs still open the labelled demo menu. See `../app-prototype/README.md`.
