@@ -10167,4 +10167,452 @@ printAccountingReport=function(){_print()};
 })();
 </script>
 
+<script>
+/* HR privacy + archive + document states (Hossam + reviewers, 2026-12-22).
+   Salary details by name: owner/HR only. Accountant: labour totals only.
+   Named salary access is an owner-grantable per-user permission (grants[]),
+   not role alone. Manager: no salaries by default. Every surface redacts:
+   accounting lists, reports/PDF, CSV export, search, dashboard, audit log,
+   AI assistant. ID numbers masked by default; reveal is logged. Salary-detail
+   views are access-logged. Employee delete -> archive (reason required,
+   blocked with outstanding advance / unsettled entitlements, records stay).
+   Document green only with valid expiry; missing/no-date = incomplete;
+   expiring <=30d amber; expired red.
+   Demo enforcement only — production must enforce server-side per
+   permissions-matrix.md. Demo role preview: ?as=accountant|manager|hrManager|
+   stockManager|cashier|viewer|owner (or member id/email). */
+(function(){
+const L4=(en,ar)=>lang==="ar"?ar:en;
+A.en.incomplete="Incomplete";A.ar.incomplete="غير مكتمل";
+A.en.archived="Archived";A.ar.archived="مؤرشف";
+const STAFF_TYPES=["salary","advance","deduction","bonus","advanceRepayment"];
+const GRANT_KEYS=["salaryDetails","identityDetails","supplierCosts"];
+const GRANT_LABEL={salaryDetails:["Named salary details","تفاصيل الرواتب بالأسماء"],identityDetails:["Identity numbers","أرقام الهوية والإقامة"],supplierCosts:["Supplier costs","تكاليف الموردين"]};
+/* ---- current member / grants ---- */
+function members(){try{return N().members||[]}catch(e){return[]}}
+function currentMember(){
+  const ms=members();
+  if(CURRENT_USER.memberId){const m=ms.find(x=>x.id===CURRENT_USER.memberId);if(m)return m}
+  if(CURRENT_USER.role&&CURRENT_USER.role!=="restaurant_owner"){const m=ms.find(x=>x.role===CURRENT_USER.role&&x.status==="approved");if(m)return m}
+  return ms.find(x=>x.role==="owner"&&x.status==="approved")||{name:"Owner",role:"owner",grants:GRANT_KEYS.slice()};
+}
+function memberGrants(m){return Array.isArray(m&&m.grants)?m.grants:[]}
+function hasGrant(key,m){m=m||currentMember();if(!m)return false;
+  if(m.role==="owner")return true;
+  if(memberGrants(m).includes(key))return true;
+  if(key==="salaryDetails"&&m.role==="hrManager")return true;
+  if(key==="identityDetails"&&m.role==="hrManager")return true;
+  if(key==="supplierCosts"&&(m.role==="stockManager"||m.role==="accountant"))return true;
+  return false}
+function canSeeSalaryDetails(m){return hasGrant("salaryDetails",m)}
+function canSeeIdentity(m){return hasGrant("identityDetails",m)}
+function canSeeSupplierCosts(m){return hasGrant("supplierCosts",m)}
+function isStaffRecord(r){return !!r&&STAFF_TYPES.includes(r.type)}
+function maskId(v){const s=String(v||"").trim();if(!s)return "—";return "••••"+s.slice(-2)}
+window.currentMember=currentMember;window.hasGrant=hasGrant;
+window.canSeeSalaryDetails=canSeeSalaryDetails;window.canSeeIdentity=canSeeIdentity;
+window.canSeeSupplierCosts=canSeeSupplierCosts;window.maskId=maskId;window.isStaffRecord=isStaffRecord;
+/* demo role preview via ?as= (production: server session) */
+try{const as=new URLSearchParams(location.search).get("as");
+ if(as){const roleMap={owner:"owner",manager:"manager",accountant:"accountant",hr:"hrManager",hrManager:"hrManager",stock:"stockManager",stockManager:"stockManager",cashier:"cashier",viewer:"viewer"};
+  const ms=members();const m=ms.find(x=>x.id===as||x.email===as)||ms.find(x=>x.role===(roleMap[as]||as)&&x.status==="approved");
+  if(m){CURRENT_USER.memberId=m.id;CURRENT_USER.role=m.role;CURRENT_USER.grants=memberGrants(m).slice()}}}catch(e){}
+/* ---- audit: actor = current member, never amounts/ID numbers ---- */
+const _audit=window.audit;
+window.audit=function(action){
+  const clean=s=>String(s||"").replace(/[\d,]+\.\d{2}\s*(AED|د\.إ)?/g,"•••");
+  const a=typeof action==="object"&&action?{en:clean(action.en),ar:clean(action.ar||action.en)}:{en:clean(action),ar:clean(action)};
+  const m=currentMember();
+  try{N().audit.unshift({id:uid("audit"),date:DEMO_TODAY+" "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),
+    actor:{en:(m.name||"Owner")+" ("+(m.role||"owner")+")",ar:(m.name||"المالك")+" ("+(m.role||"owner")+")"},action:a});saveNext()}catch(e){}
+};
+function logAccess(kind,employee,surface){
+  const name=employee?employee.name:"";
+  window.audit(kind==="identity"
+    ?{en:"Viewed identity number — "+name+" ("+surface+")",ar:"اطّلع على رقم الهوية — "+name+" ("+surface+")"}
+    :{en:"Viewed salary details — "+name+" ("+surface+")",ar:"اطّلع على تفاصيل الراتب — "+name+" ("+surface+")"});
+}
+window.logSalaryAccess=(emp,surface)=>logAccess("salary",emp,surface||"hr");
+/* ---- document states ---- */
+docState=function(expiry,present){
+  if(present===false||!expiry)return["incomplete","incomplete"];
+  const d=daysUntil(expiry);if(d===null)return["incomplete","incomplete"];
+  if(d<0)return["expired","red"];
+  if(d<=30)return["expiresSoon","amber"];
+  return["valid","green"]};
+window.docState=docState;
+const REQUIRED_DOCS=["passport","idResidence","contract","certificate"];
+employeeWarnings=function(e){
+  if(!e||e.status==="archived")return[];
+  const out=[];const cd=daysUntil(e.contractEnd);
+  if(cd!==null&&cd<=60)out.push({label:aa("contractEndsSoon"),detail:fmtDate(e.contractEnd),cls:cd<0?"red":"amber"});
+  const ld=daysUntil(e.expectedLeaving);
+  if(ld!==null&&ld<=60&&ld>=-30)out.push({label:aa("inNotice"),detail:fmtDate(e.expectedLeaving),cls:"amber"});
+  REQUIRED_DOCS.forEach(type=>{
+    const docs=(e.documents||[]).filter(d=>d.type===type);
+    if(type==="contract"&&e.contractEnd&&docs.some(d=>d.expiry===e.contractEnd))return;
+    if(!docs.length){out.push({label:aa(type)+" · "+aa("incomplete"),detail:aa("missing"),cls:"incomplete"});return}
+    const best=docs.slice().sort((a,b)=>String(b.expiry||"").localeCompare(String(a.expiry||"")))[0];
+    const [state,cls]=docState(best.expiry,true);
+    if(state!=="valid")out.push({label:aa(type)+" · "+aa(state),detail:best.expiry?fmtDate(best.expiry):aa("incomplete"),cls});
+  });
+  (e.documents||[]).filter(d=>d.type==="otherDoc").forEach(d=>{
+    const [state,cls]=docState(d.expiry,true);
+    if(state!=="valid")out.push({label:aa(d.type)+" · "+aa(state),detail:d.expiry?fmtDate(d.expiry):aa("incomplete"),cls})});
+  return out};
+window.employeeWarnings=employeeWarnings;
+/* ---- archive instead of delete ---- */
+function archiveBlockReason(e){
+  const bal=employeeBalance(e);
+  if(bal.advancesOutstanding>0)return L4("Cannot archive: outstanding advance must be settled first.","لا يمكن الأرشفة: يجب تسوية السُلفة غير المسددة أولًا.");
+  if(Math.abs(bal.balance)>0.005)return L4("Cannot archive: entitlements are not settled yet.","لا يمكن الأرشفة: المستحقات لم تُسوَّ بعد.");
+  return ""}
+window.archiveBlockReason=archiveBlockReason;
+window.archiveEmployeeForm=function(id){
+  const e=O().employees.find(x=>x.id===id);if(!e)return;
+  const block=archiveBlockReason(e);
+  if(block){toast(block);return}
+  openModal(`<h3>${L4("Archive employee","أرشفة موظف")} — ${esc(e.name)}</h3>
+  <p class="muted">${L4("The employee and all their records stay in the numbers. Archiving removes them from active lists and alerts. This is not a delete.","يبقى الموظف وكل سجلاته داخل الأرقام. الأرشفة تزيله من القوائم النشطة والتنبيهات، وليست حذفًا.")}</p>
+  <form id="archiveEmpForm" class="form-grid"><label class="full">${L4("Reason (required)","السبب (إلزامي)")}<input class="input" name="reason" required></label>
+  <div class="modal-actions full"><button type="button" class="btn ghost" onclick="closeModal()">${aa("cancel")}</button><button class="btn">${L4("Archive","أرشفة")}</button></div></form>`);
+  $("#archiveEmpForm").onsubmit=ev=>{ev.preventDefault();
+    const reason=String(new FormData(ev.target).get("reason")||"").trim();if(!reason)return;
+    const b2=archiveBlockReason(e);if(b2){toast(b2);return}
+    e.status="archived";e.archivedAt=DEMO_TODAY;e.archiveReason=reason;
+    if(!saveOps())return;
+    window.audit({en:"Archived employee "+e.name+" — "+reason,ar:"أرشف الموظف "+e.name+" — "+reason});
+    closeModal();closeDrawer();render();toast(L4("Archived. Records kept.","تمت الأرشفة. السجلات محفوظة."))};
+};
+window.restoreEmployee=function(id){
+  const e=O().employees.find(x=>x.id===id);if(!e)return;
+  e.status="left";delete e.archivedAt;
+  if(!saveOps())return;
+  window.audit({en:"Restored archived employee "+e.name,ar:"استعاد الموظف المؤرشف "+e.name});
+  render();toast(aa("saved"))};
+deleteEmployee=function(id){window.archiveEmployeeForm(id)};
+window.deleteEmployee=deleteEmployee;
+/* archived: out of active lists unless explicitly filtered */
+const _filteredEmployees=filteredEmployees;
+filteredEmployees=function(){
+  let list=_filteredEmployees();
+  if(empStatus==="all")list=list.filter(e=>e.status!=="archived");
+  return list};
+window.filteredEmployees=filteredEmployees;
+/* employee card: archive key, balance redacted without salary permission */
+const _employeeCard=employeeCard;
+employeeCard=function(e){
+  let html=_employeeCard(e);
+  html=html.replace(new RegExp(`<button class="icon-btn danger" onclick="deleteEmployee\\('${e.id}'\\)">[\\s\\S]*?</button>`),
+    e.status==="archived"
+      ?`<button class="icon-btn" onclick="restoreEmployee('${e.id}')">${L4("Restore","استعادة")}</button>`
+      :`<button class="icon-btn" onclick="archiveEmployeeForm('${e.id}')">${L4("Archive","أرشفة")}</button>`);
+  if(e.status==="archived")html=html.replace(statusPill(e.status),`<span class="pill incomplete">${aa("archived")}</span>`);
+  if(!canSeeSalaryDetails()){
+    const bal=employeeBalance(e);
+    [cur(Math.abs(bal.balance)),cur(bal.advancesOutstanding),cur(bal.salaryDue)].forEach(v=>{html=html.split(v).join("•••")});
+  }
+  return html};
+window.employeeCard=employeeCard;
+/* employees view: archived filter option + counts exclude archived */
+const _renderEmployeesView=renderEmployeesView;
+renderEmployeesView=function(){
+  let html=_renderEmployeesView();
+  html=html.replace(`<option value="left"`,`<option value="archived" ${empStatus==="archived"?"selected":""}>${aa("archived")}</option><option value="left"`);
+  return html};
+window.renderEmployeesView=renderEmployeesView;renderEmployeesSectionView=renderEmployeesView;
+/* employee detail: log salary view, mask identity, redact without permission.
+   Text-node replacement only, so attach/note form handlers survive. */
+function replaceText(root,from,to){
+  if(!from||from===to)return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(n=>{if(n.nodeValue&&n.nodeValue.includes(from))n.nodeValue=n.nodeValue.split(from).join(to)});
+}
+const _employeeDetail=employeeDetail;
+employeeDetail=function(id){
+  const e=O().employees.find(x=>x.id===id);if(!e)return;
+  _employeeDetail(id);
+  if(canSeeSalaryDetails())logAccess("salary",e,"employee file");
+  const root=document.querySelector("#drawerWrap")||document.querySelector(".drawer")||document.body;
+  if(e.passportNo){
+    replaceText(root,e.passportNo,maskId(e.passportNo));
+    if(canSeeIdentity()){
+      const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+      let node;while(walker.nextNode()){if(walker.currentNode.nodeValue.includes(maskId(e.passportNo))){node=walker.currentNode;break}}
+      if(node&&node.parentElement){
+        const btn=document.createElement("button");btn.type="button";btn.className="icon-btn";
+        btn.textContent=" "+L4("Reveal","إظهار");
+        btn.onclick=function(){window.revealIdentity(e.id,this)};
+        node.parentElement.appendChild(btn);
+      }
+    }
+  }
+  root.querySelectorAll(".pill.red").forEach(pill=>{
+    if(pill.textContent.trim()===aa("missing")){pill.className="pill incomplete";pill.textContent=aa("incomplete")}});
+  if(!canSeeSalaryDetails()){
+    const bal=employeeBalance(e);
+    [cur(e.salary),cur(Math.abs(bal.balance)),cur(bal.salaryDue),cur(bal.bonuses),cur(bal.deductions),
+     cur(bal.advancesOutstanding),cur(bal.advancesTaken),cur(bal.advancesRepaid)]
+     .concat(bal.list.map(r=>cur(r.amount)))
+     .forEach(v=>{if(v)replaceText(root,v,"•••")});
+  }
+};
+window.employeeDetail=employeeDetail;
+window.revealIdentity=function(id,btn){
+  const e=O().employees.find(x=>x.id===id);if(!e||!canSeeIdentity())return;
+  logAccess("identity",e,"employee file");
+  const parent=btn.parentElement;
+  if(parent){const walker=document.createTreeWalker(parent,NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()){const n=walker.currentNode;
+      if(n.nodeValue.includes(maskId(e.passportNo)))n.nodeValue=n.nodeValue.split(maskId(e.passportNo)).join(e.passportNo)}}
+  btn.remove()};
+/* employee form: hide salary/identity fields without permission, preserve values */
+const _employeeForm=employeeForm;
+employeeForm=function(id){
+  _employeeForm(id);
+  const form=document.querySelector("#employeeForm");if(!form)return;
+  const e=id?O().employees.find(x=>x.id===id):null;
+  const hide=(name,keep)=>{
+    const input=form.querySelector(`[name="${name}"]`);if(!input)return;
+    const label=input.closest("label");if(label)label.style.display="none";
+    input.value=keep??input.value;input.dataset.preserved="1"};
+  if(!canSeeSalaryDetails()){hide("salary",e?e.salary:0);hide("salaryDay",e?e.salaryDay:1)}
+  if(!canSeeIdentity())hide("passportNo",e?e.passportNo:"");
+  /* archive transition through the form must obey the same block + reason */
+  const prev=form.onsubmit;
+  form.onsubmit=ev=>{
+    const status=form.querySelector('[name="status"]')?.value;
+    if(e&&status==="archived"&&e.status!=="archived"){
+      ev.preventDefault();
+      const block=archiveBlockReason(e);if(block){toast(block);return}
+      closeModal();window.archiveEmployeeForm(e.id);return}
+    return prev(ev)};
+  const sel=form.querySelector('[name="status"]');
+  if(sel&&!sel.querySelector('option[value="archived"]')){
+    const o=document.createElement("option");o.value="archived";o.textContent=aa("archived");
+    if(e&&e.status==="archived")o.selected=true;sel.appendChild(o)}
+};
+window.employeeForm=employeeForm;
+/* ---- accounting surfaces ---- */
+const _recordRow=recordRow;
+recordRow=function(r){
+  if(isStaffRecord(r)&&!canSeeSalaryDetails()){
+    return `<div class="record-row"><div><b>${L4("Staff money (total only)","أموال الموظفين (إجمالي فقط)")}</b>
+    <span class="pill amber">${aa("directionOut")}</span> ${statusPill(r.status)}
+    <div class="record-meta">${fmtDate(r.date)} · ${aa(r.type)==="advanceRepayment"?L4("Advance repayment","سداد سُلفة"):aa(r.type)} · ${L4("named details need owner/HR permission","التفاصيل بالأسماء تحتاج صلاحية المالك أو الموارد البشرية")}</div></div>
+    <div style="text-align:end"><div>•••</div></div></div>`}
+  if(r&&r.type==="supplierPayment"&&!canSeeSupplierCosts()){
+    let html=_recordRow(r);
+    html=html.split(cur(r.amount)).join("•••");
+    if(r.supplierId)html=html.split(esc(supplierName(r.supplierId))).join(L4("Supplier","مورد"));
+    return html}
+  return _recordRow(r)};
+window.recordRow=recordRow;
+/* search must not leak staff names/titles/notes */
+const _acctFilters=acctFilters;
+acctFilters=function(list){
+  if(!acctSearch||canSeeSalaryDetails())return _acctFilters(list);
+  const q=acctSearch.toLowerCase();
+  const safe=list.filter(r=>!isStaffRecord(r)||
+    (aa(r.type)+" "+r.date).toLowerCase().includes(q));
+  const saved=acctSearch;acctSearch="";
+  const out=_acctFilters(safe);acctSearch=saved;
+  /* re-apply non-staff search on the filtered set */
+  return out.filter(r=>isStaffRecord(r)||
+    (r.title+" "+r.category+" "+sourceName(r.sourceId)+" "+supplierName(r.supplierId)+" "+(r.notes||"")).toLowerCase().includes(q))};
+window.acctFilters=acctFilters;
+/* record form / status / trash guards for staff money */
+const _recordForm=recordForm;
+recordForm=function(type,id,supplierId,employeeId){
+  const r=id?O().records.find(x=>x.id===id):null;
+  if(STAFF_TYPES.includes(type)&&!canSeeSalaryDetails()){
+    toast(L4("Named salary records need owner/HR permission or an owner grant. Labour totals stay visible in reports.",
+             "سجلات الرواتب بالأسماء تحتاج صلاحية المالك أو الموارد البشرية أو منحًا من المالك. إجمالي العمالة ظاهر في التقارير."));
+    return}
+  if(STAFF_TYPES.includes(type)&&id&&r)logAccess("salary",O().employees.find(e=>e.id===r.employeeId)||{name:employeeName(r.employeeId)},"accounting");
+  return _recordForm(type,id,supplierId,employeeId)};
+window.recordForm=recordForm;
+const _toggleRecordStatus=toggleRecordStatus;
+toggleRecordStatus=function(id){
+  const r=O().records.find(x=>x.id===id);
+  if(r&&isStaffRecord(r)&&!canSeeSalaryDetails()){toast(L4("Salary details are restricted.","تفاصيل الرواتب مقيدة الصلاحية."));return}
+  return _toggleRecordStatus(id)};
+window.toggleRecordStatus=toggleRecordStatus;
+const _repayAdvanceForm=window.repayAdvanceForm;
+if(typeof _repayAdvanceForm==="function")window.repayAdvanceForm=function(id){
+  if(!canSeeSalaryDetails()){toast(L4("Advance repayment by name needs owner/HR permission or an owner grant.","سداد السُلفة بالاسم يحتاج صلاحية المالك أو الموارد البشرية أو منحًا من المالك."));return}
+  const r=O().records.find(x=>x.id===id);
+  if(r)logAccess("salary",O().employees.find(e=>e.id===r.employeeId)||{name:employeeName(r.employeeId)},"advance repayment");
+  return _repayAdvanceForm(id)};
+const _confirmTrashRecord=window.confirmTrashRecord;
+if(typeof _confirmTrashRecord==="function")window.confirmTrashRecord=function(id){
+  const r=O().records.find(x=>x.id===id);
+  if(r&&isStaffRecord(r)&&!canSeeSalaryDetails()){toast(L4("Salary details are restricted.","تفاصيل الرواتب مقيدة الصلاحية."));return}
+  return _confirmTrashRecord(id)};
+const _trashRecord=window.trashRecord;
+if(typeof _trashRecord==="function")window.trashRecord=function(id){
+  const r=O().records.find(x=>x.id===id);
+  if(r&&isStaffRecord(r)&&!canSeeSalaryDetails()){toast(L4("Salary details are restricted.","تفاصيل الرواتب مقيدة الصلاحية."));return}
+  return _trashRecord(id)};
+/* reports / PDF: redacted staff rows, labour total only */
+printAccountingReport=function(){
+  const list=acctFilters(monthRecords());const pc=primeCost(list);
+  const staff=list.filter(isStaffRecord),rest=list.filter(r=>!isStaffRecord(r));
+  const rows=rest.map(r=>`<div class="row"><span><b>${esc(r.title)}</b><br><small>${fmtDate(r.date)} · ${aa(r.type)} · ${esc(catLabel(r.category||""))} · ${aa(r.method)} · ${aa(r.status)}</small></span><b>${signedAmount(r)>=0?"+":"−"}${cur(Math.abs(signedAmount(r))||r.amount)}</b></div>`).join("");
+  const staffRow=staff.length
+    ?(canSeeSalaryDetails()
+      ?staff.map(r=>`<div class="row"><span><b>${esc(r.title)}</b><br><small>${fmtDate(r.date)} · ${aa(r.type)} · ${esc(employeeName(r.employeeId))} · ${aa(r.status)}</small></span><b>−${cur(r.amount)}</b></div>`).join("")
+      :`<div class="row"><span><b>${L4("Labour total (named details restricted)","إجمالي العمالة (التفاصيل بالأسماء مقيدة)")}</b><br><small>${staff.length} ${aa("records")}</small></span><b>${cur(pc.labour)}</b></div>`)
+    :"";
+  printWindow(aa("reportTitle"),`<h1>${esc(R().name[lang])}</h1><h2 class="amber">${aa("reportTitle")} · ${acctMonth}</h2>
+  <div class="row"><span>${aa("totalIn")}</span><b>${cur(list.reduce((s,r)=>s+Math.max(0,signedAmount(r)),0))}</b></div>
+  <div class="row"><span>${aa("totalOut")}</span><b>${cur(list.reduce((s,r)=>s+Math.max(0,-signedAmount(r)),0))}</b></div>
+  <div class="row"><span>${L4("Net cash (period)","الصافي النقدي (الفترة)")}</span><b>${cur(cashNet(list))}</b></div>
+  <div class="row"><span>${L4("Operating profit (month)","الربح التشغيلي (الشهر)")}</span><b>${cur(operatingProfit(list))}</b></div>
+  <div class="row"><span>Food cost / Labour / Prime</span><b>${pc.foodPct}% / ${pc.labourPct}% / ${pc.primePct}%</b></div>
+  <div class="row"><span>VAT ${L4("due","مستحقة")}</span><b>${cur(pc.vat)}</b></div>
+  <h2>${aa("records")}</h2>${rows}${staffRow}`)};
+window.printAccountingReport=printAccountingReport;
+/* supplier card / stock row costs */
+const _supplierCard=supplierCard;
+supplierCard=function(s){
+  let html=_supplierCard(s);
+  if(!canSeeSupplierCosts()){
+    const payments=O().records.filter(r=>r.type==="supplierPayment"&&r.supplierId===s.id);
+    const paidMonth=sumRecords(payments.filter(r=>String(r.date||"").startsWith(acctMonth)&&r.status==="paid"));
+    [cur(s.opening),cur(paidMonth),cur(supplierBalance(s)),
+     cur(supplierPurchases(s.id).reduce((sum,x)=>sum+Number(x.total||0),0)),cur(supplierPendingOwed(s.id))]
+     .forEach(v=>{html=html.split(v).join("•••")});
+  }
+  return html};
+window.supplierCard=supplierCard;
+const _stockRow=stockRow;
+stockRow=function(s){
+  let html=_stockRow(s);
+  if(!canSeeSupplierCosts()){
+    html=html.split(cur(s.cost)).join("•••");
+    if(s.supplierId)html=html.split(esc(supplierName(s.supplierId))).join(L4("Supplier","مورد"));
+  }
+  return html};
+window.stockRow=stockRow;
+/* CSV export: drop cost/value/supplier columns without supplierCosts */
+const _invBulk=window.invBulk;
+if(typeof _invBulk==="function")window.invBulk=function(action){
+  if(action!=="export"||canSeeSupplierCosts())return _invBulk(action);
+  const head=["Item","Status","Quantity","Unit","Alert level","Shortage","Category"];
+  const rows=invAttention().map(x=>[x.name,x.qty<=0?"Out of stock":"Low stock",x.qty,x.unit,x.threshold,Math.max(0,x.threshold-x.qty),x.category]);
+  const csv=[head,...rows].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+  const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="foodieclicks-inventory-count-purchase-list.csv";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast(L4("Exported without costs (supplier-cost permission required).","صُدّرت القائمة دون التكاليف (تحتاج صلاحية تكاليف الموردين)."))};
+/* dashboard: employee names in document alerts only for owner/HR */
+const _renderDashboardView=renderDashboardView;
+renderDashboardView=function(){
+  let html=_renderDashboardView();
+  const m=currentMember();
+  if(!(m.role==="owner"||m.role==="hrManager")){
+    O().employees.forEach(e=>{html=html.split(esc(e.name)).join(L4("Employee document","مستند موظف"))});
+  }
+  if(!canSeeSupplierCosts()){
+    const invValue=O().stock.reduce((s,x)=>s+x.qty*x.cost,0);
+    html=html.split(cur(invValue)).join("•••");
+  }
+  return html};
+window.renderDashboardView=renderDashboardView;
+/* ---- AI assistant follows the same permissions ---- */
+const _aiAnswer=aiAnswer;
+aiAnswer=function(q){
+  const s=String(q||"").toLowerCase();
+  const named=O().employees.find(e=>s.includes(e.name.toLowerCase())||s.includes(e.name.split(" ")[0].toLowerCase()));
+  const identityAsk=/passport|identity|residence|جواز|هوية|إقامة/.test(s);
+  if(identityAsk){
+    if(named&&canSeeIdentity())return L4("Identity number for "+named.name+": "+maskId(named.passportNo)+" (masked here; reveal in the employee file, logged).",
+      "رقم هوية "+named.name+": "+maskId(named.passportNo)+" (مخفي هنا؛ الإظهار من ملف الموظف ويُسجَّل).");
+    return L4("Identity numbers are masked and need owner/HR permission. I cannot show them here.",
+              "أرقام الهوية مخفية وتحتاج صلاحية المالك أو الموارد البشرية. لا أستطيع عرضها هنا.")}
+  if(/salary|advance|deduction|bonus|راتب|سلف|خصم|مكافأة|مرتب/.test(s)){
+    const month=monthRecords();const pc=primeCost(month);
+    if(named&&canSeeSalaryDetails()){
+      const bal=employeeBalance(named);
+      logAccess("salary",named,"AI assistant");
+      return L4(named.name+": salary "+cur(named.salary)+", balance "+cur(Math.abs(bal.balance))+" "+(bal.balance>=0?"owed to employee":"employee owes")+", outstanding advances "+cur(bal.advancesOutstanding)+".",
+                named.name+": الراتب "+cur(named.salary)+"، الرصيد "+cur(Math.abs(bal.balance))+" "+(bal.balance>=0?"مستحق للموظف":"الموظف مدين")+"، السُلف غير المسددة "+cur(bal.advancesOutstanding)+".")}
+    if(named)return L4("I cannot show "+named.name+"'s salary details without owner/HR permission or an owner grant. Labour total this month is "+cur(pc.labour)+" ("+pc.labourPct+"% of net sales).",
+      "لا أستطيع عرض تفاصيل راتب "+named.name+" دون صلاحية المالك أو الموارد البشرية أو منح من المالك. إجمالي العمالة هذا الشهر "+cur(pc.labour)+" ("+pc.labourPct+"٪ من صافي المبيعات).");
+    return L4("Labour total this month is "+cur(pc.labour)+" ("+pc.labourPct+"% of net sales). Named salary details need owner/HR permission.",
+              "إجمالي العمالة هذا الشهر "+cur(pc.labour)+" ("+pc.labourPct+"٪ من صافي المبيعات). التفاصيل بالأسماء تحتاج صلاحية المالك أو الموارد البشرية.")}
+  if(/staff|employee|موظف/.test(s)&&!canSeeSalaryDetails()){
+    const alerts=O().employees.filter(e=>e.status!=="archived").reduce((sum,e)=>sum+employeeWarnings(e).length,0);
+    const pc=primeCost(monthRecords());
+    return L4("Employees: "+O().employees.filter(e=>e.status!=="archived").length+". Document/contract alerts: "+alerts+". Labour total this month: "+cur(pc.labour)+". Named details need owner/HR permission.",
+              "الموظفون: "+O().employees.filter(e=>e.status!=="archived").length+"، تنبيهات المستندات والعقود: "+alerts+"، إجمالي العمالة هذا الشهر: "+cur(pc.labour)+". التفاصيل بالأسماء تحتاج صلاحية المالك أو الموارد البشرية.")}
+  return _aiAnswer(q)};
+window.aiAnswer=aiAnswer;
+/* ---- member grants UI (owner grants, audited) ---- */
+const _memberForm=memberForm;
+memberForm=function(id){
+  _memberForm(id);
+  const form=document.querySelector("#memberForm");if(!form)return;
+  const m=id?N().members.find(x=>x.id===id):null;
+  const grants=memberGrants(m);
+  const box=document.createElement("div");box.className="full";
+  box.innerHTML=`<div class="label" style="font-weight:600;margin-bottom:6px">${L4("Owner-granted permissions","صلاحيات يمنحها المالك")}</div>`+
+    GRANT_KEYS.map(k=>`<label class="check" style="display:flex;gap:8px;align-items:center;margin:4px 0">
+      <input type="checkbox" name="grant_${k}" ${grants.includes(k)?"checked":""}> ${L4(GRANT_LABEL[k][0],GRANT_LABEL[k][1])}</label>`).join("")+
+    `<p class="muted" style="font-size:13px">${L4("Defaults: owner/HR see named salaries; accountant sees labour totals only; manager sees no salaries. Grants add access per user and are audit-logged.",
+      "الافتراضي: المالك والموارد البشرية يرون الرواتب بالأسماء؛ المحاسب يرى إجمالي العمالة فقط؛ المدير لا يرى الرواتب. المنح تضيف صلاحية لكل مستخدم وتُسجَّل في التدقيق.")}</p>`;
+  const actions=form.querySelector(".modal-actions");
+  form.insertBefore(box,actions);
+  const prev=form.onsubmit;
+  form.onsubmit=e=>{
+    const before=grants.slice();
+    const after=GRANT_KEYS.filter(k=>form.querySelector(`[name="grant_${k}"]`)?.checked);
+    const email=form.querySelector('[name="email"]')?.value;
+    const result=prev(e);
+    const target=id?N().members.find(x=>x.id===id):N().members[0];
+    const member=(email&&N().members.find(x=>x.email===email))||target;
+    if(member){
+      member.grants=after;saveNext();
+      const changed=before.join()!==after.join();
+      if(changed)window.audit({en:"Permissions for "+member.email+": "+(after.join(", ")||"none"),
+                                ar:"صلاحيات "+member.email+": "+(after.join("، ")||"لا شيء")});
+    }
+    return result};
+};
+window.memberForm=memberForm;
+/* users view: grant badges + matrix note */
+const _renderPlansView=renderPlansView;
+renderPlansView=function(){
+  let html=_renderPlansView();
+  if(typeof plansTab!=="undefined"&&plansTab==="users"){
+    members().forEach(m=>{
+      const g=memberGrants(m);
+      if(g.length)html=html.replace(esc(m.email),
+        esc(m.email)+`<br><span class="pill navy">${g.map(k=>L4(GRANT_LABEL[k][0],GRANT_LABEL[k][1])).join(" · ")}</span>`);
+    });
+    html+=`<article class="card" style="margin-top:18px"><h3>${L4("Salary & cost privacy","خصوصية الرواتب والتكاليف")}</h3>
+    <p class="muted">${L4("Named salary details: owner/HR only, or an owner grant per user. Accountant: labour totals only. Manager: no salaries by default. Identity numbers masked; reveals and salary views are access-logged. Supplier costs: owner, stock manager and accountant, or a grant. Full matrix: permissions-matrix.md — production enforces this server-side on every request.",
+      "تفاصيل الرواتب بالأسماء: للمالك والموارد البشرية فقط، أو بمنح من المالك لكل مستخدم. المحاسب: إجمالي العمالة فقط. المدير: لا رواتب افتراضيًا. أرقام الهوية مخفية؛ الإظهار والاطّلاع على الرواتب يُسجَّلان. تكاليف الموردين: للمالك ومدير المخزون والمحاسب، أو بمنح. المصفوفة الكاملة في permissions-matrix.md — وفي الإنتاج تُفرض على الخادم في كل طلب.")}</p></article>`;
+  }
+  return html};
+window.renderPlansView=renderPlansView;
+/* ---- role guard on navigation (demo; server enforces in production) ---- */
+const _go=go;
+go=function(v){
+  const perm=VIEW_PERM[v];const m=currentMember();
+  if(perm&&m.role!=="owner"&&!(ROLE_PERMS[m.role]||[]).includes(perm)){
+    toast(L4("This section is not in your role's permissions.","هذا القسم ليس ضمن صلاحيات دورك."));
+    return _go("dashboard")}
+  return _go(v)};
+window.go=go;
+/* incomplete pill colour (distinct from green/amber/red) */
+const style=document.createElement("style");
+style.textContent=".pill.incomplete{background:#e8e4f5;color:#4b3f8f;border:1px solid #c9bfe8}"+
+ "html[data-theme=\"dark\"] .pill.incomplete{background:#2a2450;color:#cfc6ff;border-color:#4b3f8f}";
+document.head.appendChild(style);
+})();
+</script>
+
 </body></html>
