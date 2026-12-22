@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Foodieclicks App</title>
+<title>Foodieclicks App</title><meta name="fc-build" content="2026-12-22-login-fix-2">
 <script>
 /* Safe storage: in opaque-origin frames (srcdoc / sandboxed panel previews)
    merely touching window.localStorage throws. Probe once; if native storage
@@ -1453,14 +1453,14 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
  .mobile-badge{position:absolute;top:3px;inset-inline-end:calc(50% - 22px);min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#d64545;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px #0a111c}
  .mobile-drawer-wrap{display:block;position:fixed;top:0;right:0;bottom:var(--mobile-taskbar-height);left:0;z-index:60;visibility:hidden;pointer-events:none}
  .mobile-drawer-backdrop{position:absolute;inset:0;background:rgba(4,9,17,.58);opacity:0;transition:opacity .32s ease}
- .mobile-drawer{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(320px,86vw);overflow-y:auto;overscroll-behavior:contain;background-color:#0a111c;background-image:linear-gradient(180deg,#111c2e,#0a111c);color:#fff;padding:18px 16px 22px;box-shadow:24px 0 60px rgba(0,0,0,.4);transform:translateX(-106%);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+ .mobile-drawer{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(320px,86vw);display:flex;flex-direction:column;overflow:hidden;background-color:#0a111c;background-image:linear-gradient(180deg,#111c2e,#0a111c);color:#fff;padding:0;box-shadow:24px 0 60px rgba(0,0,0,.4);transform:translateX(-106%);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
  [dir=rtl] .mobile-drawer{transform:translateX(106%);box-shadow:-24px 0 60px rgba(0,0,0,.4)}
  .mobile-drawer-wrap.open{visibility:visible;pointer-events:auto}
  .mobile-drawer-wrap.open .mobile-drawer-backdrop{opacity:1}
  .mobile-drawer-wrap.open .mobile-drawer{transform:none}
- .mobile-drawer-head{display:flex;align-items:center;gap:10px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.12)}
+ .mobile-drawer-head{flex:0 0 auto;position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:18px 16px 16px;border-bottom:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,#111c2e,#0e1929)}.mobile-drawer-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 16px 22px}
  .mobile-drawer-head .mobile-wordmark{height:14px!important;max-width:84px}
- .mobile-drawer-close{margin-inline-start:auto;width:38px;height:38px;min-height:38px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:17px}
+ .mobile-drawer-close{flex:0 0 auto;margin-inline-start:auto;width:38px;height:38px;min-height:38px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:17px}
  .mobile-drawer .tenant-box{margin:16px 0 12px}
  .mobile-drawer nav{display:grid;gap:4px;overflow:visible;padding:0}
  .mobile-drawer nav button{width:100%;white-space:normal}
@@ -7415,7 +7415,10 @@ function addCart(id){cart.push(id);toast(t("cartAdded"));if(view==="publicMenu")
 function sendDemoOrder(){if(!cart.length){toast(t("cartAdded"));return}const r=R();const total=cart.reduce((s,id)=>s+r.items.find(i=>i.id===id).price,0);r.orders.unshift({id:(tenantId==="crispy"?"CH-":"GB-")+(1051+r.orders.length),table:8,total,status:0,items:{en:`${cart.length} guest-menu items`,ar:`${cart.length} أصناف من قائمة الضيف`}});cart=[];view="orders";render();toast(t("orderSent"))}
 function advanceOrder(id){const o=R().orders.find(x=>x.id===id);o.status=Math.min(3,o.status+1);render();toast(t("statusUpdated"))}
 function addDemoItem(){const r=R();const base=r.items[0];r.items.unshift({...base,id:Date.now(),name:{en:"Chef’s demo special",ar:"طبق الشيف التجريبي"},desc:{en:"A new dish added only inside this restaurant workspace.",ar:"طبق جديد أُضيف داخل مساحة هذا المطعم فقط."}});filter="all";render();toast(t("added"))}
-$("#loginForm").addEventListener("submit",e=>{e.preventDefault();$("#login").style.display="none";$("#app").style.display="block";render()});
+/* Login form is owned by real Supabase auth (fcAuthSubmit). The legacy demo
+   submit handler that opened the Crispy House app on every submit was removed:
+   it flashed the demo dashboard before auth answered and left users inside it
+   whenever sign-in was slow or failed. Demo entry is the explicit demo button. */
 $("#tenantSelect").addEventListener("change",e=>{tenantId=e.target.value;filter="all";cart=[];accordionResetPending=true;render();toast(t("switched"))});
 window.setLang=function(l){if(l===lang)return;lang=l;applyI18n();if($("#app").style.display==="block")render()};window.toggleLang=function(){setLang(lang==="en"?"ar":"en")};document.querySelectorAll("[data-set-lang]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.setLang)));
 applyI18n();
@@ -9599,8 +9602,8 @@ window.enterDemo=function(e){if(e)e.preventDefault();
 window.previewOnboarding=function(e){if(e)e.preventDefault();obPreviewMode=true;obMarkDone(tenantId,false);
  try{FC_STORE.removeItem(draftKey(tenantId))}catch(err){}
  obShow();return false};
-document.addEventListener("submit",e=>{if(e.target&&e.target.id==="loginForm"&&!obIsDone(tenantId)){
- e.preventDefault();e.stopPropagation();obPreviewMode=false;obShow()}},true);
+/* No login-form submit interceptor: real auth decides onboarding vs dashboard
+   from the server context. Intercepting submit here hijacked real sign-ins. */
 document.getElementById("obLangBtn").addEventListener("click",()=>{obCapture();
  toggleLang();obRender();syncPreviewBtn()});
 function syncPreviewBtn(){const b=document.getElementById("onboardingPreviewBtn");if(b)b.textContent=obT().preview}
@@ -9722,8 +9725,8 @@ trashRecord=function(id){const r=O().records.find(x=>x.id===id);if(r&&r.purchase
   '<div class="mobile-drawer-wrap" id="mobileDrawerWrap"><div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop"></div>'+
   '<aside class="mobile-drawer" id="mobileDrawer" role="dialog" aria-modal="true" aria-label="Menu">'+
   '<div class="mobile-drawer-head"><img class="mobile-wordmark" data-asset="assets/wordmark.png" alt="FOODIECLICKS"><button class="mobile-drawer-close" id="mobileDrawerClose" type="button" aria-label="Close">✕</button></div>'+
-  '<div class="tenant-box"><label id="mobileTenantLabel"></label><select id="mobileTenantSelect"></select><div class="isolation" id="mobileIsolation"></div></div>'+
-  '<nav id="mobileDrawerNav"></nav><div class="mobile-drawer-options" id="mobileDrawerOptions"></div>'+
+  '<div class="mobile-drawer-body"><div class="tenant-box"><label id="mobileTenantLabel"></label><select id="mobileTenantSelect"></select><div class="isolation" id="mobileIsolation"></div></div>'+
+  '<nav id="mobileDrawerNav"></nav><div class="mobile-drawer-options" id="mobileDrawerOptions"></div></div>'+
   '</aside></div>');
  const wrap=document.getElementById('mobileDrawerWrap'),ham=document.getElementById('mobileHamburger');
  const Lbl=(en,ar)=>lang==='ar'?ar:en;
@@ -11298,9 +11301,13 @@ async function api(path,options){
  if(!res.ok){const err=new Error((data&&(data.msg||data.message||data.error_description||data.error))||("HTTP "+res.status));err.status=res.status;err.data=data;throw err}
  return data;
 }
-async function refreshSession(){
- if(!session||!session.refresh_token)return false;
- try{const next=await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",noAuth:true,body:JSON.stringify({refresh_token:session.refresh_token})});
+let refreshInFlight=null;
+function refreshSession(){
+ if(refreshInFlight)return refreshInFlight;
+ if(!session||!session.refresh_token)return Promise.resolve(false);
+ const usedToken=session.refresh_token;
+ refreshInFlight=(async()=>{
+ try{const next=await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",noAuth:true,body:JSON.stringify({refresh_token:usedToken})});
   if(next&&next.access_token){saveSession(next);return true}return false}
  catch(e){
   /* Only a definitively dead refresh token ends the session. A network
@@ -11308,10 +11315,17 @@ async function refreshSession(){
      Log out (confirmed) does that. */
   const m=String(e&&e.message||"").toLowerCase();
   const code=String(e&&e.data&&(e.data.error_code||e.data.error)||"").toLowerCase();
-  if(code.includes("invalid_grant")||m.includes("invalid refresh token")||
+  /* "already used" from a parallel tab/refresh that already rotated the
+     token must not clear the newer session: only clear when the stored
+     refresh token is still the one that just failed. */
+  const stillSame=session&&session.refresh_token===usedToken;
+  if(stillSame&&(code.includes("invalid_grant")||m.includes("invalid refresh token")||
      m.includes("refresh token not found")||m.includes("refresh token revoked")||
-     m.includes("already used"))saveSession(null);
+     m.includes("already used")))saveSession(null);
   return false}
+ finally{refreshInFlight=null}
+ })();
+ return refreshInFlight;
 }
 function sessionExpiryMs(){
  if(session&&session.expires_at)return Number(session.expires_at)*1000;
@@ -11579,14 +11593,14 @@ window.fcAuthSubmit=async function(event){
  busy=true;renderAuth();setStatus(tx("working"));
  try{
   if(mode==="forgot"){
-   await api("/auth/v1/recover?redirect_to="+encodeURIComponent(APP_URL),{method:"POST",body:JSON.stringify({email})});
+   await api("/auth/v1/recover?redirect_to="+encodeURIComponent(APP_URL),{method:"POST",noAuth:true,body:JSON.stringify({email})});
    setStatus(tx("resetSent"),"success");
   }else if(mode==="signup"){
-   const data=await api("/auth/v1/signup?redirect_to="+encodeURIComponent(APP_URL),{method:"POST",body:JSON.stringify({email,password,data:{display_name:name,locale:ar()?"ar":"en"}})});
+   const data=await api("/auth/v1/signup?redirect_to="+encodeURIComponent(APP_URL),{method:"POST",noAuth:true,body:JSON.stringify({email,password,data:{display_name:name,locale:ar()?"ar":"en"}})});
    if(data&&data.access_token){saveSession(data);await bootContext()}
    else{mode="signin";setStatus(tx("checkEmail"),"success")}
   }else{
-   const data=await api("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});
+   const data=await api("/auth/v1/token?grant_type=password",{method:"POST",noAuth:true,body:JSON.stringify({email,password})});
    saveSession(data);await bootContext();
   }
  }catch(e){setStatus(friendlyError(e),"error")}
@@ -11648,7 +11662,8 @@ async function init(){
  if(session&&!recovery){
   sessionExpiryMs(); /* fills user id/email from JWT when absent */
   const cached=loadContextCache();
-  if(cached&&cached.memberships.length)applyContext(cached);
+  if(cached)applyContext(cached); /* memberships -> own workspace; none -> own onboarding */
+  else setStatus(ar()?"جارٍ استعادة جلستك…":"Restoring your session…");
   try{await bootContext()}
   catch(e){
    if(!session){renderAuth()} /* dead refresh token already cleared it */
@@ -11680,6 +11695,19 @@ document.addEventListener("change",e=>{
   if(m){activeMembership=m;applyRealIdentity();if(typeof render==="function")render()}
  }
 },true);
+window.FC_BUILD="2026-12-22-login-fix-2";
+/* Stale-cache guard: if the server has a newer build than this cached copy,
+   reload once with a cache-busting query. Never loops (sessionStorage mark),
+   never runs for guest menu links, and failure is silent. */
+(function(){try{
+ if(new URLSearchParams(location.search).get("menu"))return;
+ fetch("version.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{
+  if(!v||!v.build||v.build===window.FC_BUILD)return;
+  if(sessionStorage.getItem("fc-build-reload")===v.build)return;
+  sessionStorage.setItem("fc-build-reload",v.build);
+  const u=new URL(location.href);u.searchParams.set("v",v.build);location.replace(u.toString());
+ }).catch(()=>{});
+}catch(e){}})();
 window.FC_AUTH={get session(){return session},get context(){return context},get membership(){return activeMembership},rpc,logout:window.fcLogout,realWorkspaceId,ensureRealWorkspace};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
