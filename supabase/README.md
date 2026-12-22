@@ -35,20 +35,23 @@ Then run `tests/rls_phase0_1.sql`, `tests/rls_phase2.sql`,
 `tests/rls_phase3_4.sql` and `tests/rls_phase5_6.sql` with confirmed
 test users and check the expected counts.
 
-**Apply order (2026-12-22):** migrations 001–004 are already live.
-Apply in exactly this order (SQL editor paste, or `supabase db push`):
-`202612220005_phase3_inventory.sql`, then
-`202612220006_phase4_accounting.sql`, then
-`202612220007_phase5_hr.sql`, then
-`202612220008_phase6_workspace.sql`. Then run `tests/rls_phase3_4.sql`
-and `tests/rls_phase5_6.sql` with owner, HR, manager, accountant and
-other test users. Until a phase is applied, real sessions keep their
-own empty workspace for that section (never demo data) and edits there
-are not persisted; after it, real sessions load/sync that section,
-grant-aware, with the approved UI. No new dashboard settings, keys,
-SMTP or spend are needed. Payment provider and real AI generation are
-still deliberately not connected (subscription state + AI metering
-only, no video).
+**Applied (2026-12-22):** migrations 001–008 are all live on the
+Supabase project (005–008 applied in order that day). Verified live the
+same day with anonymous probes using the publishable key: all 36 tables
+(incl. inventory, accounting, HR, workspace/AI/subscriptions) return
+401 / 42501 permission denied to anon (previously 404 before apply),
+private RPCs incl. `get_inventory_accounting`, `get_hr`, `get_workspace`,
+`accounting_summary`, `reveal_employee_identity`, `save_ai_settings`,
+`set_subscription`, `record_ai_usage` likewise 401/42501,
+`get_public_menu` with an unknown slug returns 200 `null`, storage
+bucket/object lists return empty to anon, and OpenAPI requires a secret
+key. Real sessions now load/sync every section server-side, grant-aware,
+with the approved UI; demo stays separate. Still to do with test users:
+run `tests/rls_phase3_4.sql` and `tests/rls_phase5_6.sql` (owner, HR,
+manager, accountant, other tenant) for authenticated cross-tenant
+verification — anon denial alone does not prove that. Payment provider
+and real AI generation are still deliberately not connected
+(subscription state + AI metering only, no video).
 
 ## Dashboard settings (one-time, signed-in session)
 

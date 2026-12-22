@@ -115,3 +115,44 @@ spend, SMTP or backup change was made (separate approvals below).
    CSP/referrer meta for the marketing site.
 8. **Raw-toast fix** (2 sites above) with the next approved app deploy.
 9. Phone sign-in would need a paid SMS provider — separate decision.
+
+## Addendum 2 — after migrations 005–008 applied live (2026-12-22)
+
+- **Live anonymous probes — PASS, full backend now live.** Re-probed with
+  the publishable key after 005–008 were applied: all **36 tables**
+  (profiles, restaurants, memberships, staff_invites, platform_admins,
+  audit_log, access_log, menu_categories, menu_items, menu_item_options,
+  menu_settings, orders, order_items, order_counters, stock_categories,
+  suppliers, stock_items, purchases, stock_movements, accounting_records,
+  day_closings, money_sources, employees, employee_documents,
+  employee_notes, daily_posts, ai_settings, ai_usage_events, ai_art_items,
+  ai_prompts, subscriptions, subscription_events, recipe_ingredients,
+  restaurant_settings, ops_settings, inventory_snapshots) returned
+  **401 / 42501 permission denied** to anon — no 404s remain, confirming
+  the new tables exist and deny anon. Private RPCs `get_my_context`,
+  `get_menu_orders`, `get_inventory`, `get_inventory_accounting`,
+  `get_hr`, `get_workspace`, `accounting_summary`,
+  `reveal_employee_identity`, `save_ai_settings`, `save_profile`,
+  `save_daily_post`, `set_subscription`, `record_ai_usage`,
+  `can_view_inventory` likewise 401/42501 (correct argument names used;
+  an initial 404 on two was a probe argument-name error, re-probed 401).
+  `get_public_menu` unknown slug → 200 `null`. Storage bucket list and
+  object lists for `employee-documents` / `restaurant-public` → empty
+  arrays to anon. `GET /rest/v1/` (OpenAPI) → 401 secret-key-required.
+  Live app 200 from GitHub Pages with CSP + referrer meta as before.
+- **Error disclosure — FIXED.** The two raw-message toast sites
+  (employee identity reveal, AI settings save) now route through
+  `friendlyRpcError`: only designed allowlisted RPC messages are shown,
+  mapped EN/AR; permission failures get a plain permission message;
+  anything else (unexpected PostgREST/Postgres detail) becomes the
+  generic EN/AR message. No `toast(String(e…))` sites remain in the
+  shipped app. Build `2026-12-22-full-backend-1`; stale "sections start
+  empty until they migrate" footers updated to all-sections-live.
+- **Still open (unchanged):** authenticated cross-tenant RLS runs
+  (`tests/rls_phase3_4.sql`, `tests/rls_phase5_6.sql` with
+  owner/HR/manager/accountant/other-tenant test users) — anon probes do
+  not prove authenticated isolation; custom SMTP (Resend chosen,
+  verification/DNS/templates pending); Supabase Pro $25/mo backups +
+  restore drill before real clients; final account review deferred to
+  the end; lawyer review; external OWASP ZAP scan; header-layer
+  decision (GitHub Pages cannot set HTTP security headers).

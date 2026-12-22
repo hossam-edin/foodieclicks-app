@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://tipjdwrkxhmbydqtpyeu.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Foodieclicks App</title><meta name="fc-build" content="2026-12-22-phase56-1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://tipjdwrkxhmbydqtpyeu.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Foodieclicks App</title><meta name="fc-build" content="2026-12-22-full-backend-1">
 <script>
 /* Safe storage: in opaque-origin frames (srcdoc / sandboxed panel previews)
    merely touching window.localStorage throws. Probe once; if native storage
@@ -11208,7 +11208,7 @@ const TEXT={
  generic:["Something went wrong. Please try again.","حدث خطأ. يرجى المحاولة مرة أخرى."],
  inviteBad:["This invitation could not be accepted. Sign in with the invited email, or ask the owner for a new link.","تعذّر قبول هذه الدعوة. سجّل الدخول بالبريد المدعو، أو اطلب رابطًا جديدًا من المالك."],
  inviteDone:["Invitation accepted. Welcome to the restaurant.","قُبلت الدعوة. مرحبًا بك في المطعم."],
- realFoot:["Real account · your own workspace; sections start empty until each migrates.","حساب حقيقي · مساحة عملك الخاصة؛ تبدأ الأقسام فارغة حتى ينتقل كل قسم."],
+ realFoot:["Real account · your own workspace on the server.","حساب حقيقي · مساحة عملك الخاصة على الخادم."],
  demoFoot:["Demo version with sample data.","نسخة تجريبية ببيانات تجريبية."],
  restaurant:["Restaurant","المطعم"],demoRestaurant:["Demo restaurant","مطعم تجريبي"],logout:["Log out","تسجيل الخروج"],
  creating:["Creating your restaurant…","جارٍ إنشاء مطعمك…"],createFailed:["Your restaurant could not be created yet. Press Enter my dashboard to try again.","تعذّر إنشاء مطعمك بعد. اضغط «الدخول إلى لوحة التحكم» للمحاولة مرة أخرى."]
@@ -11352,6 +11352,25 @@ function friendlyError(e){
  if(m.includes("already registered")||m.includes("already exists")||m.includes("user already"))return tx("exists");
  if(e&&e.status===429||m.includes("rate limit"))return tx("rate");
  if(m.includes("password"))return tx("shortPass");
+ return tx("generic");
+}
+/* Authenticated RPC errors: only designed, allowlisted messages are shown
+   (mapped EN/AR); anything else becomes a generic message so unexpected
+   PostgREST/Postgres detail never reaches the user. */
+function friendlyRpcError(e){
+ const m=String(e&&e.message||"").trim();
+ if(e&&e.code==="network")return tx("network");
+ const known={
+  "identity reveal needs owner/HR permission or an owner grant":["Identity details need owner/HR permission or an owner grant.","بيانات الهوية تحتاج صلاحية المالك أو مسؤول الموارد البشرية أو منحًا من المالك."],
+  "HR files need owner or HR manager":["HR files need the owner or HR manager.","ملفات الموظفين تحتاج المالك أو مسؤول الموارد البشرية."],
+  "employee not found":["That employee could not be found. Refresh and try again.","تعذّر العثور على هذا الموظف. حدّث الصفحة وحاول مرة أخرى."],
+  "AI settings need owner or manager":["AI settings need the owner or a manager.","إعدادات الذكاء الاصطناعي تحتاج المالك أو مديرًا."],
+  "not a member of this restaurant":["You are not a member of this restaurant.","أنت لست عضوًا في هذا المطعم."]
+ };
+ if(known[m])return L(known[m][0],known[m][1]);
+ if(/permission denied|need(s)? owner|not a member/i.test(m))
+  return L("You do not have permission for this. Ask the owner if you need access.",
+   "ليست لديك صلاحية لهذا. اطلب من المالك إذا احتجت إلى الوصول.");
  return tx("generic");
 }
 async function rpc(name,args){
@@ -11697,7 +11716,7 @@ document.addEventListener("change",e=>{
   if(m){activeMembership=m;applyRealIdentity();if(typeof render==="function")render()}
  }
 },true);
-window.FC_BUILD="2026-12-22-phase56-1";
+window.FC_BUILD="2026-12-22-full-backend-1";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -11863,8 +11882,8 @@ async function loadReal(membership){
   if(typeof CARTS!=="undefined"&&!CARTS[tenantId])CARTS[tenantId]=[];
   realLoaded=true;
   const foot=document.querySelector(".side-foot");
-  if(foot)foot.textContent=L("Real account · menu & orders are live; other sections start empty until they migrate.",
-    "حساب حقيقي · القائمة والطلبات مباشرة، وبقية الأقسام تبدأ فارغة حتى تنتقل إلى الخادم.")
+  if(foot)foot.textContent=L("Real account · all sections are live on the server.",
+    "حساب حقيقي · كل الأقسام مباشرة على الخادم.")
     +(FC_AUTH.session&&FC_AUTH.session.user?" · "+FC_AUTH.session.user.email:"");
   /* First dish from onboarding into an empty real menu. */
   if(pendingFirstDish&&!R().categories.length){
@@ -12281,8 +12300,8 @@ function applyServer(data){
 function setFoot(){
  const foot=document.querySelector(".side-foot");
  if(foot&&isRealOps())foot.textContent=L(
-  "Real account · menu, orders, inventory & accounting are live; HR starts empty until it migrates.",
-  "حساب حقيقي · القائمة والطلبات والمخزون والمحاسبة مباشرة، والموظفون يبدأون فارغين حتى ينتقلوا إلى الخادم.")
+  "Real account · menu, orders, inventory, accounting & HR are live on the server.",
+  "حساب حقيقي · القائمة والطلبات والمخزون والمحاسبة والموظفون مباشرة على الخادم.")
   +(FC_AUTH.session&&FC_AUTH.session.user?" · "+FC_AUTH.session.user.email:"");
 }
 async function loadOpsReal(m){
@@ -13087,7 +13106,7 @@ window.revealIdentity=async function(id,btn){
   }
   if(btn)btn.remove();
  }catch(e){
-  if(typeof toast==="function")toast(String(e&&e.message||e));
+  if(typeof toast==="function")toast(friendlyRpcError(e));
  }
 };
 const prevEmployeeDetail=window.employeeDetail;
@@ -13123,7 +13142,7 @@ window.fcSaveAiSettings=async function(){
   if(typeof toast==="function")toast(L("AI settings saved.",
     "حُفظت إعدادات الذكاء الاصطناعي."));
  }catch(e){
-  if(typeof toast==="function")toast(String(e&&e.message||e));
+  if(typeof toast==="function")toast(friendlyRpcError(e));
  }
 };
 const prevRenderAiView=window.renderAiView;
