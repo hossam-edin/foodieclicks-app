@@ -35,9 +35,7 @@ em{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:500
 [dir=rtl] em{font-family:inherit;font-style:normal}
 button,input,select,textarea{font:inherit}button{cursor:pointer}img{max-width:100%;display:block}
 .wordmark{height:42px;width:auto;object-fit:contain}.eyebrow{color:#a86e00;font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
-.btn{border:0;border-radius:999px;padding:12px 19px;font-weight:850;background:var(--navy);color:#fff;box-shadow:2px 2px 0 rgba(245,166,0,.55);transition:.35s cubic-bezier(.2,.8,.2,1)}
-.btn:hover{transform:translateY(-2px);background:var(--amber);color:var(--navy)}.btn.amber{background:var(--amber);color:var(--navy)}.btn.ghost{background:#fff;color:var(--navy);box-shadow:0 10px 26px rgba(10,17,28,.10)}
-.btn.small{padding:8px 13px;font-size:13px}.chip{border:0;border-radius:999px;padding:8px 14px;background:#e9eef5;color:var(--navy);font-weight:800;transition:.3s}.chip.active{background:var(--navy);color:#fff;box-shadow:2px 2px 0 rgba(245,166,0,.55)}
+.btn:hover{transform:translateY(-2px);background:var(--amber);color:var(--navy)}.btn.amber{background:var(--amber);color:var(--navy)}.btn.ghost{background:#fff;color:var(--navy);box-shadow:0 10px 26px rgba(10,17,28,.10)}.chip{border:0;border-radius:999px;padding:8px 14px;background:#e9eef5;color:var(--navy);font-weight:800;transition:.3s}.chip.active{background:var(--navy);color:#fff;box-shadow:2px 2px 0 rgba(245,166,0,.55)}
 .card{position:relative;background:var(--card);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);overflow:hidden}
 .card:before{content:"";position:absolute;inset-inline-end:-34px;bottom:-42px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(255,211,92,.5),rgba(245,166,0,.22) 55%,transparent 72%);pointer-events:none}
 .card>*{position:relative;z-index:1}.muted{color:var(--mut)}.grid{display:grid;gap:18px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
@@ -50,7 +48,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}img{max-width:10
 .login-panel{display:flex;align-items:center;justify-content:center;padding:34px;background:radial-gradient(circle at 90% 0,rgba(245,166,0,.18),transparent 34%),var(--navy)}
 .login-box{width:min(430px,100%)}.login-box .wordmark{height:54px;margin-bottom:34px}.login-box h2{font-size:34px;margin:8px 0}.login-box p{color:#c7d2e0;line-height:1.65}
 .field{margin:16px 0}.field label{display:block;font-size:13px;font-weight:800;margin-bottom:7px;color:#dbe5f1}.field input,.field select{width:100%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;border-radius:14px;padding:14px 15px;outline:none}
-.field select option{color:var(--ink)}.login-box .btn{width:100%;padding:15px;margin-top:8px}.demo-note{margin-top:18px;padding:13px 15px;border-radius:14px;background:rgba(245,166,0,.12);color:#ffd98a;font-size:13px;line-height:1.55}
+.field select option{color:var(--ink)}.demo-note{margin-top:18px;padding:13px 15px;border-radius:14px;background:rgba(245,166,0,.12);color:#ffd98a;font-size:13px;line-height:1.55}
 /* App shell */
 #app{display:none;min-height:100vh}.shell{display:grid;grid-template-columns:272px 1fr;min-height:100vh}
 aside{background:linear-gradient(180deg,var(--navy),var(--navy2));color:#fff;padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto}
@@ -82,10 +80,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:13px 10px;text-align:sta
 .order-card{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}.order-card h4{margin:0 0 6px}.progress{display:flex;gap:6px;margin-top:14px}.progress i{height:7px;flex:1;border-radius:99px;background:#e5eaf1}.progress i.done{background:var(--amber)}
 .plan{padding:26px}.plan.featured{background:var(--navy);color:#fff}.plan.featured p,.plan.featured li{color:#c7d2e0}.plan h4{font-size:23px;margin:8px 0}.plan ul{padding-inline-start:20px;line-height:1.9;color:var(--mut)}
 .boundary{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center}.lock{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:#fff2d6;font-size:27px}
-.toast{position:fixed;inset-inline-end:22px;bottom:22px;z-index:50;background:var(--navy);color:#fff;padding:15px 18px;border-radius:16px;box-shadow:0 22px 50px rgba(10,17,28,.32);opacity:0;transform:translateY(16px);pointer-events:none;transition:.45s cubic-bezier(.2,.8,.2,1)}.toast.show{opacity:1;transform:none}
-@media(max-width:1050px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.menu-grid{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}.hero img{aspect-ratio:16/9;height:auto;min-height:0}}
-@media(max-width:820px){#login{grid-template-columns:1fr}.login-art{min-height:42vh}.login-copy{bottom:7%}.login-panel{padding:28px 20px 42px}.shell{grid-template-columns:1fr}aside{position:static;height:auto;padding:18px}aside .wordmark{margin-bottom:16px}nav{display:flex;overflow-x:auto;padding-bottom:5px}nav button{width:auto;white-space:nowrap}.side-foot{display:none}.content{padding:20px 16px 42px}.topbar{padding:14px 16px}.g2,.g3,.menu-grid{grid-template-columns:1fr}.boundary{grid-template-columns:1fr}.bar-row{grid-template-columns:96px 1fr 70px}.table-wrap{overflow-x:auto}table{min-width:620px}}
-@media(max-width:520px){.g4{grid-template-columns:1fr}.hero{padding:22px}.topbar h2{font-size:20px}.section-head{align-items:start;flex-direction:column}.order-card{grid-template-columns:1fr}.login-copy h1{font-size:38px}}
+.toast{position:fixed;inset-inline-end:22px;bottom:22px;z-index:50;background:var(--navy);color:#fff;padding:15px 18px;border-radius:16px;box-shadow:0 22px 50px rgba(10,17,28,.32);opacity:0;transform:translateY(16px);pointer-events:none;transition:.45s cubic-bezier(.2,.8,.2,1)}.toast.show{opacity:1;transform:none}@media(max-width:1050px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.menu-grid{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}.hero img{aspect-ratio:16/9;height:auto;min-height:0}}@media(max-width:820px){#login{grid-template-columns:1fr}.login-art{min-height:42vh}.login-copy{bottom:7%}.login-panel{padding:28px 20px 42px}.shell{grid-template-columns:1fr}aside{position:static;height:auto;padding:18px}aside .wordmark{margin-bottom:16px}nav{display:flex;overflow-x:auto;padding-bottom:5px}nav button{width:auto;white-space:nowrap}.side-foot{display:none}.content{padding:20px 16px 42px}.topbar{padding:14px 16px}.g2,.g3,.menu-grid{grid-template-columns:1fr}.boundary{grid-template-columns:1fr}.bar-row{grid-template-columns:96px 1fr 70px}.table-wrap{overflow-x:auto}table{min-width:620px}}@media(max-width:520px){.g4{grid-template-columns:1fr}.hero{padding:22px}.topbar h2{font-size:20px}.section-head{align-items:start;flex-direction:column}.order-card{grid-template-columns:1fr}.login-copy h1{font-size:38px}}
 .input,.select,.textarea{width:100%;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:13px;padding:11px 13px;outline:none}.textarea{min-height:82px;resize:vertical}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form-grid .full{grid-column:1/-1}.form-grid label{font-size:13px;font-weight:850;color:var(--mut);display:grid;gap:7px}.check{display:flex!important;align-items:center;gap:9px;color:var(--ink)!important}.check input{width:19px;height:19px;accent-color:var(--amber)}
 .icon-btn{border:0;background:#eef2f7;color:var(--navy);border-radius:11px;padding:8px 10px;font-weight:900}.icon-btn:hover{background:#fff2d6}.icon-btn.danger{background:#fde8e8;color:#a52a2a}.row-actions{display:flex;flex-wrap:wrap;gap:7px}.cat-row{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}.cat-row:last-child{border-bottom:0}.hidden-cat{opacity:.55}
 .overlay{position:fixed;inset:0;z-index:80;background:rgba(10,17,28,.58);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:18px}.overlay.show{display:flex}.modal{width:min(760px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:26px;padding:26px;box-shadow:0 35px 90px rgba(0,0,0,.35);animation:rise .45s cubic-bezier(.2,.8,.2,1)}.modal h3{margin:4px 0 18px;font-size:27px}.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}
@@ -93,10 +88,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:13px 10px;text-align:sta
 .line{display:grid;grid-template-columns:1fr auto;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.totals{display:grid;gap:9px;margin:18px 0}.totals div{display:flex;justify-content:space-between}.totals .grand{font-size:20px;font-weight:950;border-top:1px solid var(--line);padding-top:12px}
 .qr-box{display:grid;place-items:center;text-align:center;gap:12px}.qr-box canvas{width:190px;height:190px;background:#fff;border-radius:18px;padding:10px;box-shadow:0 14px 35px rgba(10,17,28,.14)}
 .badge-dot{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 6px;border-radius:99px;background:var(--amber);color:var(--navy);font-size:12px;font-weight:950}.new-pulse{animation:pulse 1.2s ease-in-out 3}@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(245,166,0,.22),var(--shadow)}}
-.public-layout{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:24px;align-items:start}.guest-cat{position:sticky;top:82px;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 0;background:#fff;box-shadow:0 8px 18px rgba(10,17,28,.06)}.qty{display:inline-flex;align-items:center;gap:12px;background:#eef2f7;border-radius:999px;padding:5px}.qty button{width:34px;height:34px;border:0;border-radius:50%;background:#fff;font-weight:950}
-@media(max-width:1050px){.public-layout{grid-template-columns:1fr}.phone{margin:auto}}
-@media(max-width:640px){.form-grid{grid-template-columns:1fr}.modal{padding:20px}.cat-row{grid-template-columns:1fr}.toolbar .input,.toolbar .select{width:100%!important}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.public-layout{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:24px;align-items:start}.guest-cat{position:sticky;top:82px;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 0;background:#fff;box-shadow:0 8px 18px rgba(10,17,28,.06)}.qty{display:inline-flex;align-items:center;gap:12px;background:#eef2f7;border-radius:999px;padding:5px}.qty button{width:34px;height:34px;border:0;border-radius:50%;background:#fff;font-weight:950}@media(max-width:1050px){.public-layout{grid-template-columns:1fr}.phone{margin:auto}}@media(max-width:640px){.form-grid{grid-template-columns:1fr}.modal{padding:20px}.cat-row{grid-template-columns:1fr}.toolbar .input,.toolbar .select{width:100%!important}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* ===== Design polish 2026-12-20: unified keys + calm card typography ===== */
 :root{--navy:#0a111c;--navy2:#14233a;--ink:#1b2738;--mut:#66758a;--line:#e6ecf3;--bg:#f4f7fb;--radius:20px;--shadow:0 10px 30px rgba(10,17,28,.07),0 2px 8px rgba(10,17,28,.04);--key-shadow:0 10px 24px rgba(10,17,28,.18)}
@@ -111,8 +103,7 @@ b,strong{font-weight:650}
 .btn:hover,.btn.amber:hover{background:linear-gradient(135deg,#1c304f,#101d30);color:#fff;transform:translateY(-1px);box-shadow:0 14px 30px rgba(10,17,28,.22)}
 .btn:active,.chip:active,.icon-btn:active,.lang:active{transform:translateY(0) scale(.985)}
 .btn.ghost,.lang{background:#fff;color:var(--navy);border-color:#d8e2ee;box-shadow:0 6px 18px rgba(10,17,28,.06)}
-.btn.ghost:hover,.lang:hover{background:#f7faff;color:var(--navy);border-color:#b9cadd;transform:translateY(-1px);box-shadow:0 10px 24px rgba(10,17,28,.09)}
-.btn.small{min-height:36px;padding:8px 14px;font-size:13px}
+.btn.ghost:hover,.lang:hover{background:#f7faff;color:var(--navy);border-color:#b9cadd;transform:translateY(-1px);box-shadow:0 10px 24px rgba(10,17,28,.09)}.btn.small{padding:8px 14px;font-size:13px;min-height:36px}
 .chip{min-height:36px;padding:8px 14px;background:#fff;color:#42536a;border-color:#dde6f0;box-shadow:0 4px 14px rgba(10,17,28,.045);font-size:13px;font-weight:600}
 .chip:hover{background:#f7faff;color:var(--navy);transform:translateY(-1px)}
 .chip.active{background:linear-gradient(135deg,#16263f,var(--navy));color:#fff;border-color:transparent;box-shadow:var(--key-shadow)}
@@ -184,7 +175,6 @@ nav .ico{font-weight:650}
 .login-box p{font-size:15px;line-height:1.7}
 .field label{font-size:13px;font-weight:600}
 .field input,.field select{min-height:46px;border-radius:13px;padding:12px 14px;font-size:15px}
-.login-box .btn{min-height:48px;padding:13px 18px;font-size:15px}
 .demo-note{font-size:13px;line-height:1.65}
 /* Forms, tables, toolbars */
 .input,.select,.textarea{min-height:42px;border-color:#d8e2ee;border-radius:12px;padding:10px 13px;font-size:14px;background:#fff;transition:border-color .25s,box-shadow .25s}
@@ -202,14 +192,11 @@ th{font-size:11.5px;font-weight:650;letter-spacing:.06em}
 .cat-row h4,.cat-row strong{font-size:15.5px;font-weight:650}
 .row-actions{gap:7px}
 .guest-cat{gap:7px;padding:9px 0}
-.toast{font-size:14px;font-weight:600;padding:13px 16px}
-@media(max-width:820px){.content{padding:20px 16px 40px}.topbar{padding:12px 16px}.card{padding:17px}.section-head h3{font-size:19px}.stat .value{font-size:24px}nav button{min-height:38px}}
-@media(max-width:520px){.hero{padding:20px}.login-copy h1{font-size:34px}.btn{min-height:40px;padding:9px 15px}.card{padding:16px}}
+.toast{font-size:14px;font-weight:600;padding:13px 16px}@media(max-width:820px){.content{padding:20px 16px 40px}.topbar{padding:12px 16px}.card{padding:17px}.section-head h3{font-size:19px}.stat .value{font-size:24px}nav button{min-height:38px}}@media(max-width:520px){.hero{padding:20px}.login-copy h1{font-size:34px}.btn{min-height:40px;padding:9px 15px}.card{padding:16px}}
 
 
 /* Accounting + Operations expansion: approved design, no amber curve/shadow on buttons */
 .btn,.btn.amber,.chip,.chip.active,.icon-btn,.lang,.add,.qty button,nav button.active,.avatar{box-shadow:0 8px 20px rgba(10,17,28,.16)}
-.btn.ghost,.chip,.icon-btn,.lang,.qty button{box-shadow:0 4px 14px rgba(10,17,28,.05)}
 .card:before{display:none!important}
 .stat:before,.hero:before,.plan.featured:before,.boundary:before,.curve-card:before{display:block!important}
 .subnav{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;margin:0 -2px 4px;scrollbar-width:thin}
@@ -238,9 +225,7 @@ th{font-size:11.5px;font-weight:650;letter-spacing:.06em}
 .detail-box b{display:block;margin-top:3px;font-weight:650;overflow-wrap:anywhere}
 .progress-line{height:8px;background:#e8edf4;border-radius:99px;overflow:hidden;margin-top:8px}
 .progress-line i{display:block;height:100%;background:linear-gradient(90deg,var(--navy),var(--amber));border-radius:99px}
-.empty{padding:28px;text-align:center;color:var(--mut)}
-@media(max-width:1050px){.mini-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:640px){.mini-grid,.detail-grid{grid-template-columns:1fr}.record-row{grid-template-columns:1fr}.toolbar .input,.toolbar .select{width:100%}}
+.empty{padding:28px;text-align:center;color:var(--mut)}@media(max-width:1050px){.mini-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:640px){.mini-grid,.detail-grid{grid-template-columns:1fr}.record-row{grid-template-columns:1fr}.toolbar .input,.toolbar .select{width:100%}}
 
 
 /* Equal cards + one action baseline: Hossam spacing rule 2026-12-20 */
@@ -272,30 +257,21 @@ th{font-size:11.5px;font-weight:650;letter-spacing:.06em}
 .order-card-total{margin-top:14px;color:var(--mut);font-size:13.5px}
 .order-card-total .price{display:block;margin-top:2px}
 .order-card .order-actions{display:grid;grid-template-columns:repeat(var(--order-action-cols,4),minmax(0,1fr));gap:10px;width:100%;margin-top:auto!important;padding-top:16px;border-top:1px solid var(--line)}
-.order-card .order-actions>.btn,.order-card .order-actions>.icon-btn{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:44px;min-height:44px;padding:6px 10px;border-radius:999px;font-size:13.5px;font-weight:650;line-height:1.25;text-align:center;white-space:normal;text-decoration:none;box-sizing:border-box}
-.order-card .order-actions>.muted{display:flex;align-items:center;justify-content:center;height:44px;font-size:13.5px;text-align:center}
-@media(max-width:1100px){.order-card .order-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.order-card-main{grid-template-columns:1fr}.order-card-meta{text-align:start;white-space:normal}}
+.order-card .order-actions>.muted{display:flex;align-items:center;justify-content:center;height:44px;font-size:13.5px;text-align:center}@media(max-width:1100px){.order-card .order-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.order-card-main{grid-template-columns:1fr}.order-card-meta{text-align:start;white-space:normal}}
 .record-row{padding:18px 0;column-gap:20px}
 .record-row .row-actions{margin-top:12px!important;padding-top:2px}
 .cat-row{padding:18px 0;column-gap:20px}
 .qr-box{align-content:space-between;gap:18px;padding:24px}
-.qr-box>.row-actions:last-child{margin-top:auto;padding-top:6px;justify-content:center}
-@media(max-width:1050px){.g4,.g3,.menu-grid,.mini-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:820px){.g2,.g3,.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:20px}.dish-body{padding:18px}}
-@media(max-width:640px){.g2,.g3,.g4,.menu-grid,.mini-grid{grid-template-columns:1fr}.grid,.menu-grid,.mini-grid{gap:16px}.card{padding:19px}.dish-body{padding:18px}.record-row{grid-template-columns:1fr}.record-row>div:last-child{text-align:start!important}.record-row .row-actions{justify-content:flex-start!important}}
-@media(max-width:520px){.card{padding:18px}.dish-body{padding:17px}}
+.qr-box>.row-actions:last-child{margin-top:auto;padding-top:6px;justify-content:center}@media(max-width:1050px){.g4,.g3,.menu-grid,.mini-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:820px){.g2,.g3,.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:20px}.dish-body{padding:18px}}@media(max-width:640px){.g2,.g3,.g4,.menu-grid,.mini-grid{grid-template-columns:1fr}.grid,.menu-grid,.mini-grid{gap:16px}.card{padding:19px}.dish-body{padding:18px}.record-row{grid-template-columns:1fr}.record-row>div:last-child{text-align:start!important}.record-row .row-actions{justify-content:flex-start!important}}@media(max-width:520px){.card{padding:18px}.dish-body{padding:17px}}
 
-.btn,.btn.amber,.chip,.chip.active,.icon-btn,.lang,.add,.qty button{box-shadow:0 8px 20px rgba(10,17,28,.14)}
-.btn.ghost,.chip,.icon-btn,.lang,.qty button{box-shadow:0 4px 14px rgba(10,17,28,.05)}
+.btn,.btn.amber,.chip,.chip.active,.icon-btn,.lang,.add,.qty button{box-shadow:0 8px 20px rgba(10,17,28,.14)}.btn.ghost,.chip,.icon-btn,.lang,.qty button{box-shadow:0 4px 14px rgba(10,17,28,.05)}
 
 /* Employee cards: fixed internal rhythm from Hossam screenshot */
 .employee-card{display:flex;flex-direction:column;height:100%}
 .employee-warnings{min-height:112px;display:flex;align-items:flex-start}
 .employee-warnings .row-actions{align-content:flex-start}
 .employee-balance{min-height:92px;align-items:center}
-.employee-card>.row-actions:last-child{margin-top:auto!important;padding-top:18px;border-top:1px solid var(--line)}
-@media(max-width:640px){.employee-warnings{min-height:0}.employee-balance{min-height:0}}
+.employee-card>.row-actions:last-child{margin-top:auto!important;padding-top:18px;border-top:1px solid var(--line)}@media(max-width:640px){.employee-warnings{min-height:0}.employee-balance{min-height:0}}
 /* Next sections: plans/billing/admin/AI/profile — approved design system */
 .next-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:16px}.next-head h3{margin:4px 0 6px}.next-head p{margin:0;color:var(--mut);line-height:1.65;max-width:760px}
 .plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:stretch}.plan-card{display:flex;flex-direction:column;height:100%}.plan-card.current{overflow:hidden}.plan-card ul{margin:14px 0;padding-inline-start:19px;color:var(--mut);line-height:1.85;font-size:14px}.plan-card .row-actions{margin-top:auto;padding-top:18px;border-top:1px solid var(--line)}
@@ -303,9 +279,7 @@ th{font-size:11.5px;font-weight:650;letter-spacing:.06em}
 .chat-box{display:flex;flex-direction:column;gap:12px;max-height:520px;overflow:auto;padding:4px}.bubble{max-width:82%;padding:13px 15px;border-radius:18px;line-height:1.65;font-size:14.5px;white-space:pre-wrap}.bubble.user{align-self:flex-end;background:var(--navy);color:#fff;border-end-end-radius:6px}.bubble.ai{align-self:flex-start;background:#f3f7fb;color:var(--ink);border:1px solid var(--line);border-end-start-radius:6px}
 .media-card{padding:0;overflow:hidden;display:flex;flex-direction:column;height:100%}.media-card>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:var(--focal-x,50%) var(--focal-y,50%);flex:0 0 auto}.media-card.media-wide>img{aspect-ratio:16/9}.media-card.media-portrait>img{aspect-ratio:4/5}.media-portrait-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),360px));justify-content:start}.media-portrait-grid>.empty,.media-portrait-grid>.empty-span{grid-column:1/-1}@media(max-width:1050px){.media-portrait-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.media-portrait-grid{grid-template-columns:1fr}}.media-body{padding:20px;display:flex;flex-direction:column;flex:1}.media-body .row-actions{margin-top:auto;padding-top:18px;border-top:1px solid var(--line)}.item-detail-img{width:100%;max-width:520px;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:var(--focal-x,50%) var(--focal-y,50%);border-radius:20px;margin:0 auto}
 .swatch{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);box-shadow:0 6px 16px rgba(10,17,28,.08)}
-.guide-card{height:100%}.guide-card p{color:var(--mut);line-height:1.7}.kbd{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef2f7;color:var(--navy);font-size:12px;font-weight:650}
-@media(max-width:1180px){.plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.plan-grid{grid-template-columns:1fr}.next-head{flex-direction:column}.bubble{max-width:94%}}
+.guide-card{height:100%}.guide-card p{color:var(--mut);line-height:1.7}.kbd{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef2f7;color:var(--navy);font-size:12px;font-weight:650}@media(max-width:1180px){.plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.plan-grid{grid-template-columns:1fr}.next-head{flex-direction:column}.bubble{max-width:94%}}
 /* QA fixes 2026-12-20 */
 .plan-card .pill,.media-body .pill,.card>.pill{align-self:flex-start}
 .pair-grid{grid-auto-rows:auto}
@@ -320,8 +294,7 @@ th{font-size:11.5px;font-weight:650;letter-spacing:.06em}
 .swatch-item{display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.45}
 .ai-form{display:flex;gap:10px;margin-top:16px}
 .ai-form .input{flex:1;min-width:0}
-.ai-form .btn{flex:0 0 auto}
-@media(min-width:641px) and (max-width:820px){.platform-card .btn{white-space:normal;text-align:center;line-height:1.35;height:auto}}
+.ai-form .btn{flex:0 0 auto}@media(min-width:641px) and (max-width:820px){.platform-card .btn{white-space:normal;text-align:center;line-height:1.35;height:auto}}
 
 /* Meal card action: slow soft transparent window (Hossam, 2026-12-21) */
 body.modal-open{overflow:hidden}
@@ -352,8 +325,7 @@ body.modal-open{overflow:hidden}
 .clickable-meal:focus-visible{outline:2px solid rgba(20,35,58,.75);outline-offset:3px}
 .see-more{display:inline-flex;margin-top:7px;color:#8a5b00;font-size:12.5px;font-weight:700}
 .dish-preview-zone{cursor:pointer}
-.dish-preview-zone:focus-visible{outline:2px solid rgba(20,35,58,.75);outline-offset:-3px}
-@media(max-width:760px){
+.dish-preview-zone:focus-visible{outline:2px solid rgba(20,35,58,.75);outline-offset:-3px}@media(max-width:760px){
  .overlay{align-items:flex-end;padding:0}
  .overlay .modal{width:100%;max-height:94dvh;border-radius:26px 26px 0 0;transform:translateY(34px) scale(.99)}
  .overlay.show .modal{transform:none}
@@ -363,9 +335,7 @@ body.modal-open{overflow:hidden}
  .meal-window-body{padding:22px 20px 20px}
  .meal-window-body h3{font-size:24px}
  .meal-window .modal-actions{justify-content:stretch}
- .meal-window .modal-actions .btn{flex:1}
-}
-@media(prefers-reduced-motion:reduce){.overlay,.overlay .modal{transition:none!important}}
+ .meal-window .modal-actions .btn{flex:1}}@media(prefers-reduced-motion:reduce){.overlay,.overlay .modal{transition:none!important}}
 
 /* Fixed sidebar + independent content scroll (Hossam, 2026-12-21) */
 @media(min-width:821px){
@@ -379,15 +349,13 @@ body.modal-open{overflow:hidden}
  .shell>main::-webkit-scrollbar{width:8px}
  .shell>main::-webkit-scrollbar-thumb{background:rgba(20,35,58,.22);border-radius:99px}
  .shell>main::-webkit-scrollbar-track{background:transparent}
-}
-@media(max-width:820px){
+}@media(max-width:820px){
  #app{height:auto;min-height:100vh;overflow:visible}
  .shell{height:auto;min-height:0;grid-template-columns:minmax(0,1fr)}
  .shell>aside{position:static;height:auto;max-height:none;overflow:visible;min-width:0;max-width:100%}
  .shell>main{height:auto;min-height:0;overflow:visible;min-width:0;max-width:100%}
  .shell>aside nav{overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;min-width:0;max-width:100%}
- .shell>aside nav button{flex:0 0 auto}
-}
+ .shell>aside nav button{flex:0 0 auto}}
 
 /* Sidebar open/close arrow: slim icon rail on desktop, collapsible top section on mobile (Hossam, 2026-12-21) */
 .shell{transition:grid-template-columns .48s cubic-bezier(.2,.8,.2,1)}
@@ -403,8 +371,7 @@ body.modal-open{overflow:hidden}
 .shell>aside .tenant-box,.shell>aside .side-foot{transition:opacity .25s ease,max-height .48s cubic-bezier(.2,.8,.2,1),margin .48s cubic-bezier(.2,.8,.2,1),padding .48s cubic-bezier(.2,.8,.2,1)}
 .shell>aside nav button{white-space:nowrap;overflow:hidden;transition:background .28s,color .28s,padding .48s cubic-bezier(.2,.8,.2,1),gap .48s cubic-bezier(.2,.8,.2,1)}
 .shell>aside nav .ico{flex:0 0 24px}
-.shell>aside nav .nav-label{min-width:0;overflow:hidden;text-overflow:ellipsis;transition:opacity .22s ease,max-width .48s cubic-bezier(.2,.8,.2,1)}
-@media(min-width:821px){
+.shell>aside nav .nav-label{min-width:0;overflow:hidden;text-overflow:ellipsis;transition:opacity .22s ease,max-width .48s cubic-bezier(.2,.8,.2,1)}@media(min-width:821px){
  .shell.sidebar-collapsed{grid-template-columns:80px minmax(0,1fr)}
  .shell.sidebar-collapsed>aside{padding-inline:12px}
  .shell.sidebar-collapsed .side-head{justify-content:center;margin-inline:0;padding-inline:0}
@@ -412,18 +379,14 @@ body.modal-open{overflow:hidden}
  .shell.sidebar-collapsed .tenant-box,.shell.sidebar-collapsed .side-foot{max-height:0;opacity:0;visibility:hidden;overflow:hidden;margin:0;padding-top:0;padding-bottom:0;pointer-events:none}
  .shell.sidebar-collapsed>aside nav button{justify-content:center;gap:0;padding-inline:8px}
  .shell.sidebar-collapsed>aside nav .nav-label{max-width:0;opacity:0;visibility:hidden}
- .shell.sidebar-collapsed>aside nav button.active{box-shadow:inset 0 0 0 1px rgba(245,166,0,.38)}
-}
-@media(max-width:820px){
+ .shell.sidebar-collapsed>aside nav button.active{box-shadow:inset 0 0 0 1px rgba(245,166,0,.38)}}@media(max-width:820px){
  .side-head{position:static;margin:0 0 14px;padding:0;background:none}
  .side-head .wordmark{max-width:min(220px,72vw)}
  .shell>aside nav{max-height:90px}
  .shell>aside .tenant-box,.shell>aside nav,.shell>aside .side-foot{transition:opacity .28s ease,max-height .48s cubic-bezier(.2,.8,.2,1),margin .48s cubic-bezier(.2,.8,.2,1),padding .48s cubic-bezier(.2,.8,.2,1)}
  .shell.sidebar-collapsed>aside{padding-bottom:14px}
  .shell.sidebar-collapsed .side-head{margin-bottom:0}
- .shell.sidebar-collapsed .tenant-box,.shell.sidebar-collapsed>aside nav,.shell.sidebar-collapsed .side-foot{max-height:0!important;opacity:0;visibility:hidden;overflow:hidden;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;pointer-events:none}
-}
-@media(prefers-reduced-motion:reduce){.shell,.side-head .wordmark,.sidebar-toggle,.sidebar-toggle svg,.shell>aside .tenant-box,.shell>aside .side-foot,.shell>aside nav,.shell>aside nav button,.shell>aside nav .nav-label{transition:none!important}}
+ .shell.sidebar-collapsed .tenant-box,.shell.sidebar-collapsed>aside nav,.shell.sidebar-collapsed .side-foot{max-height:0!important;opacity:0;visibility:hidden;overflow:hidden;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;pointer-events:none}}@media(prefers-reduced-motion:reduce){.shell,.side-head .wordmark,.sidebar-toggle,.sidebar-toggle svg,.shell>aside .tenant-box,.shell>aside .side-foot,.shell>aside nav,.shell>aside nav button,.shell>aside nav .nav-label{transition:none!important}}
 
 /* ===== Dashboard redesign: previous-day closing + inventory first ===== */
 .dash-head{display:flex;justify-content:space-between;align-items:center;gap:18px;background:linear-gradient(135deg,#16263f,var(--navy));color:#fff;border-radius:24px;padding:20px 22px;box-shadow:var(--shadow)}
@@ -438,10 +401,7 @@ body.modal-open{overflow:hidden}
 .dash-alert{display:flex;flex-direction:column;height:100%;text-align:start}.dash-alert .value{font-size:26px;font-weight:750;margin:6px 0 2px}.dash-alert button{margin-top:auto;align-self:flex-start}
 .dash-order{cursor:pointer}.dash-order:hover{transform:translateY(-1px)} .dash-empty{padding:18px;border:1px dashed #cfdae7;border-radius:16px;color:var(--mut);text-align:center;line-height:1.6}
 .dash-formula{font-size:12px;color:var(--mut);line-height:1.65;margin-top:10px}
-.dash-inv-label{font-size:13px;font-weight:700;color:var(--mut);margin-top:2px}.dash-inv-section{margin-top:18px}.dash-inv-section h4{margin:0 0 4px;font-size:15px}.dash-inv-section .dash-sub{margin-bottom:4px}.dash-stock-detail{font-size:12.5px;color:var(--mut);line-height:1.65}.dash-stock-status{display:inline-block;margin-top:3px;padding:2px 9px;border-radius:999px;background:#fff2d6;color:#8a5a00;font-size:12px;font-weight:700}
-@media(max-width:1050px){.dash-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-head{align-items:flex-start;flex-direction:column}.dash-actions{justify-content:flex-start}}
-@media(max-width:820px){.dash-g2{grid-template-columns:1fr}}
-@media(max-width:520px){.dash-g4{grid-template-columns:1fr}.dash-actions .btn{flex:1 1 calc(50% - 8px)}}
+.dash-inv-label{font-size:13px;font-weight:700;color:var(--mut);margin-top:2px}.dash-inv-section{margin-top:18px}.dash-inv-section h4{margin:0 0 4px;font-size:15px}.dash-inv-section .dash-sub{margin-bottom:4px}.dash-stock-detail{font-size:12.5px;color:var(--mut);line-height:1.65}.dash-stock-status{display:inline-block;margin-top:3px;padding:2px 9px;border-radius:999px;background:#fff2d6;color:#8a5a00;font-size:12px;font-weight:700}@media(max-width:1050px){.dash-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-head{align-items:flex-start;flex-direction:column}.dash-actions{justify-content:flex-start}}@media(max-width:820px){.dash-g2{grid-template-columns:1fr}}@media(max-width:520px){.dash-g4{grid-template-columns:1fr}.dash-actions .btn{flex:1 1 calc(50% - 8px)}}
 /* Facebook-profile proportions: wide cover, navy identity bar, overlapping halo logo. */
 .dash-hero{margin:12px 16px 24px;padding:0;background:transparent;color:var(--ink)}
 .dash-cover{position:relative;aspect-ratio:820/312;background:#22344f;overflow:hidden;border-radius:26px;box-shadow:var(--shadow)}
@@ -460,9 +420,7 @@ body.modal-open{overflow:hidden}
 .dash-contact{display:flex;flex-wrap:wrap;align-items:center;gap:5px 20px;color:var(--mut);font-size:13.5px;line-height:1.55;margin-top:11px}
 .dash-contact span{white-space:nowrap}.dash-contact .dash-phone{font-weight:650;color:var(--ink)}.dash-contact .ltr{direction:ltr;unicode-bidi:isolate}
 [dir=rtl] .dash-identity-copy h3{letter-spacing:0;line-height:1.2}
-[dir=rtl] .dash-slogan,[dir=rtl] .dash-contact{line-height:1.75}
-@media(max-width:820px){.dash-cover{aspect-ratio:2.35/1}.dash-identity-bar{gap:18px;padding:18px 6px 2px}.dash-logo-wrap{margin-top:-40px}.dash-logo-halo{width:112px;height:112px}.dash-logo-inner{font-size:30px}.dash-identity-copy h3{font-size:32px}}
-@media(max-width:560px){.dash-hero{margin:8px 8px 20px}.dash-cover{aspect-ratio:16/9;border-radius:22px}.dash-identity-bar{gap:14px;padding:16px 2px 0}.dash-logo-wrap{margin-top:-34px}.dash-logo-halo{width:92px;height:92px}.dash-logo-inner{font-size:25px;border-width:4px}.dash-open-dot{width:16px;height:16px;inset-inline-end:3px;bottom:3px;border-width:3px}.dash-identity-copy{flex:1 1 calc(100% - 106px)}.dash-identity-copy h3{font-size:26px}.dash-slogan{font-size:14px;margin-top:4px}.dash-contact{gap:3px 14px;font-size:13px;margin-top:8px}.dash-contact span{white-space:normal}}
+[dir=rtl] .dash-slogan,[dir=rtl] .dash-contact{line-height:1.75}@media(max-width:820px){.dash-cover{aspect-ratio:2.35/1}.dash-identity-bar{gap:18px;padding:18px 6px 2px}.dash-logo-wrap{margin-top:-40px}.dash-logo-halo{width:112px;height:112px}.dash-logo-inner{font-size:30px}.dash-identity-copy h3{font-size:32px}}@media(max-width:560px){.dash-hero{margin:8px 8px 20px}.dash-cover{aspect-ratio:16/9;border-radius:22px}.dash-identity-bar{gap:14px;padding:16px 2px 0}.dash-logo-wrap{margin-top:-34px}.dash-logo-halo{width:92px;height:92px}.dash-logo-inner{font-size:25px;border-width:4px}.dash-open-dot{width:16px;height:16px;inset-inline-end:3px;bottom:3px;border-width:3px}.dash-identity-copy{flex:1 1 calc(100% - 106px)}.dash-identity-copy h3{font-size:26px}.dash-slogan{font-size:14px;margin-top:4px}.dash-contact{gap:3px 14px;font-size:13px;margin-top:8px}.dash-contact span{white-space:normal}}
 /* Dashboard accordions: Closing + Inventory headers first, details on demand */
 .dash-acc-grid{align-items:start}
 .dash-acc{height:auto;align-self:start;padding:0;overflow:hidden}
@@ -483,8 +441,7 @@ body.modal-open{overflow:hidden}
 .dash-acc-inner .row-actions{margin-top:16px;padding-top:14px}
 .dash-acc-inner>.dash-grid:first-child,.dash-acc-inner>.grid:first-child{margin-top:2px}
 .dash-acc-inner .section-head{margin-top:20px}
-.dash-acc-summary .pill{font-size:12px}
-@media(prefers-reduced-motion:reduce){.dash-acc-body,.dash-acc-arrow{transition:none!important}}
+.dash-acc-summary .pill{font-size:12px}@media(prefers-reduced-motion:reduce){.dash-acc-body,.dash-acc-arrow{transition:none!important}}
 /* Full-width stacked Closing then Inventory: scales when 25+ items need action */
 .dash-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
 .dash-stack .dash-acc{width:100%;min-width:0}
@@ -510,9 +467,7 @@ body.modal-open{overflow:hidden}
 .dash-inv-breakdown summary{cursor:pointer;font-weight:700;color:var(--navy)}
 .dash-inv-breakdown .dash-lines{max-height:320px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-inline-end:6px}
 .dash-bulk-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
-.dash-bulk-actions .btn{min-height:40px}
-@media(max-width:1050px){.dash-inv-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-close-grid{grid-template-columns:1fr}}
-@media(max-width:640px){.dash-inv-summary{grid-template-columns:1fr}.dash-inv-search{max-width:none;flex-basis:100%}.dash-inv-row{flex-direction:column;gap:6px}.dash-inv-row-side{text-align:start}.dash-bulk-actions .btn{flex:1 1 calc(50% - 8px)}}
+.dash-bulk-actions .btn{min-height:40px}@media(max-width:1050px){.dash-inv-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-close-grid{grid-template-columns:1fr}}@media(max-width:640px){.dash-inv-summary{grid-template-columns:1fr}.dash-inv-search{max-width:none;flex-basis:100%}.dash-inv-row{flex-direction:column;gap:6px}.dash-inv-row-side{text-align:start}.dash-bulk-actions .btn{flex:1 1 calc(50% - 8px)}}
 
 
 /* Ease accordions app-wide: one calm section at a time */
@@ -537,11 +492,7 @@ body.modal-open{overflow:hidden}
 .ai-tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-bottom:16px}
 [dir=rtl] .ai-tools{justify-content:flex-start}
 .ai-usage-grid{align-items:stretch}
-.ai-suggest-card .row-actions{margin-top:14px}
-@media(max-width:640px){.ai-tools{justify-content:stretch}.ai-tools .btn{flex:1 1 100%}}
-
-@media(max-width:640px){.ease-acc-head{min-height:78px;padding:15px 16px}.ease-acc-inner{padding-inline:16px}}
-@media(prefers-reduced-motion:reduce){.ease-acc-body,.ease-acc-arrow{transition:none!important}}
+.ai-suggest-card .row-actions{margin-top:14px}@media(max-width:640px){.ai-tools{justify-content:stretch}.ai-tools .btn{flex:1 1 100%}}@media(max-width:640px){.ease-acc-head{min-height:78px;padding:15px 16px}.ease-acc-inner{padding-inline:16px}}@media(prefers-reduced-motion:reduce){.ease-acc-body,.ease-acc-arrow{transition:none!important}}
 
 
 .print-preview{border:1px solid var(--line);border-radius:18px;background:#fff;padding:22px 24px;max-height:56vh;overflow:auto;color:#16202f}.print-preview h1{margin:0 0 4px;font-size:26px}.print-preview h2{margin:20px 0 6px;font-size:18px;color:#b97a00}.print-preview .row{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #e5eaf1;padding:9px 0}.print-preview p{color:var(--mut)}
@@ -563,9 +514,7 @@ body.modal-open{overflow:hidden}
 .profile-steps #profileForm .input,.profile-steps #profileForm .textarea{width:100%;min-width:0;max-width:100%}
 .profile-steps #profileForm .slug-input{direction:ltr;text-align:left;unicode-bidi:isolate}
 [dir=rtl] .profile-steps #profileForm .slug-input{text-align:left}
-.profile-steps #profileForm .modal-actions{margin-top:20px;padding-top:18px;align-items:center}
-@media(max-width:900px){.profile-steps #profileForm .form-grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.profile-steps .profile-details-card{padding:16px}.profile-steps #profileForm .modal-actions .btn{flex:1 1 auto}}
+.profile-steps #profileForm .modal-actions{margin-top:20px;padding-top:18px;align-items:center}@media(max-width:900px){.profile-steps #profileForm .form-grid{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){.profile-steps .profile-details-card{padding:16px}.profile-steps #profileForm .modal-actions .btn{flex:1 1 auto}}
 .upload-box{border:1.5px dashed #c3d2e4;border-radius:18px;padding:16px;background:#fbfcfe;transition:border-color .25s ease,background .25s ease}
 .upload-box.drag{border-color:var(--amber);background:#fff8ea}
 .upload-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -598,8 +547,7 @@ body.modal-open{overflow:hidden}
 .cat-row-main{display:flex;gap:12px;align-items:center;min-width:0}
 .guest-cat-head{display:flex;align-items:center;gap:10px;margin:22px 0 4px}
 .guest-cat-head img{width:38px;height:38px;border-radius:10px;object-fit:cover}
-.doc-saved{color:#137a4a;font-weight:700;font-size:12px}
-@media(max-width:560px){.upload-head{gap:12px}.upload-logo-preview{width:76px;height:76px}.upload-actions .btn{flex:1 1 auto}}
+.doc-saved{color:#137a4a;font-weight:700;font-size:12px}@media(max-width:560px){.upload-head{gap:12px}.upload-logo-preview{width:76px;height:76px}.upload-actions .btn{flex:1 1 auto}}
 
 /* Public Menu phone mockup: fixed like sidebar + realistic frame (Hossam, 2026-12-21) */
 .phone{position:relative;isolation:isolate;background:linear-gradient(145deg,#3a4658 0%,#111a29 18%,#05090f 48%,#1b2738 82%,#46536a 100%);border:1px solid rgba(255,255,255,.28);box-shadow:0 34px 74px rgba(10,17,28,.34),0 12px 28px rgba(10,17,28,.24),inset 0 1px 1px rgba(255,255,255,.55),inset 0 -2px 5px rgba(0,0,0,.72),inset 2px 0 4px rgba(255,255,255,.16),inset -2px 0 5px rgba(0,0,0,.55)}
@@ -608,8 +556,7 @@ body.modal-open{overflow:hidden}
 .phone::after{right:-3px;top:142px;height:76px}
 .phone-screen{position:relative;box-shadow:inset 0 0 0 1px rgba(10,17,28,.72),inset 0 0 22px rgba(10,17,28,.14)}
 .phone-island{position:absolute;z-index:8;top:22px;left:50%;width:104px;height:28px;transform:translateX(-50%);border-radius:999px;background:#05090f;box-shadow:inset 0 1px 1px rgba(255,255,255,.18),0 1px 5px rgba(0,0,0,.28);pointer-events:none}
-.phone-glass{position:absolute;z-index:7;inset:12px;border-radius:29px;background:linear-gradient(112deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.055) 24%,transparent 42%),linear-gradient(180deg,rgba(255,255,255,.10),transparent 22%);pointer-events:none}
-@media(min-width:761px){
+.phone-glass{position:absolute;z-index:7;inset:12px;border-radius:29px;background:linear-gradient(112deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.055) 24%,transparent 42%),linear-gradient(180deg,rgba(255,255,255,.10),transparent 22%);pointer-events:none}@media(min-width:761px){
  /* Truly fixed phone mockup (Hossam, 2026-12-21): sticky still moved
     in his panel, so the phone is position:fixed and JS pins it to the
     reserved .phone-slot column (left/width from the slot rect, top
@@ -625,24 +572,18 @@ body.modal-open{overflow:hidden}
  .public-layout>.phone-slot>.phone .phone-screen{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
  .public-layout>.phone-slot>.phone .phone-hero{flex:none}
  .public-layout>.phone-slot>.phone .phone-body{flex:1;min-height:0;overflow:hidden}
- .public-layout>.phone-slot>.phone .cartbar{flex:none;position:relative;bottom:auto}
-}
-@media(max-width:760px){
+ .public-layout>.phone-slot>.phone .cartbar{flex:none;position:relative;bottom:auto}}@media(max-width:760px){
  .public-layout{grid-template-columns:1fr;height:auto;min-height:0}
  .public-layout>article.card{overflow:visible}
  .public-layout>.phone-slot{width:100%}
  .public-layout>.phone-slot>.phone{position:relative;top:auto;left:auto;width:min(390px,100%);height:auto;margin:auto}
  .public-layout>.phone-slot>.phone .phone-screen{display:block;overflow:hidden}
- .public-layout>.phone-slot>.phone .phone-body{overflow:visible}
-}
+ .public-layout>.phone-slot>.phone .phone-body{overflow:visible}}
 .pending-alert{color:#b42318;font-weight:800}.pending-alert b{background:#fff1f0;border:1px solid #f3b3ad;border-radius:999px;padding:2px 9px}
 
 /* Semantic key colour system: navy=primary/proceed, white=secondary, green=save/paid/success, red=cancel/delete/alert, amber=warning/pending */
 .btn.key-primary,.icon-btn.key-primary{background:linear-gradient(135deg,#16263f,var(--navy));color:#fff;border-color:transparent}
 .btn.key-secondary,.icon-btn.key-secondary{background:#fff;color:var(--navy);border-color:#cbd8e8;box-shadow:0 6px 18px rgba(10,17,28,.06)}
-.btn.key-success,.icon-btn.key-success{background:linear-gradient(135deg,#178a52,#116b40);color:#fff;border-color:transparent}
-.btn.key-danger,.icon-btn.key-danger{background:linear-gradient(135deg,#c92a32,#a51f27);color:#fff;border-color:transparent}
-.btn.key-warning,.icon-btn.key-warning{background:linear-gradient(135deg,#ffc233,#f5a600);color:#14263f;border-color:transparent}
 .btn.key-primary:hover,.icon-btn.key-primary:hover{background:linear-gradient(135deg,#1d3557,#101d30);color:#fff}
 .btn.key-secondary:hover,.icon-btn.key-secondary:hover{background:#f4f8fd;color:var(--navy);border-color:#aebfd4}
 .btn.key-success:hover,.icon-btn.key-success:hover{background:linear-gradient(135deg,#1b9a5b,#0f5f39);color:#fff}
@@ -661,11 +602,7 @@ body.modal-open{overflow:hidden}
 .btn::after,.icon-btn::after,.chip::after,.lang::after{content:"";position:absolute;inset:1px 1px auto;height:40%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0));pointer-events:none}
 .btn:hover,.icon-btn:hover,.chip:hover,.lang:hover,.add:hover,.qty button:hover,.sidebar-toggle:hover{transform:translateY(-1px);filter:brightness(1.02)}
 .btn:active,.icon-btn:active,.chip:active,.lang:active,.add:active,.qty button:active,.sidebar-toggle:active,nav button:active{transform:translateY(1px) scale(.99);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 1px 4px rgba(10,17,28,.12),0 1px 0 rgba(10,17,28,.06),0 3px 8px rgba(10,17,28,.08)}
-.btn.key-primary,.icon-btn.key-primary,.btn:not(.key-secondary):not(.key-success):not(.key-danger):not(.key-warning):not(.ghost){background:linear-gradient(180deg,#1b324f 0%,#162a44 55%,#12243a 100%);color:#fff;border-color:rgba(255,255,255,.10)}
 .btn.key-secondary,.icon-btn.key-secondary,.btn.ghost,.lang,.chip:not(.active){background:linear-gradient(180deg,#ffffff 0%,#f5f8fc 100%);color:var(--navy);border-color:#cfdce9}
-.btn.key-success,.icon-btn.key-success{background:linear-gradient(180deg,#1b945a 0%,#157a4a 55%,#126a40 100%);color:#fff;border-color:rgba(255,255,255,.12)}
-.btn.key-danger,.icon-btn.key-danger{background:linear-gradient(180deg,#cf343d 0%,#b92a34 55%,#a4232d 100%);color:#fff;border-color:rgba(255,255,255,.12)}
-.btn.key-warning,.icon-btn.key-warning{background:linear-gradient(180deg,#ffcc4d 0%,#f5a600 60%,#eda208 100%);color:#14263f;border-color:rgba(255,255,255,.20)}
 .chip.active{background:linear-gradient(180deg,#1b324f,#12243a);color:#fff;border-color:rgba(255,255,255,.10)}
 .add{background:linear-gradient(180deg,#ffcf57,#f5a600);color:#14263f;border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.40),0 1px 0 rgba(146,94,0,.22),0 6px 14px rgba(245,166,0,.20)}
 .qty button{background:linear-gradient(180deg,#fff,#eef3f9);border:1px solid #cbd8e8;box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(10,17,28,.05),0 4px 10px rgba(10,17,28,.07)}
@@ -675,9 +612,7 @@ nav button:hover{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(25
 nav button.active{background:linear-gradient(180deg,rgba(245,166,0,.20),rgba(245,166,0,.10));box-shadow:inset 3px 0 0 var(--amber),inset 0 1px 0 rgba(255,255,255,.14),0 5px 12px rgba(0,0,0,.12)}
 [dir=rtl] nav button.active{box-shadow:inset -3px 0 0 var(--amber),inset 0 1px 0 rgba(255,255,255,.14),0 5px 12px rgba(0,0,0,.12)}
 button.pill{cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 rgba(10,17,28,.05),0 4px 10px rgba(10,17,28,.06)}
-.btn:disabled,.icon-btn:disabled,.chip:disabled,button:disabled{opacity:.5;cursor:not-allowed;transform:none!important;filter:saturate(.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 6px rgba(10,17,28,.08)}
-.btn:focus-visible,.icon-btn:focus-visible,.chip:focus-visible,.lang:focus-visible,.add:focus-visible,.qty button:focus-visible,.sidebar-toggle:focus-visible,nav button:focus-visible{outline:3px solid rgba(245,166,0,.50);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){.btn,.icon-btn,.chip,.lang,.add,.qty button,.sidebar-toggle,nav button{transition:none!important}.btn:hover,.icon-btn:hover,.chip:hover,.lang:hover,.add:hover,.qty button:hover,.sidebar-toggle:hover,nav button:hover{transform:none}}
+.btn:focus-visible,.icon-btn:focus-visible,.chip:focus-visible,.lang:focus-visible,.add:focus-visible,.qty button:focus-visible,.sidebar-toggle:focus-visible,nav button:focus-visible{outline:3px solid rgba(245,166,0,.50);outline-offset:2px}@media(prefers-reduced-motion:reduce){.btn,.icon-btn,.chip,.lang,.add,.qty button,.sidebar-toggle,nav button{transition:none}.btn:hover,.icon-btn:hover,.chip:hover,.lang:hover,.add:hover,.qty button:hover,.sidebar-toggle:hover,nav button:hover{transform:none}}
 
 /* Equal keys + text/button safe zones app-wide (Hossam, 2026-12-21):
    every grouped action shares one size/baseline; card text keeps a
@@ -698,14 +633,12 @@ button.pill{cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 
   display:inline-flex;align-items:center;justify-content:center;width:100%;min-width:0;
   height:44px;min-height:44px;max-height:44px;padding:6px 12px;box-sizing:border-box;
   font-size:13.5px;font-weight:650;line-height:1.25;text-align:center;white-space:normal}
-.section-head>.btn,.next-head>.btn,.toolbar>.btn,.toolbar>.icon-btn{width:auto;min-width:140px;flex:0 0 auto}
 .modal-actions{margin-top:20px!important;padding-top:18px!important;border-top:1px solid var(--line)}
 .upload-actions{margin-top:16px!important}
 /* Dashboard Needs Action / alerts: identical full-width keys, text safe zone */
 .dash-alert{display:flex;flex-direction:column;height:100%;padding:20px}
 .dash-alert .value{margin:6px 0 8px}
 .dash-alert .dash-sub{flex:1;min-height:44px;margin:0 0 18px;line-height:1.6;overflow-wrap:anywhere}
-.dash-alert>.btn{margin-top:auto}
 .dash-card .dash-lines{margin-bottom:4px}
 .dash-card .dash-line{padding:11px 0;gap:16px}
 .dash-card .dash-line>span,.dash-card .dash-line>b{min-width:0;overflow-wrap:anywhere}
@@ -725,16 +658,12 @@ button.pill{cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 
 .detail-grid{margin:16px 0 18px}
 .formula{margin:14px 0}
 .card>h3,.card>h4{margin-bottom:10px}
-.card>p:last-of-type{margin-bottom:18px}
-@media(max-width:640px){
+.card>p:last-of-type{margin-bottom:18px}@media(max-width:640px){
   .row-actions,.modal-actions,.upload-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
   .row-actions>.btn:only-child,.modal-actions>.btn:only-child{grid-column:1/-1}
   .section-head>.btn,.next-head>.btn{width:100%}
-  .dash-alert{padding:18px}
-}
-@media(max-width:380px){
-  .row-actions,.modal-actions,.upload-actions{grid-template-columns:minmax(0,1fr)}
-}
+  .dash-alert{padding:18px}}@media(max-width:380px){
+  .row-actions,.modal-actions,.upload-actions{grid-template-columns:minmax(0,1fr)}}
 .card .row-actions{margin-top:18px!important}
 .card .record-row .row-actions,.card .cat-row .row-actions,
 .employee-warnings .row-actions{margin-top:0!important}
@@ -757,7 +686,6 @@ h1,h2,h3,h4,h5,h6{font-family:"Manrope","Inter",system-ui,-apple-system,"Segoe U
 .btn.small,.icon-btn.small{font-size:13.5px;min-height:40px;padding:8px 15px}
 .chip,.lang{min-height:40px;padding:8px 16px;font-size:13.5px;font-weight:650}
 nav button{font-size:14.5px;font-weight:650;line-height:1.35}
-.login-box .btn{font-size:15.5px;min-height:52px;padding:14px 20px}
 /* Grouped keys: same size/baseline, taller with real horizontal safe zone
    so two-line long labels never feel squeezed against the pill edge. */
 .row-actions,.modal-actions,.upload-actions{grid-template-columns:repeat(auto-fit,minmax(min(100%,152px),1fr));gap:11px}
@@ -766,19 +694,10 @@ nav button{font-size:14.5px;font-weight:650;line-height:1.35}
 .dash-alert>.btn,.card>button.btn,.section-head>.btn,.next-head>.btn,.toolbar>.btn,.toolbar>.icon-btn,
 .order-card .order-actions>.btn,.order-card .order-actions>.icon-btn{
   height:52px;min-height:52px;max-height:52px;padding:7px 16px;
-  font-size:14px;font-weight:650;line-height:1.3;letter-spacing:.012em;text-wrap:balance}
-[dir=rtl] .row-actions>.btn,[dir=rtl] .row-actions>.icon-btn,[dir=rtl] .modal-actions>.btn,
-[dir=rtl] .modal-actions>.icon-btn,[dir=rtl] .upload-actions>.btn,[dir=rtl] .upload-actions>.icon-btn,
-[dir=rtl] .dash-alert>.btn,[dir=rtl] .order-card .order-actions>.btn,[dir=rtl] .order-card .order-actions>.icon-btn{
-  height:56px;min-height:56px;max-height:56px;font-size:14.5px;line-height:1.45;letter-spacing:0}
-.section-head>.btn,.next-head>.btn,.toolbar>.btn,.toolbar>.icon-btn{min-width:152px}
-@media(max-width:640px){
+  font-size:14px;font-weight:650;line-height:1.3;letter-spacing:.012em;text-wrap:balance}.section-head>.btn,.next-head>.btn,.toolbar>.btn,.toolbar>.icon-btn{width:auto;min-width:152px;flex:0 0 auto}@media(max-width:640px){
   .row-actions,.modal-actions,.upload-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .btn,.icon-btn{padding-inline:16px}
-}
-@media(max-width:380px){
-  .row-actions,.modal-actions,.upload-actions{grid-template-columns:minmax(0,1fr)}
-}
+  .btn,.icon-btn{padding-inline:16px}}@media(max-width:380px){
+  .row-actions,.modal-actions,.upload-actions{grid-template-columns:minmax(0,1fr)}}
 
 /* Template key feel (Hossam template, 2026-12-21): large soft-gradient
    pills, text at inline-start, circular icon badge at inline-end,
@@ -787,39 +706,17 @@ nav button{font-size:14.5px;font-weight:650;line-height:1.35}
    white/grey secondary, amber warning. RTL mirrors text/icon. */
 .btn,.icon-btn{min-height:54px;padding:10px 22px;border-radius:999px;gap:12px;
   font-size:14.5px;font-weight:650;box-shadow:0 12px 24px rgba(18,38,63,.16),inset 0 1px 0 rgba(255,255,255,.22)}
-.btn.key-primary,.icon-btn.key-primary,.btn:not(.key-secondary):not(.key-success):not(.key-danger):not(.key-warning):not(.ghost){
-  background:linear-gradient(135deg,#2a4d79 0%,#1a3355 52%,#12263f 100%);color:#fff;
-  box-shadow:0 14px 28px rgba(18,38,63,.26),inset 0 1px 0 rgba(255,255,255,.24)}
-.btn.key-success,.icon-btn.key-success{background:linear-gradient(135deg,#2bb673 0%,#15965c 55%,#0f7a49 100%);color:#fff;
-  box-shadow:0 14px 28px rgba(15,122,73,.25),inset 0 1px 0 rgba(255,255,255,.26)}
-.btn.key-danger,.icon-btn.key-danger{background:linear-gradient(135deg,#e0525b 0%,#c92f3a 55%,#a9232d 100%);color:#fff;
-  box-shadow:0 14px 28px rgba(169,35,45,.24),inset 0 1px 0 rgba(255,255,255,.24)}
-.btn.key-warning,.icon-btn.key-warning{background:linear-gradient(135deg,#ffd166 0%,#f5a600 58%,#e99a00 100%);color:#14263f;
-  box-shadow:0 14px 28px rgba(245,166,0,.26),inset 0 1px 0 rgba(255,255,255,.4)}
-.btn.key-secondary,.icon-btn.key-secondary,.btn.ghost{
-  background:linear-gradient(135deg,#ffffff 0%,#eef3f9 58%,#e2eaf3 100%);color:var(--navy);border-color:#cfdce9;
-  box-shadow:0 10px 22px rgba(18,38,63,.10),inset 0 1px 0 #fff}
-.btn.has-key-icon,.icon-btn.has-key-icon{justify-content:space-between;text-align:start}
-.btn.has-key-icon::before,.icon-btn.has-key-icon::before{
-  content:attr(data-key-icon);order:2;flex:0 0 30px;width:30px;height:30px;border-radius:50%;
-  display:grid;place-items:center;margin-inline-start:auto;font-size:15px;font-weight:800;line-height:1;
-  background:rgba(255,255,255,.20);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 2px rgba(10,17,28,.14)}
 .btn.key-secondary.has-key-icon::before,.icon-btn.key-secondary.has-key-icon::before,.btn.ghost.has-key-icon::before{
   background:linear-gradient(135deg,#24466e,#142a47);color:#ffc233}
 .btn.key-warning.has-key-icon::before,.icon-btn.key-warning.has-key-icon::before{background:rgba(20,38,63,.14);color:#14263f}
 [dir=rtl] .btn[data-key-icon="→"]::before,[dir=rtl] .icon-btn[data-key-icon="→"]::before,
 [dir=rtl] .btn[data-key-icon="←"]::before,[dir=rtl] .icon-btn[data-key-icon="←"]::before{transform:scaleX(-1)}
-.btn.icon-only,.icon-btn.icon-only{width:54px;height:54px;min-height:54px;padding:0;justify-content:center;border-radius:50%}
 .btn.icon-only::before,.icon-btn.icon-only::before{content:none}
 /* Grouped keys: one size everywhere, incl. order next-actions */
 .row-actions>.btn,.row-actions>.icon-btn,.row-actions>a.btn,.row-actions>a.icon-btn,
 .modal-actions>.btn,.modal-actions>.icon-btn,.upload-actions>.btn,.upload-actions>.icon-btn,
 .dash-alert>.btn,.order-card .order-actions>.btn,.order-card .order-actions>.icon-btn{
   height:54px;min-height:54px;max-height:54px;padding:8px 12px 8px 20px;font-size:14.5px}
-[dir=rtl] .row-actions>.btn,[dir=rtl] .row-actions>.icon-btn,[dir=rtl] .modal-actions>.btn,
-[dir=rtl] .modal-actions>.icon-btn,[dir=rtl] .upload-actions>.btn,[dir=rtl] .upload-actions>.icon-btn,
-[dir=rtl] .dash-alert>.btn,[dir=rtl] .order-card .order-actions>.btn,[dir=rtl] .order-card .order-actions>.icon-btn{
-  height:58px;min-height:58px;max-height:58px;padding:8px 20px 8px 12px}
 .order-next-btn,.view-all-btn{width:172px;min-width:172px;height:54px;min-height:54px;max-height:54px;
   padding:8px 12px 8px 20px;font-size:14.5px;font-weight:650}
 [dir=rtl] .order-next-btn,[dir=rtl] .view-all-btn{height:58px;min-height:58px;max-height:58px;padding:8px 20px 8px 12px}
@@ -830,8 +727,7 @@ nav button{font-size:14.5px;font-weight:650;line-height:1.35}
   padding:8px 16px;border:1px solid #cfdce9;border-radius:999px;background:linear-gradient(135deg,#fff,#eef3f9);
   box-shadow:0 10px 22px rgba(18,38,63,.08);font-weight:650}
 [dir=rtl] .order-detail-actions>label.check{height:58px;min-height:58px}
-.order-detail-actions>label.check .select{height:38px;border-radius:999px}
-@media(max-width:520px){.order-next-btn,.view-all-btn{width:100%;min-width:0}.dash-order .order-next-btn{margin-inline-start:0}}
+.order-detail-actions>label.check .select{height:38px;border-radius:999px}@media(max-width:520px){.order-next-btn,.view-all-btn{width:100%;min-width:0}.dash-order .order-next-btn{margin-inline-start:0}}
 /* Sidebar professional icons */
 .shell>aside nav button{min-height:52px;padding:8px 12px;gap:12px;border-radius:16px}
 .shell>aside nav .ico{position:relative;flex:0 0 36px;width:36px;height:36px;border-radius:12px;
@@ -846,75 +742,42 @@ nav button{font-size:14.5px;font-weight:650;line-height:1.35}
   display:grid;place-items:center;background:#f5a600;color:#14263f;border:2px solid #16263f}
 .shell>aside nav .nav-lock svg{width:9px;height:9px}
 .shell.sidebar-collapsed>aside nav button{justify-content:center;padding-inline:8px}
-.shell.sidebar-collapsed>aside nav .ico{flex-basis:36px;margin-inline:auto}
-@media(prefers-reduced-motion:reduce){.shell>aside nav .ico{transition:none}.shell>aside nav button:hover .ico{transform:none}}
+.shell.sidebar-collapsed>aside nav .ico{flex-basis:36px;margin-inline:auto}@media(prefers-reduced-motion:reduce){.shell>aside nav .ico{transition:none}.shell>aside nav button:hover .ico{transform:none}}
 /* Header keys: View all and section-header actions use the same beautiful
    key size as order actions — never a small pill (Hossam, 2026-12-21). */
 .dash-title>.btn,.dash-title>.icon-btn,.section-head>.btn,.section-head>.icon-btn,
 .next-head>.btn,.next-head>.icon-btn,.view-all-btn{
-  width:172px!important;min-width:172px!important;max-width:172px;
-  height:54px!important;min-height:54px!important;max-height:54px!important;
+  width:172px;min-width:172px;max-width:172px;
+  height:54px;min-height:54px;max-height:54px;
   flex:0 0 172px;padding:8px 12px 8px 20px;font-size:14.5px;font-weight:650}
-[dir=rtl] .dash-title>.btn,[dir=rtl] .dash-title>.icon-btn,[dir=rtl] .section-head>.btn,
-[dir=rtl] .section-head>.icon-btn,[dir=rtl] .next-head>.btn,[dir=rtl] .next-head>.icon-btn,
-[dir=rtl] .view-all-btn{height:58px!important;min-height:58px!important;max-height:58px!important;
-  padding:8px 20px 8px 12px}
-.dash-title{align-items:center}
-@media(max-width:520px){
+.dash-title{align-items:center}@media(max-width:520px){
   .dash-title>.btn,.dash-title>.icon-btn,.section-head>.btn,.section-head>.icon-btn,
   .next-head>.btn,.next-head>.icon-btn,.view-all-btn{
-    width:100%!important;min-width:0!important;max-width:none;flex:1 1 auto}
-  .dash-title{flex-wrap:wrap}
-}
+    width:100%;min-width:0;max-width:none;flex:1 1 auto}
+  .dash-title{flex-wrap:wrap}}
 
 /* Natural key size correction (Hossam screenshots, 2026-12-21):
    keys fit their sentence comfortably, never huge full-card bars;
    icon badge sits inside the final-corner safe zone on every key. */
 .btn,.icon-btn{min-height:48px;padding:8px 18px;gap:10px;font-size:13.5px;font-weight:600;letter-spacing:.008em;line-height:1.3}
-[dir=rtl] .btn,[dir=rtl] .icon-btn{font-size:14px;line-height:1.45;letter-spacing:0}
-.btn.has-key-icon,.icon-btn.has-key-icon{padding-inline:18px 10px}
-[dir=rtl] .btn.has-key-icon,[dir=rtl] .icon-btn.has-key-icon{padding-inline:18px 10px}
-.btn.has-key-icon::before,.icon-btn.has-key-icon::before{flex:0 0 26px;width:26px;height:26px;margin-inline-start:8px;font-size:13px}
-.row-actions>.btn,.row-actions>.icon-btn,.row-actions>a.btn,.row-actions>a.icon-btn,
-.modal-actions>.btn,.modal-actions>.icon-btn,.upload-actions>.btn,.upload-actions>.icon-btn,
-.dash-alert>.btn,.order-card .order-actions>.btn,.order-card .order-actions>.icon-btn{
-  height:48px;min-height:48px;max-height:48px;padding:7px 10px 7px 18px;font-size:13.5px;font-weight:600}
-[dir=rtl] .row-actions>.btn,[dir=rtl] .row-actions>.icon-btn,[dir=rtl] .modal-actions>.btn,
+[dir=rtl] .btn.has-key-icon,[dir=rtl] .icon-btn.has-key-icon{padding-inline:18px 10px}[dir=rtl] .row-actions>.btn,[dir=rtl] .row-actions>.icon-btn,[dir=rtl] .modal-actions>.btn,
 [dir=rtl] .modal-actions>.icon-btn,[dir=rtl] .upload-actions>.btn,[dir=rtl] .upload-actions>.icon-btn,
-[dir=rtl] .dash-alert>.btn,[dir=rtl] .order-card .order-actions>.btn,[dir=rtl] .order-card .order-actions>.icon-btn{
-  height:52px;min-height:52px;max-height:52px;padding:7px 18px 7px 10px;font-size:14px}
+[dir=rtl] .dash-alert>.btn,[dir=rtl] .order-card .order-actions>.btn,[dir=rtl] .order-card .order-actions>.icon-btn{height:52px;min-height:52px;max-height:52px;font-size:14px;line-height:1.45;letter-spacing:0;padding:7px 18px 7px 10px}
 /* Single action in a card: natural width for its sentence, not a huge bar */
 .row-actions:has(> :only-child){grid-template-columns:minmax(0,260px);justify-content:start}
-.dash-alert>.btn{width:100%}
 .order-next-btn,.view-all-btn{width:164px;min-width:164px;height:48px;min-height:48px;max-height:48px;padding:7px 10px 7px 18px;font-size:13.5px;font-weight:600}
-[dir=rtl] .order-next-btn,[dir=rtl] .view-all-btn{height:52px;min-height:52px;max-height:52px;padding:7px 18px 7px 10px}
-.dash-title>.btn,.dash-title>.icon-btn,.section-head>.btn,.section-head>.icon-btn,
-.next-head>.btn,.next-head>.icon-btn,.view-all-btn{
-  width:164px!important;min-width:164px!important;max-width:164px;flex-basis:164px;
-  height:48px!important;min-height:48px!important;max-height:48px!important;
-  padding:7px 10px 7px 18px;font-size:13.5px;font-weight:600}
-[dir=rtl] .dash-title>.btn,[dir=rtl] .dash-title>.icon-btn,[dir=rtl] .section-head>.btn,
+[dir=rtl] .order-next-btn,[dir=rtl] .view-all-btn{height:52px;min-height:52px;max-height:52px;padding:7px 18px 7px 10px}[dir=rtl] .dash-title>.btn,[dir=rtl] .dash-title>.icon-btn,[dir=rtl] .section-head>.btn,
 [dir=rtl] .section-head>.icon-btn,[dir=rtl] .next-head>.btn,[dir=rtl] .next-head>.icon-btn,
-[dir=rtl] .view-all-btn{height:52px!important;min-height:52px!important;max-height:52px!important;padding:7px 18px 7px 10px}
-.btn.icon-only,.icon-btn.icon-only{width:48px;height:48px;min-height:48px}
-@media(max-width:520px){
+[dir=rtl] .view-all-btn{height:52px;min-height:52px;max-height:52px;padding:7px 18px 7px 10px}@media(max-width:520px){
   .row-actions:has(> :only-child){grid-template-columns:minmax(0,1fr)}
   .order-next-btn,.view-all-btn{width:100%;min-width:0}
   .dash-title>.btn,.dash-title>.icon-btn,.section-head>.btn,.section-head>.icon-btn,
-  .next-head>.btn,.next-head>.icon-btn,.view-all-btn{width:100%!important;min-width:0!important;max-width:none}
-}
+  .next-head>.btn,.next-head>.icon-btn,.view-all-btn{width:100%;min-width:0;max-width:none}}
 
 /* Classic harmonious key refinement: timeless proportions, calm gradient,
    elegant classic sans, no trendy exaggeration. */
 .btn,.icon-btn{border-radius:999px;font-family:"Manrope","Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  font-weight:600;letter-spacing:.01em;box-shadow:0 6px 16px rgba(18,38,63,.12),inset 0 1px 0 rgba(255,255,255,.18)}
-.btn.key-primary,.icon-btn.key-primary,.btn:not(.key-secondary):not(.key-success):not(.key-danger):not(.key-warning):not(.ghost){
-  background:linear-gradient(180deg,#223d5e 0%,#182f4c 55%,#142a47 100%)}
-.btn.key-success,.icon-btn.key-success{background:linear-gradient(180deg,#1c8a57 0%,#157a4a 55%,#116b40 100%)}
-.btn.key-danger,.icon-btn.key-danger{background:linear-gradient(180deg,#c73a42 0%,#b02a34 55%,#9c2430 100%)}
-.btn.key-warning,.icon-btn.key-warning{background:linear-gradient(180deg,#f7bc3a 0%,#f0a500 60%,#e59b00 100%)}
-.btn.key-secondary,.icon-btn.key-secondary,.btn.ghost{background:linear-gradient(180deg,#ffffff 0%,#f2f6fa 100%)}
-.btn.has-key-icon::before,.icon-btn.has-key-icon::before{background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+  font-weight:600;letter-spacing:.01em;box-shadow:0 6px 16px rgba(18,38,63,.12),inset 0 1px 0 rgba(255,255,255,.18)}.btn.key-primary,.icon-btn.key-primary,.btn:not(.key-secondary):not(.key-success):not(.key-danger):not(.key-warning):not(.ghost){background:linear-gradient(180deg,#223d5e 0%,#182f4c 55%,#142a47 100%);color:#fff;border-color:rgba(255,255,255,.10);box-shadow:0 14px 28px rgba(18,38,63,.26),inset 0 1px 0 rgba(255,255,255,.24)}.btn.key-danger,.icon-btn.key-danger{background:linear-gradient(180deg,#c73a42 0%,#b02a34 55%,#9c2430 100%);color:#fff;border-color:rgba(255,255,255,.12);box-shadow:0 14px 28px rgba(169,35,45,.24),inset 0 1px 0 rgba(255,255,255,.24)}
 .btn:hover,.icon-btn:hover{transform:translateY(-1px);filter:brightness(1.015)}
 
 /* Hossam exact button concept (2026-12-21): centered flexible label,
@@ -924,26 +787,14 @@ nav button{font-size:14.5px;font-weight:650;line-height:1.35}
   min-height:48px;padding-block:8px;padding-inline:16px 8px;
   border-radius:999px;font-weight:600;font-size:15px;line-height:1.3;
   text-align:center}
-.btn:not(.has-key-icon):not(.icon-only),
-.icon-btn:not(.has-key-icon):not(.icon-only){padding-inline:16px}
-.btn__label{flex:1;min-width:0;text-align:center;overflow-wrap:anywhere}
-.btn__icon{
-  flex:0 0 32px;width:32px;height:32px;
-  display:grid;place-items:center;border-radius:50%;
-  background:rgba(255,255,255,.18);
-  font-size:15px;font-weight:800;line-height:1;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
 .btn.key-secondary .btn__icon,.icon-btn.key-secondary .btn__icon,
 .btn.ghost .btn__icon{background:linear-gradient(135deg,#24466e,#142a47);color:#ffc233}
-.btn.key-warning .btn__icon,.icon-btn.key-warning .btn__icon{background:rgba(20,38,63,.14);color:#14263f}
-.btn.has-key-icon::before,.icon-btn.has-key-icon::before{content:none}
+.btn.key-warning .btn__icon,.icon-btn.key-warning .btn__icon{background:rgba(20,38,63,.14);color:#14263f}.btn.has-key-icon::before,.icon-btn.has-key-icon::before{content:none;order:2;flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;margin-inline-start:8px;font-size:13px;font-weight:800;line-height:1;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
 [dir=rtl] .btn__icon[data-icon="→"],[dir=rtl] .btn__icon[data-icon="←"]{transform:scaleX(-1)}
 /* Contrast + overlap fix: label never dim, never under the icon.
    Kills inherited white-space:nowrap that pushed label text beneath
    the 32px badge; label flexes in its own safe zone with end padding. */
 .btn,.icon-btn{white-space:normal;opacity:1}
-.btn__label{white-space:normal;min-width:0;padding-inline-end:2px;color:inherit;opacity:1}
-.btn__icon{flex:0 0 32px;position:relative;z-index:1}
 .btn.key-primary,.icon-btn.key-primary,.btn.key-success,.icon-btn.key-success,
 .btn.key-danger,.icon-btn.key-danger{color:#fff}
 .btn.key-primary .btn__label,.icon-btn.key-primary .btn__label,
@@ -951,18 +802,15 @@ nav button{font-size:14.5px;font-weight:650;line-height:1.35}
 .btn.key-danger .btn__label,.icon-btn.key-danger .btn__label{color:#fff;opacity:1}
 .btn.key-primary .btn__icon,.icon-btn.key-primary .btn__icon,
 .btn.key-success .btn__icon,.icon-btn.key-success .btn__icon,
-.btn.key-danger .btn__icon,.icon-btn.key-danger .btn__icon{color:#fff}
-.btn.key-secondary,.icon-btn.key-secondary,.btn.ghost{color:#142a47}
+.btn.key-danger .btn__icon,.icon-btn.key-danger .btn__icon{color:#fff}.btn.key-secondary,.icon-btn.key-secondary,.btn.ghost{background:linear-gradient(180deg,#ffffff 0%,#f2f6fa 100%);color:#142a47;border-color:#cfdce9;box-shadow:0 10px 22px rgba(18,38,63,.10),inset 0 1px 0 #fff}
 .btn.key-secondary .btn__label,.icon-btn.key-secondary .btn__label,
 .btn.ghost .btn__label{color:#142a47;opacity:1}
-.btn.key-warning,.icon-btn.key-warning{color:#14263f}
 .btn.key-warning .btn__label,.icon-btn.key-warning .btn__label{color:#14263f;opacity:1}
 /* Order next-action + View all: wider equal key so the full sentence
    fits beside the icon on one line (164px squeezed the label). */
 .order-next-btn,.view-all-btn{width:200px;min-width:200px}
 .dash-title>.view-all-btn,.section-head>.view-all-btn,.next-head>.view-all-btn{
-  width:200px!important;min-width:200px!important;max-width:200px;flex-basis:200px}
-@media(max-width:520px){.order-next-btn,.view-all-btn{width:100%;min-width:0}
+  width:200px!important;min-width:200px!important;max-width:200px;flex-basis:200px}@media(max-width:520px){.order-next-btn,.view-all-btn{width:100%;min-width:0}
 .dash-title>.view-all-btn,.section-head>.view-all-btn,.next-head>.view-all-btn{
   width:100%!important;min-width:0!important;max-width:none;flex-basis:auto}}
 /* Grouped/header/order keys: equal columns, may grow together for a
@@ -975,17 +823,13 @@ nav button{font-size:14.5px;font-weight:650;line-height:1.35}
 .next-head>.btn,.next-head>.icon-btn{
   height:auto;min-height:48px;max-height:none;
   padding-block:8px;padding-inline:16px 8px;
-  font-size:15px;font-weight:600;line-height:1.3}
-.dash-title>.btn,.dash-title>.icon-btn,.section-head>.btn,.section-head>.icon-btn,
-.next-head>.btn,.next-head>.icon-btn,.view-all-btn{
-  min-height:48px!important;max-height:none!important}
+  font-size:15px;font-weight:600;line-height:1.3}.dash-title>.btn,.dash-title>.icon-btn,.section-head>.btn,.section-head>.icon-btn,
+.next-head>.btn,.next-head>.icon-btn,.view-all-btn{width:164px;min-width:164px;max-width:164px;flex-basis:164px;height:48px;min-height:48px;max-height:none;padding:7px 10px 7px 18px;font-size:13.5px;font-weight:600}
 [dir=rtl] .row-actions>.btn,[dir=rtl] .row-actions>.icon-btn,[dir=rtl] .row-actions>a.btn,[dir=rtl] .row-actions>a.icon-btn,
 [dir=rtl] .modal-actions>.btn,[dir=rtl] .modal-actions>.icon-btn,[dir=rtl] .upload-actions>.btn,[dir=rtl] .upload-actions>.icon-btn,
 [dir=rtl] .dash-alert>.btn,[dir=rtl] .order-card .order-actions>.btn,[dir=rtl] .order-card .order-actions>.icon-btn,
 [dir=rtl] .order-next-btn,[dir=rtl] .view-all-btn{
   height:auto;min-height:48px;max-height:none;padding-block:8px;padding-inline:16px 8px;font-size:15px}
-.btn.icon-only,.icon-btn.icon-only{
-  width:48px;height:48px;min-height:48px;padding:0;justify-content:center;border-radius:50%}
 
 /* FINAL button concept (Hossam, 2026-12-21): label ALWAYS one line.
    If the sentence is long, the key stretches longer — the label never
@@ -994,41 +838,29 @@ nav button{font-size:14.5px;font-weight:650;line-height:1.35}
    Text starts inside the safe zone; icon glyph is centered inside its
    32px circle, and the circle is centered vertically in the key curve
    at the final corner. Paragraphs outside keys may wrap — labels may not. */
-.btn,.icon-btn{width:fit-content;max-width:100%;white-space:nowrap;align-items:center}
-.btn__label{flex:1 1 auto;min-width:max-content;white-space:nowrap;overflow:visible;
-  overflow-wrap:normal;word-break:normal;text-align:center;padding-inline-end:0}
-.btn__icon{flex:0 0 32px;width:32px;height:32px;align-self:center;
-  display:grid;place-items:center;text-align:center;line-height:1;padding:0}
-.btn.has-key-icon,.icon-btn.has-key-icon{padding-inline:20px 8px}
-.btn:not(.has-key-icon):not(.icon-only),
-.icon-btn:not(.has-key-icon):not(.icon-only){padding-inline:22px}
+.btn,.icon-btn{width:fit-content;max-width:100%;white-space:nowrap;align-items:center}.btn.has-key-icon,.icon-btn.has-key-icon{justify-content:space-between;text-align:start;padding-inline:20px 8px}
 /* Grouped keys: equal columns, wide enough for the longest sentence;
    rows wrap to fewer columns instead of squeezing a label to two lines */
 .row-actions,.modal-actions,.upload-actions{
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
-.row-actions>.btn,.row-actions>.icon-btn,.row-actions>a.btn,.row-actions>a.icon-btn,
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.row-actions>.btn,.row-actions>.icon-btn,.row-actions>a.btn,.row-actions>a.icon-btn,
 .modal-actions>.btn,.modal-actions>.icon-btn,.upload-actions>.btn,.upload-actions>.icon-btn,
-.dash-alert>.btn,.order-card .order-actions>.btn,.order-card .order-actions>.icon-btn{
-  width:100%;min-width:max-content;white-space:nowrap}
+.dash-alert>.btn,.order-card .order-actions>.btn,.order-card .order-actions>.icon-btn{height:48px;min-height:48px;max-height:48px;padding:7px 10px 7px 18px;font-size:13.5px;font-weight:600;width:100%;min-width:max-content;white-space:nowrap}
 .row-actions:has(> :only-child){grid-template-columns:minmax(0,max-content);justify-content:start}
 .row-actions:has(> :only-child)>.btn{width:fit-content;min-width:max-content}
 /* Header / order keys: stretch to the sentence, never fixed-narrow */
 .dash-title>.btn,.dash-title>.icon-btn,.section-head>.btn,.section-head>.icon-btn,
 .next-head>.btn,.next-head>.icon-btn,.view-all-btn,.order-next-btn{
-  width:fit-content!important;min-width:200px!important;max-width:none!important;
+  width:fit-content;min-width:200px;max-width:none;
   flex:0 1 auto;white-space:nowrap}
-.dash-alert>.btn{width:fit-content;min-width:min(100%,240px)}
 /* Other key-like controls: one line too */
-.chip,.lang,.add,button.pill,.qty button{white-space:nowrap}
-@media(max-width:640px){
+.chip,.lang,.add,button.pill,.qty button{white-space:nowrap}@media(max-width:640px){
   .btn,.icon-btn{font-size:13.5px}
   .row-actions,.modal-actions,.upload-actions{
     grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
   .row-actions>.btn,.modal-actions>.btn,.upload-actions>.btn{width:100%}
   .dash-title>.btn,.section-head>.btn,.next-head>.btn,.view-all-btn,.order-next-btn{
-    width:100%!important;min-width:0!important}
-  .dash-alert>.btn{width:100%}
-}
+    width:100%;min-width:0}
+  .dash-alert>.btn{width:100%}}
 
 /* Action bar (Hossam, 2026-12-21): a control (e.g. billing cycle) and its
    keys live in ONE balanced row on one baseline. Keys are equal, sized by
@@ -1049,12 +881,10 @@ nav button{font-size:14.5px;font-weight:650;line-height:1.35}
   gap:8px;min-height:48px;height:48px;margin:0;white-space:nowrap}
 .row-actions:has(>label.check)>label.check .select{height:48px;min-height:48px;border-radius:999px}
 .row-actions:has(>label.check)>.btn,.row-actions:has(>label.check)>.icon-btn{
-  width:auto;min-width:max-content;white-space:nowrap}
-@media(max-width:640px){
+  width:auto;min-width:max-content;white-space:nowrap}@media(max-width:640px){
   .action-bar__keys{flex:1 1 100%;margin-inline-start:0;justify-content:stretch}
   .action-bar__keys>.btn,.action-bar__keys>.icon-btn{flex:1 1 0}
-  .row-actions:has(>label.check)>.btn,.row-actions:has(>label.check)>.icon-btn{flex:1 1 0}
-}
+  .row-actions:has(>label.check)>.btn,.row-actions:has(>label.check)>.icon-btn{flex:1 1 0}}
 
 /* Short-label standard (Hossam, 2026-12-21): smallest possible words inside
    the key — 1–3 words max, never a 5-word sentence. Longest remaining
@@ -1064,49 +894,30 @@ nav button{font-size:14.5px;font-weight:650;line-height:1.35}
    Grouped keys stay exactly equal (equalizer/grid), sized by the largest
    key in the group and never below the standard. Dynamic amount keys
    (Add to cart · total) may stretch past the standard on one line. */
-.btn{min-width:min(100%,220px)}
-.cartbar>.btn{min-width:0} /* inside the phone mockup: fits its bar */
+.btn{min-width:min(100%,220px)} /* inside the phone mockup: fits its bar */
 .row-actions,.modal-actions,.upload-actions{
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
-.dash-title>.btn,.dash-title>.icon-btn,.section-head>.btn,.section-head>.icon-btn,
-.next-head>.btn,.next-head>.icon-btn,.view-all-btn,.order-next-btn{
-  min-width:220px!important}
-.dash-alert>.btn{min-width:min(100%,220px)}
-@media(max-width:640px){
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}@media(max-width:640px){
   .btn{min-width:min(100%,200px)}
   .row-actions,.modal-actions,.upload-actions{
     grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
   .dash-title>.btn,.section-head>.btn,.next-head>.btn,.view-all-btn,.order-next-btn{
-    min-width:0!important}
-}
+    min-width:0}}
 
 /* SLIM key profile (Hossam, 2026-12-21): every key slim, never thick —
    same template shape, slimmer proportions. Height 44px (46 Arabic for
    Cairo), label weight 500 (clear, not bold), 28px icon circle centred
    in the curve, standard width 208px from the longest 3-word label.
    Grouped keys stay exactly equal, one line, safe zones preserved. */
-.btn,.icon-btn{min-height:44px!important;height:auto;max-height:none;
+.btn,.icon-btn{min-height:44px;height:auto;max-height:none;
   padding-block:6px;padding-inline:18px 8px;gap:10px;
-  font-size:14.5px;font-weight:500;letter-spacing:.005em;line-height:1.3}
-[dir=rtl] .btn,[dir=rtl] .icon-btn{min-height:46px!important;font-size:14.5px;
-  font-weight:500;letter-spacing:0;line-height:1.4}
-.btn:not(.has-key-icon):not(.icon-only),
-.icon-btn:not(.has-key-icon):not(.icon-only){padding-inline:20px}
-.btn__label{font-weight:500}
-.btn__icon{flex:0 0 28px;width:28px;height:28px;font-size:13.5px;font-weight:600}
-.btn{min-width:min(100%,208px)}
-.cartbar>.btn{min-width:0}
+  font-size:14.5px;font-weight:500;letter-spacing:.005em;line-height:1.3}[dir=rtl] .btn,[dir=rtl] .icon-btn{font-size:14.5px;line-height:1.4;letter-spacing:0;min-height:46px;font-weight:500}.btn:not(.has-key-icon):not(.icon-only),
+.icon-btn:not(.has-key-icon):not(.icon-only){padding-inline:20px}.btn__label{flex:1 1 auto;min-width:max-content;text-align:center;overflow-wrap:normal;white-space:nowrap;padding-inline-end:0;color:inherit;opacity:1;overflow:visible;word-break:normal;font-weight:500}.btn{border:0;border-radius:999px;padding:12px 19px;font-weight:850;background:var(--navy);color:#fff;box-shadow:2px 2px 0 rgba(245,166,0,.55);transition:.35s cubic-bezier(.2,.8,.2,1);min-width:min(100%,208px)}.cartbar>.btn{min-width:0}
 .row-actions,.modal-actions,.upload-actions{
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,208px),1fr))}
-.dash-title>.btn,.dash-title>.icon-btn,.section-head>.btn,.section-head>.icon-btn,
-.next-head>.btn,.next-head>.icon-btn,.view-all-btn,.order-next-btn{
-  min-width:208px!important;min-height:44px!important}
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,208px),1fr))}.dash-title>.btn,.dash-title>.icon-btn,.section-head>.btn,.section-head>.icon-btn,
+.next-head>.btn,.next-head>.icon-btn,.view-all-btn,.order-next-btn{min-width:208px;min-height:44px}
 [dir=rtl] .dash-title>.btn,[dir=rtl] .dash-title>.icon-btn,[dir=rtl] .section-head>.btn,
 [dir=rtl] .section-head>.icon-btn,[dir=rtl] .next-head>.btn,[dir=rtl] .next-head>.icon-btn,
-[dir=rtl] .view-all-btn,[dir=rtl] .order-next-btn{min-height:46px!important}
-.dash-alert>.btn{min-width:min(100%,208px)}
-.btn.icon-only,.icon-btn.icon-only{width:44px;height:44px;min-height:44px!important;padding:0}
-.login-box .btn{min-height:44px!important;padding-block:6px;font-size:14.5px;font-weight:500}
+[dir=rtl] .view-all-btn,[dir=rtl] .order-next-btn{min-height:46px}.dash-alert>.btn{margin-top:auto;width:fit-content;min-width:min(100%,208px)}.btn.icon-only,.icon-btn.icon-only{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%}.login-box .btn{width:100%;padding:14px 20px;margin-top:8px;min-height:44px;font-size:14.5px;padding-block:6px;font-weight:500}
 .action-bar__control{min-height:44px}
 .action-bar__control .select{height:44px;min-height:44px}
 .row-actions:has(>label.check)>label.check{min-height:44px;height:44px;font-weight:500}
@@ -1124,15 +935,13 @@ button.pill{font-weight:500}
   font-size:14px;font-weight:500}
 .shell>aside nav .ico{flex:0 0 32px;width:32px;height:32px;border-radius:10px}
 .shell>aside nav .ico svg{width:18px;height:18px}
-.shell.sidebar-collapsed>aside nav .ico{flex-basis:32px}
-@media(max-width:640px){
+.shell.sidebar-collapsed>aside nav .ico{flex-basis:32px}@media(max-width:640px){
   .btn,.icon-btn{font-size:13.5px}
   .btn{min-width:min(100%,188px)}
   .row-actions,.modal-actions,.upload-actions{
     grid-template-columns:repeat(auto-fit,minmax(min(100%,188px),1fr))}
   .dash-title>.btn,.section-head>.btn,.next-head>.btn,.view-all-btn,.order-next-btn{
-    min-width:0!important}
-}
+    min-width:0}}
 
 /* Light / Dark mode (Hossam, 2026-12-21): dark is navy-based, not black.
    Final override layer so every existing section inherits it. Buttons keep
@@ -1230,30 +1039,26 @@ html[data-theme="dark"] .order-detail-actions>label.check{background:#0b192b;bor
    currentColor so navy/amber/white contrast holds in light and dark. */
 .btn__icon svg{width:17px;height:17px;display:block;flex:none}
 .btn.key-secondary .btn__icon svg,.icon-btn.key-secondary .btn__icon svg{color:#ffc233}
-html[data-theme="dark"] .btn.key-primary .btn__icon,html[data-theme="dark"] .icon-btn.key-primary .btn__icon{background:rgba(255,255,255,.20);color:#fff}
-@media(prefers-reduced-motion:reduce){.theme-toggle{transition:none!important}.theme-toggle:hover{transform:none}}
+html[data-theme="dark"] .btn.key-primary .btn__icon,html[data-theme="dark"] .icon-btn.key-primary .btn__icon{background:rgba(255,255,255,.20);color:#fff}@media(prefers-reduced-motion:reduce){.theme-toggle{transition:none!important}.theme-toggle:hover{transform:none}}
 
 /* Single clean key edge (Hossam, 2026-12-21): no second curve / ghost
    button behind the key. The old ::after top highlight drew an inner
    curve parallel to the edge, and layered inset + large offset shadows
    left a second button silhouette at the top sides. Final layer: highlight
    removed, no inset shadows, one subtle soft shadow only, one edge. */
-.btn::after,.icon-btn::after,.chip::after,.lang::after{content:none!important;display:none!important}
+.btn::after,.icon-btn::after,.chip::after,.lang::after{content:none;display:none}
 .btn,.icon-btn,.chip,.lang,.theme-toggle,.add,.qty button,button.pill,
 .sidebar-toggle,.login-box .btn{
-  box-shadow:0 3px 10px rgba(18,38,63,.10)!important}
+  box-shadow:0 3px 10px rgba(18,38,63,.10)}
 .btn.key-secondary,.icon-btn.key-secondary,.btn.ghost,.chip:not(.active),
 .lang,.theme-toggle,.qty button{
-  box-shadow:0 2px 8px rgba(18,38,63,.07)!important}
+  box-shadow:0 2px 8px rgba(18,38,63,.07)}
 .btn:hover,.icon-btn:hover,.chip:hover,.lang:hover,.theme-toggle:hover,
 .add:hover,.qty button:hover,.sidebar-toggle:hover{
-  box-shadow:0 5px 14px rgba(18,38,63,.13)!important}
+  box-shadow:0 5px 14px rgba(18,38,63,.13)}
 .btn:active,.icon-btn:active,.chip:active,.lang:active,.theme-toggle:active,
 .add:active,.qty button:active,.sidebar-toggle:active,nav button:active{
-  box-shadow:0 1px 5px rgba(18,38,63,.10)!important}
-.btn:disabled,.icon-btn:disabled,.chip:disabled,button:disabled{
-  box-shadow:none!important}
-.btn__icon{box-shadow:none!important}
+  box-shadow:0 1px 5px rgba(18,38,63,.10)}.btn:disabled,.icon-btn:disabled,.chip:disabled,button:disabled{opacity:.5;cursor:not-allowed;transform:none;filter:saturate(.6);box-shadow:none}.btn__icon{flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.18);font-size:13.5px;font-weight:600;line-height:1;box-shadow:none;position:relative;z-index:1;align-self:center;text-align:center;padding:0}
 .shell>aside nav button{box-shadow:none!important}
 .shell>aside nav button.active{box-shadow:none!important}
 .shell>aside nav .ico{box-shadow:none!important}
@@ -1266,14 +1071,14 @@ html[data-theme="dark"] .chip,html[data-theme="dark"] .lang,
 html[data-theme="dark"] .theme-toggle,html[data-theme="dark"] .add,
 html[data-theme="dark"] .qty button,html[data-theme="dark"] button.pill,
 html[data-theme="dark"] .sidebar-toggle,html[data-theme="dark"] .login-box .btn{
-  box-shadow:0 3px 10px rgba(0,0,0,.28)!important}
+  box-shadow:0 3px 10px rgba(0,0,0,.28)}
 html[data-theme="dark"] .btn:hover,html[data-theme="dark"] .icon-btn:hover,
 html[data-theme="dark"] .chip:hover,html[data-theme="dark"] .lang:hover,
 html[data-theme="dark"] .theme-toggle:hover{
-  box-shadow:0 5px 14px rgba(0,0,0,.34)!important}
+  box-shadow:0 5px 14px rgba(0,0,0,.34)}
 html[data-theme="dark"] .btn:active,html[data-theme="dark"] .icon-btn:active,
 html[data-theme="dark"] .chip:active,html[data-theme="dark"] .lang:active{
-  box-shadow:0 1px 5px rgba(0,0,0,.26)!important}
+  box-shadow:0 1px 5px rgba(0,0,0,.26)}
 html[data-theme="dark"] .shell>aside nav button,
 html[data-theme="dark"] .shell>aside nav button.active,
 html[data-theme="dark"] .shell>aside nav .ico{box-shadow:none!important}
@@ -1286,34 +1091,30 @@ html[data-theme="dark"] .shell>aside nav .ico{box-shadow:none!important}
 .btn,.icon-btn,.chip,.lang,.theme-toggle,.add,.qty button,button.pill,
 .sidebar-toggle,.login-box .btn,.shell>aside nav button,
 .dash-acc-arrow,.ease-acc-arrow,.meal-window-close{
-  border:0!important;border-color:transparent!important;outline:none;
+  border:0;border-color:transparent;outline:none;
   background-clip:padding-box}
 .btn.key-primary,.icon-btn.key-primary,.login-box .btn,
 .btn:not(.key-secondary):not(.key-success):not(.key-danger):not(.key-warning):not(.ghost){
-  background:linear-gradient(180deg,#2b4c78 0%,#1d3658 46%,#142a47 78%,#10223c 100%)!important;color:#fff}
+  background:linear-gradient(180deg,#2b4c78 0%,#1d3658 46%,#142a47 78%,#10223c 100%);color:#fff}
 .btn.key-secondary,.icon-btn.key-secondary,.btn.ghost,.lang,.theme-toggle,.chip:not(.active){
-  background:linear-gradient(180deg,#ffffff 0%,#f4f8fc 52%,#e6eef6 100%)!important;color:#142a47}
-.btn.key-success,.icon-btn.key-success{
-  background:linear-gradient(180deg,#2aa968 0%,#1c8a57 52%,#147347 100%)!important;color:#fff}
+  background:linear-gradient(180deg,#ffffff 0%,#f4f8fc 52%,#e6eef6 100%);color:#142a47}.btn.key-success,.icon-btn.key-success{background:linear-gradient(180deg,#2aa968 0%,#1c8a57 52%,#147347 100%);color:#fff;border-color:rgba(255,255,255,.12);box-shadow:0 14px 28px rgba(15,122,73,.25),inset 0 1px 0 rgba(255,255,255,.26)}
 .btn.key-danger,.icon-btn.key-danger,.icon-btn.danger{
-  background:linear-gradient(180deg,#d84a52 0%,#bf333e 52%,#a52833 100%)!important;color:#fff}
-.btn.key-warning,.icon-btn.key-warning{
-  background:linear-gradient(180deg,#ffc94d 0%,#f5a600 56%,#e99a00 100%)!important;color:#14263f}
+  background:linear-gradient(180deg,#d84a52 0%,#bf333e 52%,#a52833 100%);color:#fff}.btn.key-warning,.icon-btn.key-warning{background:linear-gradient(180deg,#ffc94d 0%,#f5a600 56%,#e99a00 100%);color:#14263f;border-color:rgba(255,255,255,.20);box-shadow:0 14px 28px rgba(245,166,0,.26),inset 0 1px 0 rgba(255,255,255,.4)}
 .chip.active,.add{background:linear-gradient(180deg,#2b4c78,#142a47)!important;color:#fff}
 .qty button{background:linear-gradient(180deg,#ffffff,#e9f0f7)!important;color:#142a47}
 .btn:focus-visible,.icon-btn:focus-visible,.chip:focus-visible,.lang:focus-visible,
 .theme-toggle:focus-visible,.add:focus-visible,.qty button:focus-visible,
 button.pill:focus-visible,.sidebar-toggle:focus-visible,
 .shell>aside nav button:focus-visible{
-  outline:2px solid rgba(245,166,0,.75)!important;outline-offset:2px}
-html[data-theme="dark"] .btn,.btn{border:0!important}
+  outline:2px solid rgba(245,166,0,.75);outline-offset:2px}
+html[data-theme="dark"] .btn,.btn{border:0}
 html[data-theme="dark"] .btn.key-primary,html[data-theme="dark"] .icon-btn.key-primary,
 html[data-theme="dark"] .login-box .btn,html[data-theme="dark"] .chip.active,html[data-theme="dark"] .add{
-  background:linear-gradient(180deg,#315987 0%,#23456e 48%,#183354 80%,#122947 100%)!important;color:#fff;border:0!important}
+  background:linear-gradient(180deg,#315987 0%,#23456e 48%,#183354 80%,#122947 100%);color:#fff;border:0}
 html[data-theme="dark"] .btn.key-secondary,html[data-theme="dark"] .icon-btn.key-secondary,
 html[data-theme="dark"] .btn.ghost,html[data-theme="dark"] .lang,
 html[data-theme="dark"] .theme-toggle,html[data-theme="dark"] .chip:not(.active){
-  background:linear-gradient(180deg,#ffffff 0%,#eef4fa 55%,#dde8f2 100%)!important;color:#142a47;border:0!important}
+  background:linear-gradient(180deg,#ffffff 0%,#eef4fa 55%,#dde8f2 100%);color:#142a47;border:0}
 html[data-theme="dark"] .qty button{
   background:linear-gradient(180deg,#274a76,#1a3456)!important;color:#fff;border:0!important}
 html[data-theme="dark"] .sidebar-toggle,html[data-theme="dark"] .meal-window-close{
@@ -1429,32 +1230,23 @@ html[data-theme="dark"] .shell>main::-webkit-scrollbar-thumb{background:#2a4566}
 .daily-status-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 html[data-theme="dark"] .daily-hero{background:linear-gradient(180deg,rgba(245,166,0,.14),transparent 55%),#0d1d33;border-color:rgba(255,255,255,.12)}
 html[data-theme="dark"] .daily-hero-body p{color:#aebdd2}
-html[data-theme="dark"] .daily-hero-price{color:#fff}
-@media(max-width:640px){.daily-hero-img{aspect-ratio:4/3}.daily-hero-body{padding:14px}}
+html[data-theme="dark"] .daily-hero-price{color:#fff}@media(max-width:640px){.daily-hero-img{aspect-ratio:4/3}.daily-hero-body{padding:14px}}
 
 /* Order card keys (Hossam, 2026-12-21): presentable ONE line —
    Details / Ready|Start|Complete / Paid|Unpaid / Cancel, 4 equal slim
    keys, never a second row. Details+Ready navy, Paid green, Cancel red,
    Unpaid amber (classifier). Short labels; full meaning in aria/title. */
-.order-card .order-actions{grid-template-columns:repeat(var(--order-action-cols,4),minmax(0,1fr))!important;gap:8px}
-.order-card .order-actions>.btn,.order-card .order-actions>.icon-btn{
-  width:100%!important;min-width:0!important;max-width:none;
-  min-height:44px!important;padding-inline:14px 6px;gap:7px;
-  font-size:14px;font-weight:500;white-space:nowrap}
+.order-card .order-actions{grid-template-columns:repeat(var(--order-action-cols,4),minmax(0,1fr))!important;gap:8px}.order-card .order-actions>.btn,.order-card .order-actions>.icon-btn{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:44px;min-height:44px;padding:6px 10px;border-radius:999px;font-size:14px;font-weight:500;line-height:1.25;text-align:center;white-space:nowrap;text-decoration:none;box-sizing:border-box;max-width:none;padding-inline:14px 6px;gap:7px}
 .order-card .order-actions .btn__label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.order-card .order-actions .btn__icon{flex:0 0 26px;width:26px;height:26px}
-@media(max-width:1100px){
+.order-card .order-actions .btn__icon{flex:0 0 26px;width:26px;height:26px}@media(max-width:1100px){
   /* Tablet content column is narrow beside the sidebar: one order card
      per row so the four keys keep their labels (preview check 2026-12-21) */
-  .grid.g2:has(>.order-card){grid-template-columns:minmax(0,1fr)}
-}
-@media(max-width:640px){
+  .grid.g2:has(>.order-card){grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){
   .order-card .order-actions{gap:6px}
   .order-card .order-actions>.btn,.order-card .order-actions>.icon-btn{
     padding-inline:9px 4px;gap:4px;font-size:12px}
   .order-card .order-actions .btn__icon{flex:0 0 20px;width:20px;height:20px;font-size:11px}
-  .order-card .order-actions .btn__icon svg{width:12px;height:12px}
-}
+  .order-card .order-actions .btn__icon svg{width:12px;height:12px}}
 
 /* Login full-screen pizza video (Hossam, 2026-12-21): silent website
    hero video fits/cover the whole screen — no small frame. Dark navy
@@ -1506,11 +1298,9 @@ html[data-theme="dark"] .daily-hero-price{color:#fff}
 .login-box .field input:focus{border-color:var(--amber);outline:2px solid rgba(245,166,0,.35);outline-offset:1px}
 .login-box .demo-note{background:rgba(245,166,0,.14);border:1px solid rgba(245,166,0,.22)}
 html[data-theme="light"] .login-box{background:rgba(10,25,44,.62)}
-html[data-theme="dark"] .login-box{background:rgba(4,12,23,.74)}
-@media(max-width:1100px) and (min-width:901px){
+html[data-theme="dark"] .login-box{background:rgba(4,12,23,.74)}@media(max-width:1100px) and (min-width:901px){
   .login-content{grid-template-columns:minmax(0,1fr) minmax(360px,420px);gap:36px;padding-inline:36px}
-  .login-type{font-size:clamp(40px,5vw,56px)}}
-@media(max-width:900px){
+  .login-type{font-size:clamp(40px,5vw,56px)}}@media(max-width:900px){
   .login-content{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
     padding:30px 18px 24px;gap:24px}
   .login-type{font-size:min(9.2vw,50px)}
@@ -1518,15 +1308,12 @@ html[data-theme="dark"] .login-box{background:rgba(4,12,23,.74)}
   .login-copy h1{white-space:normal}
   .login-copy p:before{margin-bottom:14px}
   .login-panel{width:min(470px,100%);align-self:center}.login-box{border-radius:24px;padding:22px}
-  .login-box .wordmark{height:44px;margin-bottom:16px}}
-@media(max-height:760px) and (min-width:901px){
+  .login-box .wordmark{height:44px;margin-bottom:16px}}@media(max-height:760px) and (min-width:901px){
   .login-content{padding-block:20px}.login-type{font-size:clamp(40px,4.6vw,58px)}
   .login-copy p{font-size:15.5px;margin-top:16px}
   .login-copy p:before{margin-bottom:12px}.login-box{padding:20px 26px}
-  .login-box .wordmark{height:42px;margin-bottom:12px}.login-box p{margin-bottom:12px}}
-@media(prefers-reduced-motion:reduce){.login-video video{animation:none}}
-.lang-seg{display:inline-flex;align-items:center;gap:6px}.lang-seg .lang-opt{background:none;border:0;color:inherit;font:inherit;font-weight:500;cursor:pointer;padding:6px 4px;opacity:.65}.lang-seg .lang-opt.on{opacity:1;text-decoration:underline;text-underline-offset:4px}.login-box .lang-seg{align-self:flex-end;color:#fff;margin-bottom:8px}
-</style>
+  .login-box .wordmark{height:42px;margin-bottom:12px}.login-box p{margin-bottom:12px}}@media(prefers-reduced-motion:reduce){.login-video video{animation:none}}
+.lang-seg{display:inline-flex;align-items:center;gap:6px}.lang-seg .lang-opt{background:none;border:0;color:inherit;font:inherit;font-weight:500;cursor:pointer;padding:6px 4px;opacity:.65}.lang-seg .lang-opt.on{opacity:1;text-decoration:underline;text-underline-offset:4px}.login-box .lang-seg{align-self:flex-end;color:#fff;margin-bottom:8px}</style>
 
 <style id="onboarding-style">
 /* First-time onboarding (2026-12-21): create profile before dashboard. */
@@ -1569,7 +1356,7 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
 .ob-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:28px;padding-top:22px;border-top:1px solid rgba(255,255,255,.14)}
 .ob-actions .spacer{flex:1}
 .ob-actions .btn{min-width:150px;min-height:46px}
-.ob-actions .btn.ghost{background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:none!important}
+.ob-actions .btn.ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:none}
 .ob-skip{background:none;border:0;color:#ffd98a;font:inherit;font-weight:600;cursor:pointer;padding:10px}
 .ob-error{display:none;background:rgba(220,60,60,.16);border:1px solid rgba(255,130,130,.45);color:#ffd7d7;border-radius:14px;padding:12px 14px;margin-bottom:18px}
 .ob-error.show{display:block}
@@ -1580,9 +1367,7 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
 .ob-greeting-logo img{width:100%;height:100%;object-fit:cover}
 .ob-chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:20px 0 4px}
 .ob-chips span{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);padding:9px 14px;border-radius:999px;color:#e8eff8;font-weight:600}
-.ob-greeting .ob-actions{justify-content:center}
-@media(max-width:760px){.ob-grid,.ob-upload,.ob-upload.logo{grid-template-columns:1fr}.ob-preview.logo{width:min(320px,100%)}.ob-actions .btn{flex:1;min-width:130px}.ob-top .wordmark{height:36px}}
-@media(prefers-reduced-motion:reduce){.ob-progress i{transition:none}}
+.ob-greeting .ob-actions{justify-content:center}@media(max-width:760px){.ob-grid,.ob-upload,.ob-upload.logo{grid-template-columns:1fr}.ob-preview.logo{width:min(320px,100%)}.ob-actions .btn{flex:1;min-width:130px}.ob-top .wordmark{height:36px}}@media(prefers-reduced-motion:reduce){.ob-progress i{transition:none}}
 
 /* Image adjustment editor: drag/zoom inside the exact display frame.
    The source aspect ratio is always preserved (uniform scale only). */
@@ -1611,15 +1396,12 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
 .ie-zoom output{font-variant-numeric:tabular-nums;color:#ffd98a;font-weight:700;min-width:52px;text-align:center}
 .ie-zoom input[type=range]{flex:1;accent-color:#f5a600;height:32px;cursor:pointer}
 .ie-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.ie-actions .btn{flex:1;min-width:150px}
-@media(max-width:560px){.img-editor{padding:18px}.ie-stage{padding:12px}.ie-actions .btn{min-width:120px}}
-</style>
+.ie-actions .btn{flex:1;min-width:150px}@media(max-width:560px){.img-editor{padding:18px}.ie-stage{padding:12px}.ie-actions .btn{min-width:120px}}</style>
 
 <style id="mobile-nav-css">
 /* Mobile navigation (Hossam, 2026-12-21): bottom taskbar + top hamburger
    drawer, like Muse. Tablet/desktop sidebar unchanged (>820px). */
-.mobile-hamburger,.mobile-brand,.mobile-taskbar,.mobile-drawer-wrap{display:none}
-@media(max-width:820px){
+.mobile-hamburger,.mobile-brand,.mobile-taskbar,.mobile-drawer-wrap{display:none}@media(max-width:820px){
  .shell{grid-template-columns:minmax(0,1fr)!important}
  .shell>aside{display:none!important}
  .shell>main{min-width:0}
@@ -1670,11 +1452,7 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
  .mobile-drawer-options .ico{width:24px;display:grid;place-items:center;color:var(--amber)}
  .mobile-drawer-options .ico svg{width:20px;height:20px}
  .mobile-drawer-options .logout{color:#ffb4b4}
- body.mobile-drawer-open{overflow:hidden}
-}
-@media(max-width:380px){.mobile-wordmark{max-width:76px}}
-@media(prefers-reduced-motion:reduce){.mobile-drawer,.mobile-drawer-backdrop{transition:none!important}}
-</style>
+ body.mobile-drawer-open{overflow:hidden}}@media(max-width:380px){.mobile-wordmark{max-width:76px}}@media(prefers-reduced-motion:reduce){.mobile-drawer,.mobile-drawer-backdrop{transition:none!important}}</style>
 <style id="mobile-fixed-screen-css">
 /* Mobile fixed solid screen (Hossam, 2026-12-21): the app fits the phone
    screen exactly — no pinch zoom, no double-tap zoom, no sideways drift,
@@ -1726,13 +1504,12 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
  #login .login-box .field label{font-size:11.5px;line-height:1.2;margin-bottom:3px}
  #login .login-box .field input{height:39px;min-height:39px;box-sizing:border-box;
    padding:7px 11px;border-radius:11px;font-size:16px}
- #login .login-box .btn{height:39px;min-height:39px!important;box-sizing:border-box;
+ #login .login-box .btn{height:39px;min-height:39px;box-sizing:border-box;
    padding:5px 14px;margin-top:6px;font-size:13.5px}
  #login .login-box .onboarding-preview-btn{margin-top:6px}
  #login .login-box .demo-note{margin-top:8px;padding:7px 9px;border-radius:11px;
    font-size:10.5px;line-height:1.35}
-}
-@media(max-width:820px) and (max-height:720px){
+}@media(max-width:820px) and (max-height:720px){
  #login .login-content{gap:8px;padding-top:max(9px,env(safe-area-inset-top));
    padding-bottom:max(9px,env(safe-area-inset-bottom))}
  #login .login-type{font-size:min(8vw,4.15dvh,32px)}
@@ -1746,11 +1523,9 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
  #login .login-box .field{margin:4px 0}
  #login .login-box .field label{font-size:10.5px;margin-bottom:2px}
  #login .login-box .field input{height:35px;min-height:35px;padding:5px 10px}
- #login .login-box .btn{height:35px;min-height:35px!important;margin-top:5px;font-size:12.5px}
+ #login .login-box .btn{height:35px;min-height:35px;margin-top:5px;font-size:12.5px}
  #login .login-box .onboarding-preview-btn{margin-top:5px}
- #login .login-box .demo-note{margin-top:6px;padding:6px 8px;font-size:9.5px;line-height:1.28}
-}
-@media(max-width:820px) and (max-height:600px){
+ #login .login-box .demo-note{margin-top:6px;padding:6px 8px;font-size:9.5px;line-height:1.28}}@media(max-width:820px) and (max-height:600px){
  #login .login-content{gap:6px;padding-inline:13px}
  #login .login-type{font-size:min(7.4vw,3.8dvh,28px)}
  #login .login-copy p{font-size:10.5px;line-height:1.28;margin-top:5px}
@@ -1761,10 +1536,8 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
  #login .login-box h2{font-size:16px}
  #login .login-box>p{margin-bottom:4px}
  #login .login-box .field input{height:32px;min-height:32px}
- #login .login-box .btn{height:32px;min-height:32px!important}
- #login .login-box .demo-note{display:none}
-}
-</style>
+ #login .login-box .btn{height:32px;min-height:32px}
+ #login .login-box .demo-note{display:none}}</style>
 <style id="mobile-slim-keys-css">
 /* Mobile slim keys (Hossam, 2026-12-21): NO icon circle on mobile.
    The circle kept touching the end of long labels (Preparing/Complete)
@@ -1774,21 +1547,21 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
    shows in full on one line. Icon-only keys (x close) keep their glyph.
    Tablet/desktop (>820px) keep the approved 44px profile WITH icons. */
 @media(max-width:820px){
- .btn,.icon-btn{height:40px;min-height:40px!important;max-height:40px;
+ .btn,.icon-btn{height:40px;min-height:40px;max-height:40px;
    padding-block:4px;padding-inline:12px;gap:0;justify-content:center;
    text-align:center;
    font-size:12.5px;font-weight:500;letter-spacing:-.01em;line-height:1.25}
  .btn.has-key-icon,.icon-btn.has-key-icon{justify-content:center;
    padding-inline:12px;text-align:center}
  .btn:not(.icon-only) .btn__icon,.icon-btn:not(.icon-only) .btn__icon{
-   display:none!important}
- [dir=rtl] .btn,[dir=rtl] .icon-btn{height:40px;min-height:40px!important;
+   display:none}
+ [dir=rtl] .btn,[dir=rtl] .icon-btn{height:40px;min-height:40px;
    font-size:12.5px;line-height:1.35;letter-spacing:0}
  .btn:not(.has-key-icon):not(.icon-only),
  .icon-btn:not(.has-key-icon):not(.icon-only){padding-inline:14px}
  .btn__label{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;
    padding-inline:0;text-align:center}
- .btn.icon-only,.icon-btn.icon-only{width:40px;height:40px;min-height:40px!important;padding:0}
+ .btn.icon-only,.icon-btn.icon-only{width:40px;height:40px;min-height:40px;padding:0}
  .chip,.lang{min-height:34px;height:34px;padding:4px 12px;font-size:12.5px}
  /* Grouped rows: equal slim keys, labels never squeezed or clipped.
     The equalizer still sizes columns by the largest label and wraps
@@ -1801,8 +1574,8 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
  .action-bar__keys>.btn,.action-bar__keys>.icon-btn,
  .dash-title>.btn,.dash-title>.icon-btn,.section-head>.btn,.section-head>.icon-btn,
  .next-head>.btn,.next-head>.icon-btn,.view-all-btn,.order-next-btn{
-   height:40px;min-height:40px!important;max-height:40px;
-   min-width:0!important;font-size:12.5px}
+   height:40px;min-height:40px;max-height:40px;
+   min-width:0;font-size:12.5px}
  .action-bar__keys{gap:8px}
  .action-bar__keys>.btn,.action-bar__keys>.icon-btn{flex:1 1 0}
  .action-bar__control{min-height:40px}
@@ -1810,15 +1583,15 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
  .row-actions:has(>label.check)>label.check{min-height:40px;height:40px}
  .row-actions:has(>label.check)>label.check .select{height:40px;min-height:40px}
  .order-detail-actions>label.check{height:40px;min-height:40px}
- .ob-actions .btn,.ie-actions .btn{min-height:40px!important;height:40px}
+ .ob-actions .btn,.ie-actions .btn{min-height:40px;height:40px}
  /* Order card: 4 equal keys, ONE line, every label fully visible.
     Card/content padding gives the row its full safe width. */
  .content{padding-inline:10px}
  .order-card{padding:12px}
  .order-card .order-actions{grid-template-columns:repeat(var(--order-action-cols,4),minmax(0,1fr))!important;gap:5px}
  .order-card .order-actions>.btn,.order-card .order-actions>.icon-btn{
-   width:100%!important;min-width:0!important;max-width:none;
-   height:40px;min-height:40px!important;max-height:40px;
+   width:100%;min-width:0;max-width:none;
+   height:40px;min-height:40px;max-height:40px;
    padding-inline:6px;gap:0;font-size:12.5px;font-weight:500;
    letter-spacing:-.02em;white-space:nowrap;overflow:hidden}
  .order-card .order-actions .btn__label{flex:1 1 auto;min-width:0;
@@ -1836,17 +1609,14 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
  .order-card .order-actions[style*="--order-action-cols:5"]>.btn,
  .order-card .order-actions[style*="--order-action-cols:5"]>.icon-btn{
    padding-inline:4px;gap:0;font-size:11.5px}
-}
-@media(max-width:380px){
+}@media(max-width:380px){
  /* Narrow phones: keep every order label whole. */
  .order-card{padding:12px}
  .order-card .order-actions{gap:4px}
  .order-card .order-actions>.btn,.order-card .order-actions>.icon-btn{
    padding-inline:5px;gap:0;font-size:12px}
  [dir=rtl] .order-card .order-actions>.btn,
- [dir=rtl] .order-card .order-actions>.icon-btn{font-size:11px}
-}
-</style>
+ [dir=rtl] .order-card .order-actions>.icon-btn{font-size:11px}}</style>
 
 <style id="mobile-no-clip-css">
 /* Mobile no-clip audit (Hossam, 2026-12-21): NO button clipped right or
@@ -1889,9 +1659,31 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
  [dir=rtl] .order-card .order-actions>.icon-btn{font-size:11px;padding-inline:4px}
  [dir=rtl] .row-actions>.btn,[dir=rtl] .row-actions>.icon-btn,
  [dir=rtl] .modal-actions>.btn,[dir=rtl] .upload-actions>.btn{font-size:11.5px;padding-inline:6px}
+}</style>
+<style>.btn-save{background:linear-gradient(180deg,#2e9e62,#1c7a47);color:#fff;border:0}.btn-save:hover{filter:brightness(1.06)}</style>
+
+<style id="btn-canonical">
+/* Canonical button layer (reviewer 2026-12-21): one place for key label/icon
+   spacing and mobile order keys. Earlier duplicate .btn rules merged above. */
+.btn__label{padding-inline-end:10px}
+.btn{gap:10px}
+@media(max-width:820px){
+ .order-card .order-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .order-card .order-actions>.btn,.order-card .order-actions>.icon-btn{
+  height:auto;min-height:48px;max-height:none;padding-block:8px;
+  font-size:13px;line-height:1.3;white-space:normal}
+ .order-card .order-actions .btn__label{white-space:normal;overflow:visible;
+  text-overflow:clip;padding-inline-end:0}
+ [dir=rtl] .btn,[dir=rtl] .icon-btn{font-size:13px}
+ [dir=rtl] .order-card .order-actions>.btn,
+ [dir=rtl] .order-card .order-actions>.icon-btn{font-size:13px;line-height:1.45}
+}
+@media(max-width:380px){
+ [dir=rtl] .order-card .order-actions>.btn,
+ [dir=rtl] .order-card .order-actions>.icon-btn{font-size:13px}
+ .order-card .order-actions>.btn,.order-card .order-actions>.icon-btn{font-size:13px}
 }
 </style>
-<style>.btn-save{background:linear-gradient(180deg,#2e9e62,#1c7a47)!important;color:#fff!important;border:0}.btn-save:hover{filter:brightness(1.06)}</style>
 </head>
 <body>
 <script>
@@ -7536,8 +7328,8 @@ function enterDemo(e){if(e)e.preventDefault();var v=document.getElementById('log
 <div class="drawer-wrap" id="drawerWrap"><aside class="drawer" id="drawerBox" style="position:absolute;height:100%"></aside></div>
 <script>
 const I18N={
-en:{loginEyebrow:"One platform for the whole restaurant",loginSlogan:"Perfect DINING Flow",loginTitle:"From the table to the back office.",loginCopy:"Menu, ordering, accounting, staff, suppliers and inventory — one platform for the whole restaurant.",welcome:"Welcome back",signIn:"Sign in to your restaurant",signInCopy:"Demo version with sample data.",email:"Email",password:"Password",enterDemo:"Enter demo",demoNote:"Switching the demo restaurant changes every number, menu and order.",activeRestaurant:"Demo restaurant",sideFoot:"Demo version with sample data.",dashboard:"Dashboard",menu:"Categories & items",publicMenu:"Public menu",orders:"Orders",accounting:"Accounting",operations:"Employees / HR",plans:"Plans & admin",today:"Today at a glance",revenue:"Revenue today",ordersToday:"Orders today",avgOrder:"Average order",lowStock:"Low-stock items",liveOrders:"Live orders",viewAll:"View all",salesMix:"Sales mix",topItems:"Top items",menuTitle:"Menu management",menuCopy:"Categories, dishes, prices and availability for this restaurant only.",all:"All",addItem:"＋ Add item",available:"Available",paused:"Paused",publicTitle:"Guest menu preview",publicCopy:"What the guest sees after scanning this restaurant’s QR code.",add:"Add",cart:"Your order",items:"items",sendOrder:"Send order",ordersTitle:"Orders",ordersCopy:"New, preparing and ready orders — scoped to the active restaurant.",advance:"Advance status",table:"Table",accountingTitle:"Accounting overview",accountingCopy:"A calm daily view of revenue, supplier payments, salaries and cash movement.",income:"Income this month",supplierPayments:"Supplier payments",salaries:"Salaries & advances",net:"Estimated net",recent:"Recent records",date:"Date",record:"Record",type:"Type",amount:"Amount",operationsTitle:"Employees / HR",operationsCopy:"Private employee files, documents and entitlements — separate from stock control.",employees:"Employees / HR",role:"Role",status:"Status",active:"Active",leave:"On leave",stock:"Inventory",item:"Item",qty:"Quantity",threshold:"Alert at",plansTitle:"Plans & admin boundary",plansCopy:"Restaurant users see their plan. Platform administration stays behind a separate, audited boundary.",current:"Current plan",growth:"Growth",growthCopy:"Menu, orders, accounting, stock and team tools for a busy restaurant.",pro:"Pro",proCopy:"Everything in Growth, plus advanced reports, AI tools and multi-branch controls.",adminTitle:"Platform admin is separate",adminCopy:"Support access is never silent: it requires a reason, a time limit and an audit record. Restaurant data does not open just because someone is an admin.",requestAccess:"Request access",isolated:"Isolated workspace",onlyData:"Only this restaurant’s demo data is loaded.",switched:"Workspace switched. All visible data changed with the restaurant.",added:"Demo item added to this restaurant only.",cartAdded:"Added to the guest demo order.",orderSent:"Demo order sent to this restaurant’s order board.",statusUpdated:"Order status updated.",support:"Demo support request recorded. No data was opened.",aed:"AED",featured:"Featured",categories:"categories",dishes:"dishes",qr:"QR menu",scan:"Scan. Order. Done."},
-ar:{loginEyebrow:"منصة واحدة لمطعمك بالكامل",loginSlogan:"ضيافة بانسيابية مثالية",loginTitle:"من الطاولة إلى إدارة المطعم.",loginCopy:"القائمة والطلبات والمحاسبة والموظفون والموردون والمخزون — منصة واحدة لمطعمك بالكامل.",welcome:"مرحبًا بعودتك",signIn:"سجّل الدخول إلى مطعمك",signInCopy:"نسخة تجريبية ببيانات وهمية.",email:"البريد الإلكتروني",password:"كلمة المرور",enterDemo:"دخول التجربة",demoNote:"تبديل المطعم التجريبي يغيّر كل رقم وقائمة وطلب.",activeRestaurant:"مطعم تجريبي",sideFoot:"نسخة تجريبية ببيانات وهمية.",dashboard:"لوحة التحكم",menu:"التصنيفات والأصناف",publicMenu:"القائمة العامة",orders:"الطلبات",accounting:"المحاسبة",operations:"الموظفون",plans:"الباقات والإدارة",today:"نظرة على اليوم",revenue:"إيرادات اليوم",ordersToday:"طلبات اليوم",avgOrder:"متوسط الطلب",lowStock:"أصناف منخفضة المخزون",liveOrders:"الطلبات المباشرة",viewAll:"عرض الكل",salesMix:"توزيع المبيعات",topItems:"الأصناف الأكثر طلبًا",menuTitle:"إدارة القائمة",menuCopy:"التصنيفات والأطباق والأسعار والتوفر لهذا المطعم فقط.",all:"الكل",addItem:"＋ إضافة صنف",available:"متاح",paused:"متوقف مؤقتًا",publicTitle:"معاينة قائمة الضيف",publicCopy:"ما يراه الضيف بعد مسح رمز هذا المطعم.",add:"إضافة",cart:"طلبك",items:"أصناف",sendOrder:"إرسال الطلب",ordersTitle:"الطلبات",ordersCopy:"الطلبات الجديدة وقيد التحضير والجاهزة — ضمن المطعم النشط فقط.",advance:"تقديم الحالة",table:"طاولة",accountingTitle:"نظرة عامة على المحاسبة",accountingCopy:"عرض يومي هادئ للإيرادات ومدفوعات الموردين والرواتب وحركة النقد.",income:"دخل هذا الشهر",supplierPayments:"مدفوعات الموردين",salaries:"الرواتب والسُلف",net:"الصافي التقديري",recent:"أحدث السجلات",date:"التاريخ",record:"السجل",type:"النوع",amount:"المبلغ",operationsTitle:"الموظفون",operationsCopy:"ملفات الموظفين والمستندات والمستحقات خاصة، ومنفصلة عن مراقبة المخزون.",employees:"الموظفون",role:"الدور",status:"الحالة",active:"نشط",leave:"في إجازة",stock:"المخزون",item:"الصنف",qty:"الكمية",threshold:"التنبيه عند",plansTitle:"الباقات وحدود الإدارة",plansCopy:"يرى مستخدمو المطعم باقتهم، بينما تبقى إدارة المنصة خلف حد منفصل ومسجل.",current:"الباقة الحالية",growth:"باقة التطوير",growthCopy:"القائمة والطلبات والمحاسبة والمخزون وأدوات الفريق لمطعم كثير الطلبات.",pro:"باقة احتراف",proCopy:"كل ما تشمله باقة التطوير، مع تقارير متقدمة وأدوات ذكاء اصطناعي وتحكم متعدد الفروع.",adminTitle:"إدارة المنصة منفصلة",adminCopy:"وصول فريق الدعم لا يكون صامتًا أبدًا: يحتاج إلى سبب ومدة محددة وسجل تدقيق. بيانات المطعم لا تُفتح لمجرد أن الشخص مدير.",requestAccess:"طلب الوصول",isolated:"مساحة عمل معزولة",onlyData:"تُحمّل بيانات هذا المطعم التجريبية فقط.",switched:"تم تبديل مساحة العمل، وتغيّرت كل البيانات الظاهرة مع المطعم.",added:"أُضيف الصنف التجريبي إلى هذا المطعم فقط.",cartAdded:"أُضيف إلى طلب الضيف التجريبي.",orderSent:"أُرسل الطلب التجريبي إلى لوحة طلبات هذا المطعم.",statusUpdated:"تم تحديث حالة الطلب.",support:"سُجل طلب الدعم التجريبي، ولم تُفتح أي بيانات.",aed:"درهم",featured:"مميز",categories:"تصنيفات",dishes:"أطباق",qr:"قائمة رمز المسح",scan:"امسح. اطلب. انتهى."}};
+en:{loginEyebrow:"One platform for the whole restaurant",loginSlogan:"Perfect DINING Flow",loginTitle:"From the table to the back office.",loginCopy:"Menu, ordering, accounting, staff, suppliers and inventory — one platform for the whole restaurant.",welcome:"Welcome back",signIn:"Sign in to your restaurant",signInCopy:"Demo version with sample data.",email:"Email",password:"Password",enterDemo:"Enter demo",demoNote:"Switching the demo restaurant changes every number, menu and order.",activeRestaurant:"Demo restaurant",sideFoot:"Demo version with sample data.",dashboard:"Dashboard",menu:"Categories & items",publicMenu:"Public menu",orders:"Orders",accounting:"Accounting",operations:"Employees / HR",plans:"Plans & admin",today:"Today at a glance",revenue:"Revenue today",ordersToday:"Orders today",avgOrder:"Average order",lowStock:"Low-stock items",liveOrders:"Live orders",viewAll:"View all",salesMix:"Sales mix",topItems:"Top items",menuTitle:"Menu management",menuCopy:"Categories, dishes, prices and availability for this restaurant only.",all:"All",addItem:"＋ Add item",available:"Available",paused:"Paused",publicTitle:"Guest menu preview",publicCopy:"What the guest sees after scanning this restaurant’s QR code.",add:"Add",cart:"Your order",items:"items",sendOrder:"Send order",ordersTitle:"Orders",ordersCopy:"New, preparing and ready orders for your restaurant.",advance:"Advance status",table:"Table",accountingTitle:"Accounting overview",accountingCopy:"A calm daily view of revenue, supplier payments, salaries and cash movement.",income:"Income this month",supplierPayments:"Supplier payments",salaries:"Salaries & advances",net:"Estimated net",recent:"Recent records",date:"Date",record:"Record",type:"Type",amount:"Amount",operationsTitle:"Employees / HR",operationsCopy:"Private employee files, documents and entitlements — separate from stock control.",employees:"Employees / HR",role:"Role",status:"Status",active:"Active",leave:"On leave",stock:"Inventory",item:"Item",qty:"Quantity",threshold:"Alert at",plansTitle:"Plans & admin boundary",plansCopy:"Restaurant users see their plan. Platform administration stays behind a separate, audited boundary.",current:"Current plan",growth:"Growth",growthCopy:"Menu, orders, accounting, stock and team tools for a busy restaurant.",pro:"Pro",proCopy:"Everything in Growth, plus advanced reports, AI tools and multi-branch controls.",adminTitle:"Platform admin is separate",adminCopy:"Support access is never silent: it requires a reason, a time limit and an audit record. Restaurant data does not open just because someone is an admin.",requestAccess:"Request access",isolated:"Your restaurant",onlyData:"Demo version with sample data.",switched:"Workspace switched. All visible data changed with the restaurant.",added:"Demo item added to this restaurant only.",cartAdded:"Added to the guest demo order.",orderSent:"Demo order sent to this restaurant’s order board.",statusUpdated:"Order status updated.",support:"Demo support request recorded. No data was opened.",aed:"AED",featured:"Featured",categories:"categories",dishes:"dishes",qr:"QR menu",scan:"Scan. Order. Done."},
+ar:{loginEyebrow:"منصة واحدة لمطعمك بالكامل",loginSlogan:"ضيافة بانسيابية مثالية",loginTitle:"من الطاولة إلى إدارة المطعم.",loginCopy:"القائمة والطلبات والمحاسبة والموظفون والموردون والمخزون — منصة واحدة لمطعمك بالكامل.",welcome:"مرحبًا بعودتك",signIn:"سجّل الدخول إلى مطعمك",signInCopy:"نسخة تجريبية ببيانات وهمية.",email:"البريد الإلكتروني",password:"كلمة المرور",enterDemo:"دخول التجربة",demoNote:"تبديل المطعم التجريبي يغيّر كل رقم وقائمة وطلب.",activeRestaurant:"مطعم تجريبي",sideFoot:"نسخة تجريبية ببيانات وهمية.",dashboard:"لوحة التحكم",menu:"التصنيفات والأصناف",publicMenu:"القائمة العامة",orders:"الطلبات",accounting:"المحاسبة",operations:"الموظفون",plans:"الباقات والإدارة",today:"نظرة على اليوم",revenue:"إيرادات اليوم",ordersToday:"طلبات اليوم",avgOrder:"متوسط الطلب",lowStock:"أصناف منخفضة المخزون",liveOrders:"الطلبات المباشرة",viewAll:"عرض الكل",salesMix:"توزيع المبيعات",topItems:"الأصناف الأكثر طلبًا",menuTitle:"إدارة القائمة",menuCopy:"التصنيفات والأطباق والأسعار والتوفر لهذا المطعم فقط.",all:"الكل",addItem:"＋ إضافة صنف",available:"متاح",paused:"متوقف مؤقتًا",publicTitle:"معاينة قائمة الضيف",publicCopy:"ما يراه الضيف بعد مسح رمز هذا المطعم.",add:"إضافة",cart:"طلبك",items:"أصناف",sendOrder:"إرسال الطلب",ordersTitle:"الطلبات",ordersCopy:"الطلبات الجديدة وقيد التحضير والجاهزة في مطعمك.",advance:"تقديم الحالة",table:"طاولة",accountingTitle:"نظرة عامة على المحاسبة",accountingCopy:"عرض يومي هادئ للإيرادات ومدفوعات الموردين والرواتب وحركة النقد.",income:"دخل هذا الشهر",supplierPayments:"مدفوعات الموردين",salaries:"الرواتب والسُلف",net:"الصافي التقديري",recent:"أحدث السجلات",date:"التاريخ",record:"السجل",type:"النوع",amount:"المبلغ",operationsTitle:"الموظفون",operationsCopy:"ملفات الموظفين والمستندات والمستحقات خاصة، ومنفصلة عن مراقبة المخزون.",employees:"الموظفون",role:"الدور",status:"الحالة",active:"نشط",leave:"في إجازة",stock:"المخزون",item:"الصنف",qty:"الكمية",threshold:"التنبيه عند",plansTitle:"الباقات وحدود الإدارة",plansCopy:"يرى مستخدمو المطعم باقتهم، بينما تبقى إدارة المنصة خلف حد منفصل ومسجل.",current:"الباقة الحالية",growth:"باقة التطوير",growthCopy:"القائمة والطلبات والمحاسبة والمخزون وأدوات الفريق لمطعم كثير الطلبات.",pro:"باقة احتراف",proCopy:"كل ما تشمله باقة التطوير، مع تقارير متقدمة وأدوات ذكاء اصطناعي وتحكم متعدد الفروع.",adminTitle:"إدارة المنصة منفصلة",adminCopy:"وصول فريق الدعم لا يكون صامتًا أبدًا: يحتاج إلى سبب ومدة محددة وسجل تدقيق. بيانات المطعم لا تُفتح لمجرد أن الشخص مدير.",requestAccess:"طلب الوصول",isolated:"مطعمك",onlyData:"نسخة تجريبية ببيانات وهمية.",switched:"تم تبديل مساحة العمل، وتغيّرت كل البيانات الظاهرة مع المطعم.",added:"أُضيف الصنف التجريبي إلى هذا المطعم فقط.",cartAdded:"أُضيف إلى طلب الضيف التجريبي.",orderSent:"أُرسل الطلب التجريبي إلى لوحة طلبات هذا المطعم.",statusUpdated:"تم تحديث حالة الطلب.",support:"سُجل طلب الدعم التجريبي، ولم تُفتح أي بيانات.",aed:"درهم",featured:"مميز",categories:"تصنيفات",dishes:"أطباق",qr:"قائمة رمز المسح",scan:"امسح. اطلب. انتهى."}};
 const DATA={
 crispy:{id:"crispy",name:{en:"Crispy House",ar:"بيت القرمشة"},slug:"crispy-house",hero:"assets/crispy-fried-chicken.jpg",stats:{revenue:4820,orders:126,avg:38,low:3},mix:[["Chicken",72],["Burgers",18],["Sides",10]],categories:[{id:"chicken",name:{en:"Crispy chicken",ar:"الدجاج المقرمش"}},{id:"sides",name:{en:"Sides & drinks",ar:"الأطباق الجانبية والمشروبات"}}],
 items:[{id:1,cat:"chicken",img:"assets/crispy-fried-chicken.jpg",price:39,available:true,name:{en:"Signature crispy chicken",ar:"الدجاج المقرمش المميز"},desc:{en:"Golden, crunchy and served with house sauce.",ar:"ذهبي ومقرمش ويُقدّم مع صلصة المطعم الخاصة."}},{id:2,cat:"chicken",img:"assets/spicy-wings.jpg",price:34,available:true,name:{en:"Spicy glazed wings",ar:"أجنحة حارة لامعة"},desc:{en:"A warm glaze with a gentle chilli finish.",ar:"تتبيلة دافئة بلمسة حارة خفيفة."}},{id:3,cat:"sides",img:"assets/golden-fries.jpg",price:16,available:true,name:{en:"Golden fries",ar:"بطاطس ذهبية"},desc:{en:"Crisp outside, soft inside.",ar:"مقرمشة من الخارج وطرية من الداخل."}},{id:4,cat:"sides",img:"assets/iced-drink.jpg",price:14,available:false,name:{en:"Iced citrus drink",ar:"مشروب حمضيات مثلج"},desc:{en:"Bright, cold and refreshing.",ar:"منعش وبارد بنكهة حمضيات واضحة."}}],
@@ -7601,8 +7393,8 @@ applyI18n();
 <script>
 /* Menu + Orders expansion: demo-only, tenant-scoped localStorage. */
 const L={
-en:{categoriesMgr:"Categories",addCategory:"＋ Add category",edit:"Edit",del:"Delete",duplicate:"Duplicate",up:"↑",down:"↓",activeCat:"Visible",hidden:"Hidden",nameEn:"Name (English)",nameAr:"Name (Arabic)",descEn:"Description (English)",descAr:"Description (Arabic)",recipeEn:"Recipe / ingredients (English)",recipeAr:"Recipe / ingredients (Arabic)",save:"Save",cancel:"Cancel",confirmDelete:"Delete this record?",deleteCopy:"This demo delete affects only the active restaurant.",addDish:"＋ Add dish",search:"Search dishes…",allStatus:"All availability",onlyAvailable:"Available only",soldOut:"Sold out only",featuredOnly:"Featured only",sortName:"Sort: name",sortPriceLow:"Price: low to high",sortPriceHigh:"Price: high to low",sortPrep:"Prep time",bulkAvailable:"Mark available",bulkSold:"Mark sold out",selected:"selected",price:"Price",category:"Category",image:"Image",featured:"Featured",available:"Available",allergens:"Allergens (comma separated)",spice:"Spice level",prep:"Prep minutes",options:"Options / modifiers — one per line: English | Arabic | price delta",settings:"Menu & ordering settings",currency:"Currency",vatRate:"VAT %",vatMode:"VAT mode",vatInc:"Included in prices",vatExc:"Added at checkout",service:"Service charge %",ordering:"Guest ordering",tableOrdering:"Table-number ordering",whatsapp:"WhatsApp number shown to guests",on:"On",off:"Off",qrCard:"QR menu card",copyLink:"Copy link",downloadQr:"Download QR",printQr:"Print QR",exportPdf:"Export / print menu PDF",reset:"Reset demo data",copied:"Menu link copied.",saved:"Saved for this restaurant only.",deleted:"Deleted from this restaurant only.",none:"No dishes match these filters.",guestMenu:"Guest menu",viewCart:"View cart",cartEmpty:"Your cart is empty.",subtotal:"Subtotal",vat:"VAT",serviceCharge:"Service charge",total:"Total",tableNo:"Table number",customer:"Customer name (optional)",phone:"Phone (optional)",orderType:"Order type",dineIn:"Dine-in",pickup:"Pickup",placeOrder:"Place order",orderConfirmed:"Order confirmed",orderNo:"Order number",status:"Status",close:"Close",quantity:"Quantity",notes:"Notes for kitchen",addToCart:"Add to cart",remove:"Remove",orderingOff:"Guest ordering is currently off for this restaurant.",ordersBoard:"Orders board",searchOrders:"Search order, customer or table…",allOrders:"All",pending:"Pending",preparing:"Preparing",ready:"Ready",completed:"Completed",cancelled:"Cancelled",paid:"Paid",unpaid:"Unpaid",markPaid:"Paid",markUnpaid:"Unpaid",details:"Details",printReceipt:"Print receipt",startPreparing:"Preparing",markReady:"Ready",complete:"Complete",cancelOrder:"Cancel",cancelConfirm:"Cancel this order?",terminal:"This order is closed.",todayOrders:"Orders shown",pendingCount:"Pending",readyCount:"Ready",revenueShown:"Revenue shown",sound:"New-order sound",newOrder:"New order received",time:"Time",customerLabel:"Customer",type:"Type",items:"Items",noOrders:"No orders match these filters.",minutes:"min",spiceLevels:["No spice","Mild","Medium","Hot"],each:"each",seeMore:"See more",recipe:"Recipe & details",recipeHint:"What is inside this dish",preview:"Dish preview",editDish:"Edit dish"},
-ar:{categoriesMgr:"التصنيفات",addCategory:"＋ إضافة تصنيف",edit:"تعديل",del:"حذف",duplicate:"تكرار",up:"↑",down:"↓",activeCat:"ظاهر",hidden:"مخفي",nameEn:"الاسم (إنجليزي)",nameAr:"الاسم (عربي)",descEn:"الوصف (إنجليزي)",descAr:"الوصف (عربي)",recipeEn:"الوصفة / المكونات (إنجليزي)",recipeAr:"الوصفة / المكونات (عربي)",save:"حفظ",cancel:"إلغاء",confirmDelete:"حذف هذا السجل؟",deleteCopy:"هذا الحذف التجريبي يؤثر في المطعم النشط فقط.",addDish:"＋ إضافة طبق",search:"ابحث عن طبق…",allStatus:"كل حالات التوفر",onlyAvailable:"المتاح فقط",soldOut:"النافد فقط",featuredOnly:"المميز فقط",sortName:"الترتيب: الاسم",sortPriceLow:"السعر: من الأقل",sortPriceHigh:"السعر: من الأعلى",sortPrep:"وقت التحضير",bulkAvailable:"جعل متاحًا",bulkSold:"جعل نافدًا",selected:"محدد",price:"السعر",category:"التصنيف",image:"الصورة",featured:"مميز",available:"متاح",allergens:"مسببات الحساسية (افصل بفاصلة)",spice:"مستوى التوابل الحارة",prep:"دقائق التحضير",options:"الخيارات / الإضافات — سطر لكل خيار: إنجليزي | عربي | فرق السعر",settings:"إعدادات القائمة والطلب",currency:"العملة",vatRate:"ضريبة القيمة المضافة %",vatMode:"طريقة الضريبة",vatInc:"مشمولة في الأسعار",vatExc:"تُضاف عند الدفع",service:"رسوم الخدمة %",ordering:"طلب الضيوف",tableOrdering:"الطلب برقم الطاولة",whatsapp:"رقم واتساب الظاهر للضيوف",on:"يعمل",off:"متوقف",qrCard:"بطاقة قائمة رمز المسح",copyLink:"نسخ الرابط",downloadQr:"تنزيل الرمز",printQr:"طباعة الرمز",exportPdf:"تصدير / طباعة القائمة ملف PDF",reset:"إعادة تعيين البيانات التجريبية",copied:"تم نسخ رابط القائمة.",saved:"حُفظ لهذا المطعم فقط.",deleted:"حُذف من هذا المطعم فقط.",none:"لا توجد أطباق مطابقة لهذه المرشحات.",guestMenu:"قائمة الضيف",viewCart:"عرض الطلب",cartEmpty:"طلبك المفصّل فارغ.",subtotal:"المجموع الفرعي",vat:"ضريبة القيمة المضافة",serviceCharge:"رسوم الخدمة",total:"الإجمالي",tableNo:"رقم الطاولة",customer:"اسم العميل (اختياري)",phone:"الهاتف (اختياري)",orderType:"نوع الطلب",dineIn:"داخل المطعم",pickup:"استلام",placeOrder:"تأكيد الطلب",orderConfirmed:"تم تأكيد الطلب",orderNo:"رقم الطلب",status:"الحالة",close:"إغلاق",quantity:"الكمية",notes:"ملاحظات للمطبخ",addToCart:"إضافة إلى الطلب",remove:"إزالة",orderingOff:"طلب الضيوف متوقف حاليًا لهذا المطعم.",ordersBoard:"لوحة الطلبات",searchOrders:"ابحث برقم الطلب أو العميل أو الطاولة…",allOrders:"الكل",pending:"قيد الانتظار",preparing:"قيد التحضير",ready:"جاهز",completed:"اكتمل",cancelled:"ملغي",paid:"مدفوع",unpaid:"غير مدفوع",markPaid:"مدفوع",markUnpaid:"غير مدفوع",details:"التفاصيل",printReceipt:"طباعة الإيصال",startPreparing:"قيد التحضير",markReady:"جاهز",complete:"إكمال",cancelOrder:"إلغاء",cancelConfirm:"إلغاء هذا الطلب؟",terminal:"هذا الطلب مغلق.",todayOrders:"الطلبات الظاهرة",pendingCount:"قيد الانتظار",readyCount:"جاهز",revenueShown:"إيرادات الظاهرة",sound:"صوت الطلب الجديد",newOrder:"وصل طلب جديد",time:"الوقت",customerLabel:"العميل",type:"النوع",items:"الأصناف",noOrders:"لا توجد طلبات مطابقة لهذه المرشحات.",minutes:"دقيقة",spiceLevels:["بدون حرارة","خفيف","متوسط","حار"],each:"للواحد",seeMore:"اقرأ المزيد",recipe:"الوصفة والتفاصيل",recipeHint:"مكونات هذا الطبق",preview:"معاينة الطبق",editDish:"تعديل الطبق"}};
+en:{categoriesMgr:"Categories",addCategory:"＋ Add category",edit:"Edit",del:"Delete",duplicate:"Duplicate",up:"↑",down:"↓",activeCat:"Visible",hidden:"Hidden",nameEn:"Name (English)",nameAr:"Name (Arabic)",descEn:"Description (English)",descAr:"Description (Arabic)",recipeEn:"Recipe / ingredients (English)",recipeAr:"Recipe / ingredients (Arabic)",save:"Save",cancel:"Cancel",confirmDelete:"Delete this record?",deleteCopy:"This demo delete affects only the active restaurant.",addDish:"＋ Add dish",search:"Search dishes…",allStatus:"All availability",onlyAvailable:"Available only",soldOut:"Sold out only",featuredOnly:"Featured only",sortName:"Sort: name",sortPriceLow:"Price: low to high",sortPriceHigh:"Price: high to low",sortPrep:"Prep time",bulkAvailable:"Mark available",bulkSold:"Mark sold out",selected:"selected",price:"Price",category:"Category",image:"Image",featured:"Featured",available:"Available",allergens:"Allergens (comma separated)",spice:"Spice level",prep:"Prep minutes",options:"Options / modifiers — one per line: English | Arabic | price delta",settings:"Menu & ordering settings",currency:"Currency",vatRate:"VAT %",vatMode:"VAT mode",vatInc:"Included in prices",vatExc:"Added at checkout",service:"Service charge %",ordering:"Guest ordering",tableOrdering:"Table-number ordering",whatsapp:"WhatsApp number shown to guests",on:"On",off:"Off",qrCard:"QR menu card",copyLink:"Copy link",downloadQr:"Download QR",printQr:"Print QR",exportPdf:"Export / print menu PDF",reset:"Reset demo data",copied:"Menu link copied.",saved:"Saved for this restaurant only.",deleted:"Deleted from this restaurant only.",none:"No dishes match these filters.",guestMenu:"Guest menu",viewCart:"View cart",cartEmpty:"Your cart is empty.",subtotal:"Subtotal",vat:"VAT",serviceCharge:"Service charge",total:"Total",tableNo:"Table number",customer:"Customer name (optional)",phone:"Phone (optional)",orderType:"Order type",dineIn:"Dine-in",pickup:"Pickup",placeOrder:"Place order",orderConfirmed:"Order confirmed",orderNo:"Order number",status:"Status",close:"Close",quantity:"Quantity",notes:"Notes for kitchen",addToCart:"Add to cart",remove:"Remove",orderingOff:"Guest ordering is currently off for this restaurant.",ordersBoard:"Orders board",searchOrders:"Search order, customer or table…",allOrders:"All",pending:"Pending",preparing:"Preparing",ready:"Ready",completed:"Completed",cancelled:"Cancelled",paid:"Paid",unpaid:"Unpaid",markPaid:"Mark paid",markUnpaid:"Mark unpaid",details:"Details",printReceipt:"Print receipt",startPreparing:"Start preparing",markReady:"Mark ready",complete:"Complete order",cancelOrder:"Cancel",cancelConfirm:"Cancel this order?",terminal:"This order is closed.",todayOrders:"Orders shown",pendingCount:"Pending",readyCount:"Ready",revenueShown:"Revenue shown",sound:"New-order sound",newOrder:"New order received",time:"Time",customerLabel:"Customer",type:"Type",items:"Items",noOrders:"No orders match these filters.",minutes:"min",spiceLevels:["No spice","Mild","Medium","Hot"],each:"each",seeMore:"See more",recipe:"Recipe & details",recipeHint:"What is inside this dish",preview:"Dish preview",editDish:"Edit dish"},
+ar:{categoriesMgr:"التصنيفات",addCategory:"＋ إضافة تصنيف",edit:"تعديل",del:"حذف",duplicate:"تكرار",up:"↑",down:"↓",activeCat:"ظاهر",hidden:"مخفي",nameEn:"الاسم (إنجليزي)",nameAr:"الاسم (عربي)",descEn:"الوصف (إنجليزي)",descAr:"الوصف (عربي)",recipeEn:"الوصفة / المكونات (إنجليزي)",recipeAr:"الوصفة / المكونات (عربي)",save:"حفظ",cancel:"إلغاء",confirmDelete:"حذف هذا السجل؟",deleteCopy:"هذا الحذف التجريبي يؤثر في المطعم النشط فقط.",addDish:"＋ إضافة طبق",search:"ابحث عن طبق…",allStatus:"كل حالات التوفر",onlyAvailable:"المتاح فقط",soldOut:"النافد فقط",featuredOnly:"المميز فقط",sortName:"الترتيب: الاسم",sortPriceLow:"السعر: من الأقل",sortPriceHigh:"السعر: من الأعلى",sortPrep:"وقت التحضير",bulkAvailable:"جعل متاحًا",bulkSold:"جعل نافدًا",selected:"محدد",price:"السعر",category:"التصنيف",image:"الصورة",featured:"مميز",available:"متاح",allergens:"مسببات الحساسية (افصل بفاصلة)",spice:"مستوى التوابل الحارة",prep:"دقائق التحضير",options:"الخيارات / الإضافات — سطر لكل خيار: إنجليزي | عربي | فرق السعر",settings:"إعدادات القائمة والطلب",currency:"العملة",vatRate:"ضريبة القيمة المضافة %",vatMode:"طريقة الضريبة",vatInc:"مشمولة في الأسعار",vatExc:"تُضاف عند الدفع",service:"رسوم الخدمة %",ordering:"طلب الضيوف",tableOrdering:"الطلب برقم الطاولة",whatsapp:"رقم واتساب الظاهر للضيوف",on:"يعمل",off:"متوقف",qrCard:"بطاقة قائمة رمز المسح",copyLink:"نسخ الرابط",downloadQr:"تنزيل الرمز",printQr:"طباعة الرمز",exportPdf:"تصدير / طباعة القائمة ملف PDF",reset:"إعادة تعيين البيانات التجريبية",copied:"تم نسخ رابط القائمة.",saved:"حُفظ لهذا المطعم فقط.",deleted:"حُذف من هذا المطعم فقط.",none:"لا توجد أطباق مطابقة لهذه المرشحات.",guestMenu:"قائمة الضيف",viewCart:"عرض الطلب",cartEmpty:"طلبك المفصّل فارغ.",subtotal:"المجموع الفرعي",vat:"ضريبة القيمة المضافة",serviceCharge:"رسوم الخدمة",total:"الإجمالي",tableNo:"رقم الطاولة",customer:"اسم العميل (اختياري)",phone:"الهاتف (اختياري)",orderType:"نوع الطلب",dineIn:"داخل المطعم",pickup:"استلام",placeOrder:"تأكيد الطلب",orderConfirmed:"تم تأكيد الطلب",orderNo:"رقم الطلب",status:"الحالة",close:"إغلاق",quantity:"الكمية",notes:"ملاحظات للمطبخ",addToCart:"إضافة إلى الطلب",remove:"إزالة",orderingOff:"طلب الضيوف متوقف حاليًا لهذا المطعم.",ordersBoard:"لوحة الطلبات",searchOrders:"ابحث برقم الطلب أو العميل أو الطاولة…",allOrders:"الكل",pending:"قيد الانتظار",preparing:"قيد التحضير",ready:"جاهز",completed:"اكتمل",cancelled:"ملغي",paid:"مدفوع",unpaid:"غير مدفوع",markPaid:"تعيين كمدفوع",markUnpaid:"تعيين كغير مدفوع",details:"التفاصيل",printReceipt:"طباعة الإيصال",startPreparing:"بدء التحضير",markReady:"تعيين كجاهز",complete:"إكمال الطلب",cancelOrder:"إلغاء",cancelConfirm:"إلغاء هذا الطلب؟",terminal:"هذا الطلب مغلق.",todayOrders:"الطلبات الظاهرة",pendingCount:"قيد الانتظار",readyCount:"جاهز",revenueShown:"إيرادات الظاهرة",sound:"صوت الطلب الجديد",newOrder:"وصل طلب جديد",time:"الوقت",customerLabel:"العميل",type:"النوع",items:"الأصناف",noOrders:"لا توجد طلبات مطابقة لهذه المرشحات.",minutes:"دقيقة",spiceLevels:["بدون حرارة","خفيف","متوسط","حار"],each:"للواحد",seeMore:"اقرأ المزيد",recipe:"الوصفة والتفاصيل",recipeHint:"مكونات هذا الطبق",preview:"معاينة الطبق",editDish:"تعديل الطبق"}};
 const tt=k=>L[lang][k]||k;
 const ASSETS=["assets/crispy-fried-chicken.jpg","assets/spicy-wings.jpg","assets/golden-fries.jpg","assets/iced-drink.jpg","assets/classic-burger.jpg","assets/double-burger.jpg","assets/golden-chicken-pieces.jpg","assets/crispy-chicken-strips.jpg"];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -7709,8 +7501,7 @@ function drawQr(canvas,text){const ctx=canvas.getContext&&canvas.getContext("2d"
 function menuLink(){return `https://app.foodieclicks-in.com/menu/${R().slug}`}
 async function copyMenuLink(){try{await navigator.clipboard.writeText(menuLink())}catch(e){prompt(tt("copyLink"),menuLink())}toast(tt("copied"))}
 function downloadQr(){const c=document.createElement("canvas");c.width=c.height=580;drawQr(c,menuLink());const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download=R().slug+"-qr-demo.png";a.click()}
-function printWindow(title,body){const w=window.open("","_blank");if(!w){toast("Popup blocked");return}w.document.write(`<!doctype html><html lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:"Inter","Cairo",Arial,Tahoma,sans-serif;color:#16202f;margin:36px}h1{color:#0a111c}.amber{color:#b97a00}.row{display:flex;justify-content:space-between;border-bottom:1px solid #e5eaf1;padding:10px 0}img{max-width:100%}@media print{button{display:none}}.money-input{position:relative;display:block;min-width:0}.money-input .input{width:100%;padding-inline-end:68px}.money-suffix{position:absolute;inset-inline-end:13px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--mut);pointer-events:none;direction:ltr}.currency-note{font-size:12.5px;line-height:1.55;color:var(--mut);margin:0}.currency-pill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px;font-weight:700;color:var(--ink)}
-</style></head><body>${body}<script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script>`);w.document.close()}
+function printWindow(title,body){const w=window.open("","_blank");if(!w){toast("Popup blocked");return}w.document.write(`<!doctype html><html lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:"Inter","Cairo",Arial,Tahoma,sans-serif;color:#16202f;margin:36px}h1{color:#0a111c}.amber{color:#b97a00}.row{display:flex;justify-content:space-between;border-bottom:1px solid #e5eaf1;padding:10px 0}img{max-width:100%}@media print{button{display:none}}.money-input{position:relative;display:block;min-width:0}.money-input .input{width:100%;padding-inline-end:68px}.money-suffix{position:absolute;inset-inline-end:13px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--mut);pointer-events:none;direction:ltr}.currency-note{font-size:12.5px;line-height:1.55;color:var(--mut);margin:0}.currency-pill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px;font-weight:700;color:var(--ink)}</style></head><body>${body}<script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script>`);w.document.close()}
 </script>
 
 <script>
@@ -7868,7 +7659,7 @@ function orderDetail(id){const o=R().orders.find(x=>x.id===id);openDrawer(`<div 
 <div class="row-actions order-detail-actions"><label class="check">${aa("method")} <select class="select" style="width:auto" onchange="setOrderPaymentMethod('${o.id}',this.value)">${["cash","card","bank"].map(m=>`<option value="${m}" ${m===(o.paymentMethod||"cash")?"selected":""}>${aa(m)}</option>`).join("")}</select></label>${orderActions(o)}<button class="icon-btn" onclick="printReceipt('${o.id}')">${tt("printReceipt")}</button></div>${o.state==="cancelled"&&o.cancelReason?`<p class="muted">${lang==="ar"?"سبب الإلغاء":"Cancellation reason"}: ${esc(o.cancelReason)}${o.cancelNote?" · "+esc(o.cancelNote):""}${o.cancelRole?" · "+esc(o.cancelRole):""}</p>`:""}`)}
 function printReceipt(id){const o=R().orders.find(x=>x.id===id);printWindow("#"+o.id,`<div style="max-width:420px;margin:auto"><h1>${esc(R().name[lang])}</h1><p>#${o.id} · ${new Date(o.time).toLocaleString()}<br>${o.type==="pickup"?tt("pickup"):tt("dineIn")}${o.table?" · "+t("table")+" "+o.table:""}${o.customer?" · "+esc(o.customer):""}</p>${o.lines.map(l=>`<div class="row"><span>${esc(l.name[lang])} × ${l.qty}${(l.options||[]).map(x=>`<br><small>+ ${esc(x.name[lang])}</small>`).join("")}${l.notes?`<br><small>“${esc(l.notes)}”</small>`:""}</span><b>${cur(l.qty*(l.unitPrice+(l.options||[]).reduce((a,x)=>a+x.price,0)))}</b></div>`).join("")}<div class="row"><span>${tt("subtotal")}</span><b>${cur(o.subtotal)}</b></div><div class="row"><span>${tt("vat")}</span><b>${cur(o.vat)}</b></div><div class="row"><span>${tt("serviceCharge")}</span><b>${cur(o.service)}</b></div><div class="row" style="font-size:20px"><span>${tt("total")}</span><b>${cur(o.total)}</b></div><p>${tt(o.payment)}</p></div>`)}
 function renderOrdersView(){const orders=filteredOrders(),all=R().orders;const unpaidDone=all.filter(o=>o.state==="completed"&&o.payment!=="paid");const paidIn=all.filter(o=>o.payment==="paid"&&o.state!=="cancelled");return `<div class="section-head"><div><div class="eyebrow">${esc(R().name[lang])}</div><h3>${tt("ordersBoard")}</h3><p>${t("ordersCopy")}</p></div><div class="row-actions"><label class="check"><input type="checkbox" ${soundOn?"checked":""} onchange="soundOn=this.checked"> ${tt("sound")}</label></div></div>
-<div class="grid g4">${stat(lang==="ar"?"طلبات قيد الانتظار":"Pending orders",all.filter(o=>o.state==="pending").length,lang==="ar"?"تحتاج قبولًا":"Need acceptance",all.some(o=>o.state==="pending")?"down":"up")}${stat(lang==="ar"?"طلبات جاهزة":"Ready orders",all.filter(o=>o.state==="ready").length,tt("ready"))}${stat(lang==="ar"?"مكتملة وغير مدفوعة":"Completed unpaid",unpaidDone.length,cur(unpaidDone.reduce((s,o)=>s+o.total,0)),unpaidDone.length?"down":"up")}${stat(lang==="ar"?"مدفوعة — أموال واردة":"Paid — money in",cur(paidIn.reduce((s,o)=>s+o.total,0)),"IN")}</div>
+<div class="grid g4">${stat(lang==="ar"?"الطلبات المباشرة":"Live orders",all.filter(o=>["pending","preparing","ready"].includes(o.state)).length,lang==="ar"?"قيد التنفيذ الآن":"In progress now","up")}${stat(lang==="ar"?"طلبات جاهزة":"Ready orders",all.filter(o=>o.state==="ready").length,tt("ready"))}${stat(lang==="ar"?"مكتملة وغير مدفوعة":"Completed unpaid",unpaidDone.length,cur(unpaidDone.reduce((s,o)=>s+o.total,0)),unpaidDone.length?"down":"up")}${stat(lang==="ar"?"مدفوعة — أموال واردة":"Paid — money in",cur(paidIn.reduce((s,o)=>s+o.total,0)),"IN")}</div>
 <div class="toolbar">${["all","pending","preparing","ready","completed","cancelled"].map(s=>`<button class="chip ${orderFilter===s?"active":""}" onclick="orderFilter='${s}';render()">${s==="all"?tt("allOrders"):tt(s)} <span class="badge-dot">${s==="all"?all.length:all.filter(o=>o.state===s).length}</span></button>`).join("")}<span class="spacer"></span><input class="input" style="width:280px" placeholder="${tt("searchOrders")}" value="${esc(orderSearch)}" oninput="orderSearch=this.value;renderOrdersOnly()"></div>
 <div id="ordersGrid" class="grid g2">${orders.length?orders.map(orderBoardCard).join(""):`<article class="card">${tt("noOrders")}</article>`}</div>`}
 function orderBoardCard(o){const closed=["completed","cancelled"].includes(o.state);const wait=closed?"":`${lang==="ar"?"الانتظار":"Wait"} ${orderWait(o)} ${tt("minutes")}${orderOverdue(o)?` <span class="pill red">${lang==="ar"?"متأخر":"Overdue"}</span>`:""}`;const actionCount=closed?2:(String(o.phone||"").replace(/\D/g,"")?5:4);return `<article class="card order-card ${o.id===lastNewOrderId?"new-pulse":""}"><div class="order-card-main"><div><h4>#${o.id} ${statePill(o.state)} <span class="pill ${o.payment==="paid"?"green":"amber"}">${tt(o.payment)}</span>${o.payment==="paid"&&o.state!=="cancelled"?`<span class="pill green">IN — ${lang==="ar"?"أموال واردة":"money in"}</span>`:""}${o.state==="completed"&&o.payment!=="paid"?`<span class="pill red">${lang==="ar"?"مكتمل وغير مدفوع":"Completed · unpaid"}</span>`:""}</h4><div class="order-card-items"><b>${tt("items")}</b> ${esc(o.items[lang])}</div><div class="order-card-total">${tt("total")}<span class="price">${cur(o.total)}</span></div></div><div class="order-card-meta"><div>${o.type==="pickup"?tt("pickup"):tt("dineIn")}${o.table?" · "+t("table")+" "+o.table:""}${o.customer?" · "+esc(o.customer):""}</div><div>${new Date(o.time).toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB",{hour:"2-digit",minute:"2-digit"})}</div>${wait?`<div>${wait}</div>`:""}</div></div><div class="row-actions order-actions" style="--order-action-cols:${Math.min(actionCount,5)}"><button class="icon-btn" aria-label="${lang==="ar"?"تفاصيل الطلب":"Order details"}" title="${lang==="ar"?"تفاصيل الطلب":"Order details"}" onclick="orderDetail('${o.id}')">${tt("details")}</button>${orderActions(o)}</div></article>`}
@@ -7901,21 +7692,25 @@ function seedOps(tenant){
   sources:[{id:"src-card",name:"Card sales",type:"salesChannel",active:true},{id:"src-cash",name:"Cash register",type:"salesChannel",active:true},{id:"src-bank",name:"Main bank account",type:"bankAccount",active:true},{id:"src-ops",name:"Operations",type:"expenseSource",active:true}],
   suppliers:[{id:"sup-poultry",name:"Fresh Poultry Co.",category:"Food",contact:"Sales desk",phone:"+971 50 111 2222",email:"orders@freshpoultry.example",opening:18500},{id:"sup-pack",name:"Packaging Plus",category:"Packaging",contact:"Account manager",phone:"+971 50 333 4444",email:"hello@packaging.example",opening:4200}],
   records:[
-   rec("r1","revenue","2026-12-20","Card sales","Dine-in","src-card",4820,"card","paid"),
-   rec("r2","revenue","2026-12-20","Cash sales","Dine-in","src-cash",1260,"cash","paid"),
-   rec("r3","revenue","2026-12-19","QR orders","QR menu","src-card",3910,"card","paid"),
-   rec("r4","revenue","2026-12-05","Catering deposit","Catering","src-bank",8500,"bank","paid"),
+   rec("r1","revenue","2026-12-20","Card sales","Dine-in","src-card",4820,"card","paid",{vatAmount:229.52}),
+   rec("r2","revenue","2026-12-20","Cash sales","Dine-in","src-cash",1260,"cash","paid",{vatAmount:60}),
+   rec("r3","revenue","2026-12-19","QR orders","QR menu","src-card",3910,"card","paid",{vatAmount:186.19}),
+   rec("r4","revenue","2026-12-05","Catering deposit","Catering","src-bank",8500,"bank","paid",{vatAmount:404.76}),
+   rec("r0a","revenue","2026-12-02","December sales — week 1","Dine-in","src-card",14800,"card","paid",{vatAmount:704.76}),
+   rec("r0b","revenue","2026-12-09","December sales — week 2","QR menu","src-card",16200,"card","paid",{vatAmount:771.43}),
+   rec("r0c","revenue","2026-12-16","December sales — week 3","Dine-in","src-cash",11000,"cash","paid",{vatAmount:523.81}),
    rec("e1","expense","2026-12-20","Cleaning supplies","Operations","src-ops",340,"cash","paid"),
-   rec("e2","expense","2026-12-18","Gas refill","Utilities","src-bank",980,"bank","paid"),
+   rec("e2","expense","2026-12-18","Gas refill","Utilities","src-bank",980,"bank","paid",{inputVatAmount:46.67}),
    rec("e3","expense","2026-12-12","Delivery platform fees","Platforms","src-card",2140,"card","pending"),
    rec("sp1","supplierPayment","2026-12-19","Fresh poultry invoice","Food","src-bank",6250,"bank","paid",{supplierId:"sup-poultry"}),
    rec("sp2","supplierPayment","2026-12-10","Packaging order","Packaging","src-bank",1800,"bank","paid",{supplierId:"sup-pack"}),
    rec("ad1","advance","2026-12-18","Staff advance — Omar","Advance","src-cash",1800,"cash","outstanding",{employeeId:"emp-omar"}),
    rec("ad2","advance","2026-12-03","Staff advance — Lina","Advance","src-cash",900,"cash","repaid",{employeeId:"emp-lina"}),
    rec("w1","withdrawal","2026-12-15","Owner bank withdrawal","Bank","src-bank",5000,"bank","paid"),
-   rec("sal1","salary","2026-12-01","November salary — Mariam","Salary","src-bank",9500,"bank","paid",{employeeId:"emp-mariam"}),
+   rec("sal1","salary","2026-11-30","November salary — Mariam","Salary","src-bank",9500,"bank","paid",{employeeId:"emp-mariam"}),
    rec("sal2","salary","2026-12-31","December salary — Omar","Salary","src-bank",5200,"bank","pending",{employeeId:"emp-omar"}),
    rec("sal3","salary","2026-12-31","December salary — Lina","Salary","src-bank",6100,"bank","pending",{employeeId:"emp-lina"}),
+   rec("sal0","salary","2026-12-31","December salary — Mariam","Salary","src-bank",9500,"bank","pending",{employeeId:"emp-mariam"}),
    rec("bon1","bonus","2026-12-20","Service bonus — Omar","Bonus","src-cash",400,"cash","pending",{employeeId:"emp-omar"}),
    rec("ded1","deduction","2026-12-20","Late deduction — Omar","Deduction","src-cash",150,"cash","pending",{employeeId:"emp-omar"})
   ],
@@ -7934,23 +7729,31 @@ function seedOps(tenant){
   movements:[
    {id:"mv1",stockId:"stk-chicken",date:"2026-12-19",type:"in",qty:60,reason:"Supplier delivery"},
    {id:"mv2",stockId:"stk-chicken",date:"2026-12-20",type:"out",qty:18,reason:"Kitchen use"},
-   {id:"mv3",stockId:"stk-sauce",date:"2026-12-20",type:"out",qty:3,reason:"Service use"}
+   {id:"mv3",stockId:"stk-sauce",date:"2026-12-20",type:"out",qty:3,reason:"Service use"},
+   {id:"mv0a",stockId:"stk-chicken",date:"2026-12-06",type:"out",qty:260,reason:"Kitchen use — December"},
+   {id:"mv0b",stockId:"stk-chicken",date:"2026-12-13",type:"out",qty:240,reason:"Kitchen use — December"},
+   {id:"mv0c",stockId:"stk-sauce",date:"2026-12-10",type:"out",qty:200,reason:"Service use — December"},
+   {id:"mv0d",stockId:"stk-potato",date:"2026-12-15",type:"out",qty:700,reason:"Kitchen use — December"}
   ]};
  return{
   sources:[{id:"src-qr",name:"QR orders",type:"salesChannel",active:true},{id:"src-cash",name:"Cash register",type:"salesChannel",active:true},{id:"src-bank",name:"Main bank account",type:"bankAccount",active:true},{id:"src-ops",name:"Operations",type:"expenseSource",active:true}],
   suppliers:[{id:"sup-bakery",name:"Golden Bakery Supply",category:"Bakery",contact:"Orders team",phone:"+971 50 555 6666",email:"orders@bakery.example",opening:12400},{id:"sup-meat",name:"Prime Meat Trading",category:"Food",contact:"Sales rep",phone:"+971 50 777 8888",email:"sales@primemeat.example",opening:22100}],
   records:[
-   rec("gr1","revenue","2026-12-20","QR orders","QR menu","src-qr",6930,"card","paid"),
-   rec("gr2","revenue","2026-12-20","Cash sales","Dine-in","src-cash",2140,"cash","paid"),
-   rec("gr3","revenue","2026-12-18","Family orders","Dine-in","src-qr",5120,"card","paid"),
+   rec("gr1","revenue","2026-12-20","QR orders","QR menu","src-qr",6930,"card","paid",{vatAmount:330}),
+   rec("gr2","revenue","2026-12-20","Cash sales","Dine-in","src-cash",2140,"cash","paid",{vatAmount:101.9}),
+   rec("gr3","revenue","2026-12-18","Family orders","Dine-in","src-qr",5120,"card","paid",{vatAmount:243.81}),
+   rec("gr0a","revenue","2026-12-03","December sales — week 1","Dine-in","src-qr",13200,"card","paid",{vatAmount:628.57}),
+   rec("gr0b","revenue","2026-12-10","December sales — week 2","QR menu","src-qr",14100,"card","paid",{vatAmount:671.43}),
+   rec("gr0c","revenue","2026-12-17","December sales — week 3","Dine-in","src-cash",10700,"cash","paid",{vatAmount:509.52}),
    rec("ge1","expense","2026-12-20","Cooking oil","Kitchen","src-ops",620,"cash","paid"),
-   rec("ge2","expense","2026-12-14","Equipment repair","Maintenance","src-bank",2600,"bank","paid"),
+   rec("ge2","expense","2026-12-14","Equipment repair","Maintenance","src-bank",2600,"bank","paid",{inputVatAmount:123.81}),
    rec("gsp1","supplierPayment","2026-12-19","Bakery supplier payment","Bakery","src-bank",3900,"bank","paid",{supplierId:"sup-bakery"}),
    rec("gsp2","supplierPayment","2026-12-08","Meat supplier payment","Food","src-bank",9100,"bank","paid",{supplierId:"sup-meat"}),
    rec("gad1","advance","2026-12-16","Staff advance — Youssef","Advance","src-cash",1200,"cash","outstanding",{employeeId:"emp-youssef"}),
    rec("gw1","withdrawal","2026-12-13","Bank withdrawal","Bank","src-bank",7000,"bank","paid"),
-   rec("gsal1","salary","2026-12-01","November salary — Sara","Salary","src-bank",7800,"bank","paid",{employeeId:"emp-sara"}),
+   rec("gsal1","salary","2026-11-30","November salary — Sara","Salary","src-bank",7800,"bank","paid",{employeeId:"emp-sara"}),
    rec("gsal2","salary","2026-12-31","December salary — Youssef","Salary","src-bank",5400,"bank","pending",{employeeId:"emp-youssef"}),
+   rec("gsal0","salary","2026-12-31","December salary — Sara","Salary","src-bank",7800,"bank","pending",{employeeId:"emp-sara"}),
    rec("gbon1","bonus","2026-12-20","Attendance bonus — Sara","Bonus","src-bank",500,"bank","pending",{employeeId:"emp-sara"})
   ],
   trash:[],
@@ -7967,7 +7770,11 @@ function seedOps(tenant){
   ],
   movements:[
    {id:"gmv1",stockId:"gstk-beef",date:"2026-12-18",type:"in",qty:100,reason:"Supplier delivery"},
-   {id:"gmv2",stockId:"gstk-cheddar",date:"2026-12-20",type:"out",qty:2,reason:"Kitchen use"}
+   {id:"gmv2",stockId:"gstk-cheddar",date:"2026-12-20",type:"out",qty:2,reason:"Kitchen use"},
+   {id:"gmv0a",stockId:"gstk-beef",date:"2026-12-07",type:"out",qty:600,reason:"Kitchen use — December"},
+   {id:"gmv0b",stockId:"gstk-buns",date:"2026-12-11",type:"out",qty:1500,reason:"Kitchen use — December"},
+   {id:"gmv0c",stockId:"gstk-cheddar",date:"2026-12-14",type:"out",qty:70,reason:"Kitchen use — December"},
+   {id:"gmv0d",stockId:"gstk-fries",date:"2026-12-16",type:"out",qty:500,reason:"Kitchen use — December"}
   ]};
 }
 function migrateStockData(ops){
@@ -7987,7 +7794,7 @@ function migrateStockData(ops){
  return ops;
 }
 const OPS={};
-function opsKey(id){return "foodieclicks-prototype-accounting-ops-v1:"+id}
+function opsKey(id){return "foodieclicks-prototype-accounting-ops-v2:"+id}
 function loadOps(id){try{const raw=FC_STORE.getItem(opsKey(id));OPS[id]=raw?JSON.parse(raw):seedOps(id);migrateStockData(OPS[id])}catch(e){OPS[id]=seedOps(id);migrateStockData(OPS[id])}}
 Object.keys(DATA).forEach(loadOps);
 function O(){return OPS[tenantId]}
@@ -9286,10 +9093,10 @@ function renderDashboardView(){
    </div></div></article>
 
   <article class="card dash-card dash-acc${moneyOpen?" open":""}" data-dash-section="money">
-   ${dashAccHead("money",dd("moneyAlerts"),"",`<span>${dd("netCash")} <b>${cur(today.netCash)}</b></span>`)}
+   ${dashAccHead("money",dd("moneyAlerts"),"",`<span>${(lang==="ar"?"صافي النقد اليوم":"Net cash today")} <b>${cur(today.netCash)}</b></span>`)}
    <div class="dash-acc-body" id="dash-money-body" role="region" aria-labelledby="dash-money-head"${moneyOpen?"":" inert"}><div class="dash-acc-inner">
  <div class="dash-grid dash-g2" style="margin-top:0">
-  <article class="card dash-card"><div class="dash-title"><h3>${dd("moneyToday")}</h3></div><div class="dash-lines">${dashLine(dd("sales"),cur(today.sales))}${dashLine(dd("moneyOut"),cur(today.moneyOut))}${dashLine(dd("netCash"),cur(today.netCash))}</div><div class="row-actions"><button class="btn small" onclick="dashGo('accounting','daily','${DEMO_TODAY}')">${dd("openDaily")}</button></div></article>
+  <article class="card dash-card"><div class="dash-title"><h3>${dd("moneyToday")}</h3></div><div class="dash-lines">${dashLine(dd("sales"),cur(today.sales))}${dashLine(dd("moneyOut"),cur(today.moneyOut))}${dashLine((lang==="ar"?"صافي النقد اليوم":"Net cash today"),cur(today.netCash))}</div><div class="row-actions"><button class="btn small" onclick="dashGo('accounting','daily','${DEMO_TODAY}')">${dd("openDaily")}</button></div></article>
   <article class="card dash-card"><div class="dash-title"><h3>${dd("alerts")}</h3></div>
    <div class="dash-lines">${dashLine("<b>"+dd("stockAlerts")+"</b>",low.length+soldOut.length)}${attention.slice(0,2).map(x=>dashLine("⚠ "+esc(x.name),dd(x.kind==="out"?"severityOut":x.kind==="soldout"?"severitySoldOut":"severityLow"))).join("")}${(!low.length&&!soldOut.length)?`<div class="dash-empty">${dd("noLow")}</div>`:""}</div>
    <div class="row-actions" style="margin-top:12px;padding-top:0"><button class="btn small" onclick="dashGo('stock')">${dd("openStock")}</button></div>
@@ -9368,7 +9175,7 @@ render=function(){
  }
  function summaryFor(group){
   if(view==="orders"){
-   const hasOrders=group.some(n=>n.querySelector&&n.querySelector("#ordersGrid"));
+   const hasOrders=group.some(n=>(n.matches&&n.matches("#ordersGrid"))||(n.querySelector&&n.querySelector("#ordersGrid")));
    if(hasOrders){const live=R().orders.filter(o=>["pending","preparing","ready"].includes(o.state)).length;return `<span>${L("Live orders","الطلبات المباشرة")}: <b>${live}</b></span>`}
    const pending=R().orders.filter(o=>o.state==="pending").length;
    return `<span class="${pending?"pending-alert":""}">${L("Pending orders","طلبات قيد الانتظار")}: <b>${pending}</b></span>`;
@@ -10068,10 +9875,10 @@ deleteSupplier=function(id){if(O().records.some(r=>r.supplierId===id)||(O().purc
 /* ---- summary: two named nets + prime cost ---- */
 summaryCards=function(list){const moneyIn=list.reduce((s,r)=>s+Math.max(0,signedAmount(r)),0);
  const moneyOut=list.reduce((s,r)=>s+Math.max(0,-signedAmount(r)),0);const pc=primeCost(list);
- return `<div class="mini-grid">${miniStat(aa("totalIn"),cur(moneyIn),list.length+" "+aa("records"))}${miniStat(aa("totalOut"),cur(moneyOut))}${miniStat(L2("Net cash","الصافي النقدي"),cur(cashNet(list)),L2("settled cash only","النقد المسدد فقط"))}${miniStat(L2("Accrual operating net","صافي التشغيل بالاستحقاق"),cur(operatingNet(list)),L2("incl. pending, ex purchases","يشمل المعلق، دون المشتريات"))}</div>
+ return `<div class="mini-grid">${miniStat(aa("totalIn"),cur(moneyIn),list.length+" "+aa("records"))}${miniStat(aa("totalOut"),cur(moneyOut))}${miniStat(L2("Net cash (period)","الصافي النقدي (الفترة)"),cur(cashNet(list)),L2("settled cash only","النقد المسدد فقط"))}${miniStat(L2("Accrual operating net","صافي التشغيل بالاستحقاق"),cur(operatingNet(list)),L2("incl. pending, ex purchases","يشمل المعلق، دون المشتريات"))}</div>
  <div class="mini-grid" style="margin-top:12px">${miniStat(L2("Net sales","صافي المبيعات"),cur(pc.netSales),L2("ex VAT & service","دون الضريبة والخدمة"))}${miniStat(L2("Food cost","تكلفة الأكل"),pc.foodPct+"%",cur(pc.food))}${miniStat(L2("Labour cost","تكلفة العمالة"),pc.labourPct+"%",cur(pc.labour))}${miniStat("Prime cost",pc.primePct+"%",L2("food + labour","أكل + عمالة"))}</div>
  <div class="formula" style="margin-top:14px">${L2("Net cash = settled money in − settled money out (incl. supplier payments, advances, withdrawals). Accrual operating net = net sales (ex VAT/service) − expenses − food consumed − labour. Purchases are cash/liability, not operating cost. VAT due: ","الصافي النقدي = الداخل المسدد − الخارج المسدد (يشمل مدفوعات الموردين والسُلف والسحوبات). صافي التشغيل بالاستحقاق = صافي المبيعات (دون الضريبة والخدمة) − المصروفات − الأكل المستهلك − العمالة. المشتريات نقد والتزام، ليست تكلفة تشغيل. ضريبة مستحقة: ")}${cur(pc.vat)} · ${L2("Service: ","خدمة: ")}${cur(pc.service)}</div>
- <article class="card" style="margin-top:16px"><h3>${aa("breakdown")}</h3><div class="table-wrap"><table><thead><tr><th>${aa("method")}</th><th>${aa("grossIn")}</th><th>${aa("grossOut")}</th><th>${L2("Net cash","الصافي النقدي")}</th></tr></thead><tbody>${methodBreakdown(list).map(x=>`<tr><td><b>${aa(x.method)}</b></td><td class="amount-pos">${cur(x.in)}</td><td class="amount-neg">${cur(x.out)}</td><td><b>${cur(x.in-x.out)}</b></td></tr>`).join("")}</tbody></table></div></article>`};
+ <article class="card" style="margin-top:16px"><h3>${aa("breakdown")}</h3><div class="table-wrap"><table><thead><tr><th>${aa("method")}</th><th>${aa("grossIn")}</th><th>${aa("grossOut")}</th><th>${L2("Net cash (period)","الصافي النقدي (الفترة)")}</th></tr></thead><tbody>${methodBreakdown(list).map(x=>`<tr><td><b>${aa(x.method)}</b></td><td class="amount-pos">${cur(x.in)}</td><td class="amount-neg">${cur(x.out)}</td><td><b>${cur(x.in-x.out)}</b></td></tr>`).join("")}</tbody></table></div></article>`};
 /* ---- record row: slim equal keys, short labels ---- */
 recordRow=function(r){const sign=r.type==="revenue"||r.type==="advanceRepayment"?1:r.type==="deduction"?0:-1;
  const settled=r.type==="supplierPayment"&&r.status==="pending"&&Math.max(0,Number(r.amount)-sumRecords(O().records.filter(x=>x.settlementOf===r.id||x.repaymentOf===r.id)))<=0;
@@ -10122,7 +9929,7 @@ window.closeDayForm=function(date){const o=O();o.closings=o.closings||{};const c
  <form id="closeDayForm" class="form-grid">
  <label>${L2("Opening float","عهدة الافتتاح")} (${currencyCode()})<input class="input" type="number" step="0.01" min="0" name="float" required value="${cl.float||0}"></label>
  <label>${L2("Counted cash","النقد المعدود")} (${currencyCode()})<input class="input" type="number" step="0.01" min="0" name="counted" required value="${cl.counted}"></label>
- <div class="full formula">${L2("Cash sales","المبيعات النقدية")}: ${cur(d.cash)} · ${L2("Net cash","الصافي النقدي")}: ${cur(d.cashNetValue)} · ${L2("Accrual net","صافي الاستحقاق")}: ${cur(d.accrualNetValue)}</div>
+ <div class="full formula">${L2("Cash sales","المبيعات النقدية")}: ${cur(d.cash)} · ${L2("Net cash (period)","الصافي النقدي (الفترة)")}: ${cur(d.cashNetValue)} · ${L2("Accrual net","صافي الاستحقاق")}: ${cur(d.accrualNetValue)}</div>
  <div class="modal-actions full"><button type="button" class="btn ghost" onclick="closeModal()">${aa("cancel")}</button><button class="btn btn-save">${L2("Close day","إغلاق اليوم")}</button></div></form>`);
  $("#closeDayForm").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
   const float=Math.max(0,Number(f.get("float"))||0),counted=Math.max(0,Number(f.get("counted"))||0);
@@ -10136,7 +9943,7 @@ printAccountingReport=function(){const list=acctFilters(monthRecords());const pc
  printWindow(aa("reportTitle"),`<h1>${esc(R().name[lang])}</h1><h2 class="amber">${aa("reportTitle")} · ${acctMonth}</h2>
  <div class="row"><span>${aa("totalIn")}</span><b>${cur(list.reduce((s,r)=>s+Math.max(0,signedAmount(r)),0))}</b></div>
  <div class="row"><span>${aa("totalOut")}</span><b>${cur(list.reduce((s,r)=>s+Math.max(0,-signedAmount(r)),0))}</b></div>
- <div class="row"><span>${L2("Net cash","الصافي النقدي")}</span><b>${cur(cashNet(list))}</b></div>
+ <div class="row"><span>${L2("Net cash (period)","الصافي النقدي (الفترة)")}</span><b>${cur(cashNet(list))}</b></div>
  <div class="row"><span>${L2("Accrual operating net","صافي التشغيل بالاستحقاق")}</span><b>${cur(operatingNet(list))}</b></div>
  <div class="row"><span>Food cost / Labour / Prime</span><b>${pc.foodPct}% / ${pc.labourPct}% / ${pc.primePct}%</b></div>
  <div class="row"><span>VAT ${L2("due","مستحقة")}</span><b>${cur(pc.vat)}</b></div>
@@ -10159,7 +9966,7 @@ renderAccountingView=function(){
  const cl=(O().closings||{})[acctDate];
  const dailyBody=`<div class="toolbar wrap"><label>${aa("dailyFor")} <input class="input" type="date" value="${acctDate}" onchange="if(this.value){acctDate=this.value;render()}"></label><span class="spacer"></span><button class="btn small btn-save" onclick="closeDayForm('${acctDate}')">${cl?L2("Re-close day","إعادة الإغلاق"):L2("Close day","إغلاق اليوم")}</button></div>
  ${cl?`<div class="formula" style="margin-bottom:14px">${L2("Opening float","عهدة الافتتاح")}: ${cur(cl.float)} · ${L2("Expected cash","النقد المتوقع")}: ${cur(d.expectedCash)} · ${L2("Counted","المعدود")}: ${cur(cl.counted)} · ${L2("Variance","الفرق")}: ${cur(d.variance)} · ${cl.status==="closed"?L2("Closed ✓","مُغلق ✓"):L2("Needs review","يحتاج إلى مراجعة")}</div>`:`<div class="formula" style="margin-bottom:14px">${L2("Not closed yet. Expected cash (before float): ","لم يُغلق بعد. النقد المتوقع (قبل العهدة): ")}${cur(d.expectedCash)}</div>`}
- ${summaryCards(dayList)}
+ ${summaryCards(dayList,"today")}
  <article class="card" style="margin-top:16px"><h3>${aa("daily")} · ${fmtDate(acctDate)}</h3>${dayList.length?[...dayList].sort((a,b)=>a.type.localeCompare(b.type)).map(recordRow).join(""):`<div class="empty">${aa("noRecords")}</div>`}</article>`;
  const staffTypes=["salary","advance","deduction","bonus","advanceRepayment"];
  const staffMonth=month.filter(r=>staffTypes.includes(r.type));
@@ -10174,21 +9981,21 @@ renderAccountingView=function(){
  const byType=Object.keys(REC_TYPES).map(type=>{const rows=repList.filter(r=>r.type===type);
   return{type,count:rows.length,paid:sumRecords(rows.filter(r=>r.status==="paid"||r.status==="repaid")),pending:sumRecords(rows.filter(r=>r.status==="pending"||r.status==="outstanding")),cash:rows.reduce((s,r)=>s+signedAmount(r),0)}});
  const reportsBody=`<div class="section-head"><div><h3>${aa("reports")}</h3><p>${aa("monthly")} · ${acctMonth}</p></div><button class="btn small" onclick="printAccountingReport()">${aa("printReport")}</button></div>
- ${acctToolbar(true)}${summaryCards(repList)}
+ ${acctToolbar(true)}${summaryCards(repList,"month")}
  <article class="card" style="margin-top:16px"><h3>${aa("allTypes")}</h3>${byType.map(x=>`<div class="record-row"><div><b>${x.type==="advanceRepayment"?L2("Advance repayments","سداد السُلف"):aa(x.type)}</b><div class="record-meta">${x.count} ${aa("records")} · ${aa("paid")}: ${cur(x.paid)} · ${aa("pending")}: ${cur(x.pending)}</div></div><b class="${x.cash>=0?"amount-pos":"amount-neg"}">${cur(x.cash)}</b></div>`).join("")}</article>`;
  const trashBody=`<div class="section-head"><div><h3>${L2("Trash","المهملات")}</h3><p>${L2("Deleted records stay here and can be restored.","تبقى السجلات المحذوفة هنا ويمكن استعادتها.")}</p></div></div>
  <article class="card">${O().trash.length?O().trash.map(x=>`<div class="record-row"><div><b>${esc(x.record.title)}</b><div class="record-meta">${aa(x.record.type)} · ${fmtDate(x.record.date)} · ${aa("deletedOn")} ${fmtDate(x.deletedAt)}<br>${esc(catLabel(x.record.category||""))} · ${esc(sourceName(x.record.sourceId))}</div></div><div style="text-align:end"><b>${cur(x.record.amount)}</b><div class="row-actions" style="justify-content:flex-end;margin-top:9px"><button class="btn small ghost" onclick="restoreTrash('${x.id}')">${aa("restore")}</button><button class="btn small danger" onclick="permanentDeleteTrash('${x.id}')">${aa("permanent")}</button></div></div></div>`).join(""):`<div class="empty">${L2("Trash is empty.","المهملات فارغة.")}</div>`}</article>`;
  const sumType=t=>cur(sumRecords(month.filter(r=>r.type===t)));
- return `<div class="section-head"><div><div class="eyebrow">${esc(R().name[lang])}</div><h3>${t("accountingTitle")}</h3><p>${L2("Net cash","الصافي النقدي")} <b>${cur(cashNet(month))}</b> · ${L2("Accrual operating net","صافي التشغيل بالاستحقاق")} <b>${cur(operatingNet(month))}</b> · Prime cost <b>${pc.primePct}%</b></p></div></div>
+ return `<div class="section-head"><div><div class="eyebrow">${esc(R().name[lang])}</div><h3>${t("accountingTitle")}</h3><p>${L2("Net cash (period)","الصافي النقدي (الفترة)")} <b>${cur(cashNet(month))}</b> · ${L2("Accrual operating net","صافي التشغيل بالاستحقاق")} <b>${cur(operatingNet(month))}</b> · Prime cost <b>${pc.primePct}%</b></p></div></div>
  <div class="ease-stack">
- ${easeCard("daily",L2("Daily summary & closing","الملخص اليومي والإغلاق"),`${fmtDate(acctDate)} · ${L2("Net cash","الصافي النقدي")} <b>${cur(cashNet(dayList))}</b>${cl?" · "+L2("Closed ✓","مُغلق ✓"):""}`,dailyBody)}
- ${easeCard("revenue",aa("revenues"),`${L2("Net sales","صافي المبيعات")} <b>${cur(pc.netSales)}</b> · VAT ${cur(pc.vat)}`,typeBody("revenue"))}
+ ${easeCard("daily",L2("Daily summary & closing","الملخص اليومي والإغلاق"),`${fmtDate(acctDate)} · ${L2("Net cash (day)","الصافي النقدي (اليوم)")}  <b>${cur(cashNet(dayList))}</b>${cl?" · "+L2("Closed ✓","مُغلق ✓"):""}`,dailyBody)}
+ ${easeCard("revenue",aa("revenues"),`${L2("Net sales (month)","صافي المبيعات (الشهر)")} <b>${cur(pc.netSales)}</b> · VAT (${L2("month","الشهر")}) ${cur(pc.vat)}`,typeBody("revenue"))}
  ${easeCard("expense",aa("expenses"),`${aa("monthly")} <b>${sumType("expense")}</b>`,typeBody("expense"))}
  ${easeCard("suppliers",aa("suppliers"),`${L2("Owed to suppliers","المستحق للموردين")} <b>${cur(O().suppliers.reduce((s,x)=>s+Math.max(0,supplierBalance(x)),0))}</b>`,suppliersBody)}
  ${easeCard("staff",L2("Staff money","أموال الموظفين"),`${L2("Labour","العمالة")} <b>${pc.labourPct}%</b> · ${cur(pc.labour)}`,staffBody)}
  ${easeCard("withdrawal",aa("withdrawals"),`${aa("monthly")} <b>${sumType("withdrawal")}</b>`,typeBody("withdrawal"))}
  ${easeCard("sources",aa("sources"),`<b>${O().sources.filter(s=>s.active).length}</b> ${L2("active sources","مصادر نشطة")}`,sourcesBody)}
- ${easeCard("reports",aa("reports"),`Prime cost <b>${pc.primePct}%</b> · Food ${pc.foodPct}% · Labour ${pc.labourPct}%`,reportsBody)}
+ ${easeCard("reports",aa("reports"),`Prime cost (${L2("month","الشهر")}) <b>${pc.primePct}%</b> · Food ${pc.foodPct}% · Labour ${pc.labourPct}%`,reportsBody)}
  ${easeCard("trash",L2("Trash","المهملات"),`<b>${O().trash.length}</b> ${aa("records")}`,trashBody)}
  </div>`};
 /* dashGo compatibility: open the matching ease card */
@@ -10303,9 +10110,9 @@ window.closeDayForm=function(date){const o=O();o.closings=o.closings||{};const c
  form.onsubmit=e=>{prev(e);const c=(O().closings||{})[date];if(c){c.locked=true;
   if(!O().lockedThrough||date>O().lockedThrough)O().lockedThrough=date;saveOps();render()}}};
 /* 1+2+6+8: summary with the two numbers first */
-summaryCards=function(list){const pc=primeCost(list);const cc=cashClosing(list,0);
- return `<div class="mini-grid">${miniStat(L3("1 · Cash closing","١ · الإغلاق النقدي"),cur(cc.expected),L3("float + in − out","العهدة + الداخل − الخارج"))}${miniStat(L3("2 · Operating profit","٢ · الربح التشغيلي"),cur(operatingProfit(list)),L3("ex VAT, accrued","دون الضريبة، بالاستحقاق"))}${miniStat(aa("totalIn"),cur(cc.moneyIn))}${miniStat(aa("totalOut"),cur(cc.moneyOut))}</div>
- <div class="mini-grid" style="margin-top:12px">${miniStat(L3("Net sales","صافي المبيعات"),cur(pc.netSales),L3("ex VAT & service","دون الضريبة والخدمة"))}${miniStat(L3("Food cost","تكلفة الأكل"),pc.foodPct+"%",cur(pc.food)+" · "+(pc.foodMethod==="equation"?L3("opening+purchases−closing","افتتاحي+مشتريات−ختامي"):L3("recipe consumption","استهلاك الوصفات")))}${miniStat(L3("Labour cost","تكلفة العمالة"),pc.labourPct+"%",cur(pc.labour))}${miniStat("Prime cost",pc.primePct+"%",L3("food + labour","أكل + عمالة"))}</div>
+summaryCards=function(list,scope){const pc=primeCost(list);const cc=cashClosing(list,0);const sc=scope==="today"?L3(" (today)"," (اليوم)"):L3(" (month)"," (الشهر)");
+ return `<div class="mini-grid">${miniStat(L3("1 · Cash closing","١ · الإغلاق النقدي")+sc,cur(cc.expected),L3("today: float + settled in − settled out","اليوم: العهدة + الداخل المسدد − الخارج المسدد"))}${miniStat(L3("2 · Operating profit","٢ · الربح التشغيلي")+sc,cur(operatingProfit(list)),L3("month: net sales ex VAT − accrued expenses − food − labour","الشهر: صافي المبيعات دون الضريبة − المصروفات المستحقة − الأكل − العمالة"))}${miniStat(aa("totalIn"),cur(cc.moneyIn))}${miniStat(aa("totalOut"),cur(cc.moneyOut))}</div>
+ <div class="mini-grid" style="margin-top:12px">${miniStat(L3("Net sales","صافي المبيعات")+sc,cur(pc.netSales),L3("ex VAT & service","دون الضريبة والخدمة"))}${miniStat(L3("Food cost","تكلفة الأكل"),pc.foodPct+"%",cur(pc.food)+" · "+(pc.foodMethod==="equation"?L3("opening+purchases−closing","افتتاحي+مشتريات−ختامي"):L3("recipe consumption","استهلاك الوصفات")))}${miniStat(L3("Labour cost","تكلفة العمالة"),pc.labourPct+"%",cur(pc.labour))}${miniStat("Prime cost"+sc,pc.primePct+"%",L3("food + labour ÷ net sales","(الأكل + العمالة) ÷ صافي المبيعات"))}</div>
  <div class="formula" style="margin-top:14px"><b>${L3("Cash closing","الإغلاق النقدي")}</b> = ${L3("opening float + settled money in − settled money out (purchases, advances, withdrawals are cash only here)","عهدة الافتتاح + الداخل المسدد − الخارج المسدد (المشتريات والسُلف والسحوبات نقد هنا فقط)")}.<br>
  <b>${L3("Operating profit","الربح التشغيلي")}</b> = ${L3("revenue ex VAT/service − accrued expenses − food consumption − labour","الإيراد دون الضريبة والخدمة − المصروفات المستحقة − استهلاك الأكل − العمالة")} (${cur(pc.netSales)} − ${cur(pc.accruedExpenses)} − ${cur(pc.food)} − ${cur(pc.labour)}).<br>
  VAT: ${L3("output","مخرجات")} ${cur(pc.vat)} − ${L3("input","مدخلات")} ${cur(pc.inputVat)} = <b>${L3("VAT liability","التزام الضريبة")} ${cur(pc.vatLiability)}</b> · ${L3("Service","خدمة")} ${cur(pc.service)}</div>
@@ -10318,7 +10125,7 @@ renderAccountingView=function(){if(["suppliers","staff","withdrawal","sources","
  const month=monthRecords();const pc=primeCost(month);const cc=cashClosing(month,0);
  /* header: two numbers */
  html=html.replace(/<p>[\s\S]*?<\/p><\/div><\/div>/,
-  `<p><b>${L3("1 · Cash closing","١ · الإغلاق النقدي")} ${cur(cc.expected)}</b> · <b>${L3("2 · Operating profit","٢ · الربح التشغيلي")} ${cur(operatingProfit(month))}</b> · Prime cost <b>${pc.primePct}%</b> · ${L3("VAT liability","التزام الضريبة")} <b>${cur(pc.vatLiability)}</b></p></div></div>`);
+  `<p><b>${L3("1 · Cash closing (month)","١ · الإغلاق النقدي (الشهر)")} ${cur(cc.expected)}</b> · <b>${L3("2 · Operating profit (month)","٢ · الربح التشغيلي (الشهر)")} ${cur(operatingProfit(month))}</b> · Prime cost (${L3("month","الشهر")}) <b>${pc.primePct}%</b> · ${L3("VAT liability (month)","التزام الضريبة (الشهر)")} <b>${cur(pc.vatLiability)}</b></p><p class="muted">${L3("Cash closing = float + settled in − settled out · Operating profit = net sales ex VAT − accrued expenses − food − labour","الإغلاق النقدي = العهدة + الداخل المسدد − الخارج المسدد · الربح التشغيلي = صافي المبيعات دون الضريبة − المصروفات المستحقة − الأكل − العمالة")}</p></div></div>`);
  /* rename daily card to Net & closing (first card) */
  html=html.replace(L3("Daily summary & closing","الملخص اليومي والإغلاق"),L3("Net & cash closing","الصافي والإغلاق النقدي"));
  /* progressive: hide cards after first 3 (net, revenue, expenses) until More */
@@ -10344,12 +10151,12 @@ window.dashGo=function(v,tab,date){if(v==="accounting"&&["suppliers","staff","wi
 const _renderDash=renderDashboardView;
 renderDashboardView=function(){let html=_renderDash();
  const today=dashDay(DEMO_TODAY);const month=monthRecords();const pc=primeCost(month);
- const strip=`<article class="card" style="margin:16px 0"><div class="mini-grid">
- ${miniStat(L3("1 · Cash closing today","١ · الإغلاق النقدي اليوم"),cur(today.expectedCash),L3("float + in − out","العهدة + الداخل − الخارج"))}
- ${miniStat(L3("2 · Operating profit (month)","٢ · الربح التشغيلي (الشهر)"),cur(operatingProfit(month)),L3("ex VAT, accrued","دون الضريبة، بالاستحقاق"))}
- ${miniStat("Prime cost",pc.primePct+"%",L3("food + labour","أكل + عمالة"))}
- ${miniStat(L3("VAT liability","التزام الضريبة"),cur(pc.vatLiability),L3("output − input","مخرجات − مدخلات"))}</div>
- <div class="row-actions" style="margin-top:12px"><button class="btn small" onclick="dashGo('accounting','daily','${DEMO_TODAY}')">${L3("Close day","إغلاق اليوم")}</button></div></article>`;
+ const strip=`<article class="card dash-numbers-panel" style="margin:16px 0;border:0;box-shadow:none;background:transparent;padding:0"><div class="mini-grid">
+ ${miniStat(L3("1 · Cash closing today","١ · الإغلاق النقدي اليوم"),cur(today.expectedCash),L3("today: float + settled in − settled out","اليوم: العهدة + الداخل المسدد − الخارج المسدد"))}
+ ${miniStat(L3("2 · Operating profit (month)","٢ · الربح التشغيلي (الشهر)"),cur(operatingProfit(month)),L3("month: net sales ex VAT − accrued expenses − food − labour","الشهر: صافي المبيعات دون الضريبة − المصروفات المستحقة − الأكل − العمالة"))}
+ ${miniStat("Prime cost ("+L3("month","الشهر")+")",pc.primePct+"%",L3("food + labour ÷ net sales","(الأكل + العمالة) ÷ صافي المبيعات"))}
+ ${miniStat(L3("VAT liability (month)","التزام الضريبة (الشهر)"),cur(pc.vatLiability),L3("output VAT − input VAT (month)","ضريبة المخرجات − ضريبة المدخلات (الشهر)"))}</div>
+ <div class="row-actions" style="margin-top:12px"><button class="btn small" onclick="closeDayForm('${DEMO_TODAY}')">${L3("Close day — count cash","إغلاق اليوم — عدّ النقد")}</button></div></article>`;
  const marker=html.indexOf('dash-stack');
  if(marker>0){const start=html.lastIndexOf('<div',marker);html=html.slice(0,start)+strip+html.slice(start)}
  else html=strip+html;
