@@ -11287,7 +11287,76 @@ async function rpc(name,args){
 function slugify(value){
  return String(value||"restaurant").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48)||"restaurant";
 }
+
+/* A real session NEVER reuses a demo tenant. Each real restaurant (and a
+   brand-new account still onboarding) gets its own empty workspace keyed by
+   the server restaurant/user id, so stale demo state in localStorage
+   (onboarding done/draft, menu, ops, profile for crispy/golden) can never
+   leak into a real account, and demo entry never sees real data. */
+const DEMO_TENANTS=["crispy","golden"];
+let lastDemoTenant="crispy";
+const store=()=>window.FC_STORE||localStorage;
+function realWorkspaceId(membership){
+ const r=membership&&membership.restaurant;
+ if(r&&r.id)return "real-"+r.id;
+ const uid=session&&session.user&&session.user.id;
+ return "real-new-"+(uid||"account");
+}
+function blankProfile(r){
+ r=r||{};
+ return{nameEn:r.name||"",nameAr:r.name_ar||r.name||"",slug:r.slug||"",
+  tagline:{en:r.slogan||"",ar:r.slogan||""},description:{en:"",ar:""},
+  phone:r.phone||"",whatsapp:r.phone||"",email:(session&&session.user&&session.user.email)||"",
+  address:{en:r.address||"",ar:r.address||""},city:{en:r.city||"",ar:r.city||""},
+  cover:r.cover_path?SB_URL+"/storage/v1/object/public/restaurant-public/"+r.cover_path:"",
+  logo:r.logo_path?SB_URL+"/storage/v1/object/public/restaurant-public/"+r.logo_path:"assets/wordmark.png",
+  publicVisible:true,opening:"11:00",closing:"23:30",
+  openDays:{en:"Mon–Sun",ar:"من الاثنين إلى الأحد"},timezone:"Asia/Dubai",language:ar()?"ar":"en",notifications:true};
+}
+function ensureRealWorkspace(membership){
+ const id=realWorkspaceId(membership),r=(membership&&membership.restaurant)||{};
+ if(typeof DATA!=="undefined"&&!DATA[id]){
+  DATA[id]={id,name:{en:r.name||"My restaurant",ar:r.name_ar||r.name||"مطعمي"},
+   slug:r.slug||"",hero:r.cover_path?SB_URL+"/storage/v1/object/public/restaurant-public/"+r.cover_path:"",
+   stats:{revenue:0,orders:0,avg:0,low:0},mix:[],categories:[],items:[],orders:[],
+   accounting:{income:0,suppliers:0,salaries:0,net:0,records:[]},employees:[],stock:[],
+   settings:{currency:r.currency||"AED",vatRate:5,vatInclusive:true,serviceRate:0,ordering:true,tableOrdering:true,pickupPayFirst:false,whatsapp:r.phone||""}};
+  if(typeof enrichTenant==="function")enrichTenant(DATA[id]);
+ }
+ if(typeof NEXT!=="undefined"&&!NEXT[id]){
+  const next=typeof seedNext==="function"?seedNext(id):{};
+  next.subscription={planId:"emenu",cycle:"monthly",status:"active",renewal:"",cancelAtPeriodEnd:false};
+  next.paymentMethods=[];next.billingHistory=[];next.docs=[];next.members=[];
+  next.supportRequests=[];next.audit=[];next.cms=[];next.portfolio=[];next.posts=[];
+  next.art=[];next.prompts=[];
+  next.dailyPost={itemId:null,headline:"item",caption:{en:"",ar:""},image:"",imageMeta:null,date:"",published:false};
+  next.ai={used:0,limit:1000,messages:[]};
+  next.branding={brandName:r.name||"",primary:"#0a111c",accent:"#f5a600",font:"Inter + Cairo",logo:"assets/wordmark.png"};
+  next.profile=blankProfile(r);
+  NEXT[id]=next;
+ }
+ if(typeof OPS!=="undefined"&&!OPS[id]){
+  const ops=typeof seedOps==="function"?seedOps(id):{};
+  ops.suppliers=[];ops.records=[];ops.trash=[];ops.employees=[];ops.stock=[];
+  ops.movements=[];ops.purchases=[];ops.purchaseAudit=[];
+  OPS[id]=ops;
+  if(typeof migrateStockData==="function")migrateStockData(OPS[id]);
+ }
+ if(typeof CARTS!=="undefined"&&!CARTS[id])CARTS[id]=[];
+ return id;
+}
+function activateRealWorkspace(membership){
+ if(DEMO_TENANTS.includes(tenantId))lastDemoTenant=tenantId;
+ tenantId=ensureRealWorkspace(membership);
+ return tenantId;
+}
+function leaveRealWorkspace(){
+ if(!DEMO_TENANTS.includes(tenantId))tenantId=lastDemoTenant||"crispy";
+ if(typeof CURRENT_USER!=="undefined"){CURRENT_USER.role="restaurant_owner";CURRENT_USER.grants=[];CURRENT_USER.isSuperAdmin=false;delete CURRENT_USER.email;delete CURRENT_USER.restaurantId;delete CURRENT_USER.memberId}
+}
 function applyRealIdentity(){
+ if(tenantId==="guest")return; /* guest QR shell owns its tenant */
+ if(activeMembership)activateRealWorkspace(activeMembership);
  if(!activeMembership)return;
  const r=activeMembership.restaurant||{};
  const nameEn=r.name||"My restaurant",nameAr=r.name_ar||r.name||"مطعمي";
@@ -11315,13 +11384,14 @@ function applyRealIdentity(){
  const memberships=(context&&context.memberships)||[activeMembership];
  [$id("tenantSelect"),$id("mobileTenantSelect")].forEach(sel=>{
   if(!sel)return;sel.innerHTML="";
-  memberships.forEach(m=>{const mr=m.restaurant||{},opt=document.createElement("option");opt.value=mr.id||tenantId;opt.textContent=ar()?(mr.name_ar||mr.name||nameAr):(mr.name||nameEn);opt.selected=m===activeMembership;sel.appendChild(opt)});
+  memberships.forEach(m=>{const mr=m.restaurant||{},opt=document.createElement("option");opt.value=ensureRealWorkspace(m);opt.textContent=ar()?(mr.name_ar||mr.name||nameAr):(mr.name||nameEn);opt.selected=m===activeMembership;sel.appendChild(opt)});
   sel.disabled=memberships.length<2;
  });
  const mobileLabel=$id("mobileTenantLabel");if(mobileLabel)mobileLabel.textContent=tx("restaurant");
  const logoutBtn=$id("fcLogoutBtn");if(logoutBtn)logoutBtn.textContent=tx("logout");
 }
 function enterApp(){
+ if(activeMembership)activateRealWorkspace(activeMembership);
  const login=$id("login"),app=$id("app"),video=$id("loginPizzaVideo");
  if(video)video.pause();if(login)login.style.display="none";if(app)app.style.display="block";
  if(typeof view!=="undefined")view="dashboard";
@@ -11350,10 +11420,14 @@ function blankDraft(){
  return{step:0,draft:{logo:"",logoName:"",cover:"",coverName:"",nameEn:"",nameAr:"",slogan:"",phone:"",address:"",city:"",currency:"AED",opening:"11:00",closing:"23:30",openDays:ar()?"من الاثنين إلى الأحد":"Mon–Sun",catName:"",dishName:"",dishPrice:"",dishDesc:""}};
 }
 function startRealOnboarding(){
- realPendingOnboarding=true;createdRestaurantId=null;
+ realPendingOnboarding=true;createdRestaurantId=null;activeMembership=null;
+ /* Own empty workspace + onboarding state keyed to this account only.
+    Any stale demo onboarding-done/draft (crispy/golden) is ignored, so a
+    new real account always sees its own setup, never a demo dashboard. */
+ activateRealWorkspace(null);
  try{
-  localStorage.setItem("foodieclicks-prototype-onboarding-done:"+tenantId,"0");
-  if(!localStorage.getItem("foodieclicks-prototype-onboarding-draft:"+tenantId))localStorage.setItem("foodieclicks-prototype-onboarding-draft:"+tenantId,JSON.stringify(blankDraft()));
+  store().setItem("foodieclicks-prototype-onboarding-done:"+tenantId,"0");
+  if(!store().getItem("foodieclicks-prototype-onboarding-draft:"+tenantId))store().setItem("foodieclicks-prototype-onboarding-draft:"+tenantId,JSON.stringify(blankDraft()));
  }catch(e){}
  const login=$id("login");if(login)login.style.display="";
  if(typeof window.enterDemo==="function")window.enterDemo();
@@ -11390,6 +11464,20 @@ async function createRealRestaurant(){
  context=await rpc("get_my_context",{});
  activeMembership=(context.memberships||[]).find(m=>m.restaurant&&m.restaurant.id===restaurant.id)||(context.memberships||[])[0]||null;
  realPendingOnboarding=false;
+ if(activeMembership){
+  const from=tenantId,to=ensureRealWorkspace(activeMembership);
+  if(from!==to){
+   if(typeof DATA!=="undefined"&&DATA[from])DATA[to]=DATA[from];
+   if(typeof NEXT!=="undefined"&&NEXT[from])NEXT[to]=NEXT[from];
+   if(typeof OPS!=="undefined"&&OPS[from])OPS[to]=OPS[from];
+   if(typeof CARTS!=="undefined"&&CARTS[from])CARTS[to]=CARTS[from];
+   if(typeof DATA!=="undefined"&&DATA[to])DATA[to].id=to;
+   tenantId=to;
+  }
+  try{store().setItem("foodieclicks-prototype-onboarding-done:"+tenantId,"1");
+      store().removeItem("foodieclicks-prototype-onboarding-draft:"+from)}catch(e){}
+  applyRealIdentity();
+ }
  return restaurant.id;
 }
 const originalObEnter=window.obEnterDashboard;
@@ -11402,7 +11490,8 @@ window.obEnterDashboard=async function(){
   busy=false;
  }
  if(originalObEnter)originalObEnter();
- if(session&&activeMembership)applyRealIdentity();
+ if(session&&activeMembership){applyRealIdentity();
+  if(window.FC_MENU_ORDERS&&FC_MENU_ORDERS.loadReal)FC_MENU_ORDERS.loadReal(activeMembership)}
 };
 window.fcAuthSubmit=async function(event){
  if(event)event.preventDefault();if(busy)return false;
@@ -11436,7 +11525,7 @@ window.fcAuthSubmit=async function(event){
 };
 window.fcEnterDemo=function(event){
  if(event)event.preventDefault();
- saveSession(null);context=null;activeMembership=null;realPendingOnboarding=false;
+ saveSession(null);context=null;activeMembership=null;realPendingOnboarding=false;leaveRealWorkspace();
  const label=document.querySelector('[data-i18n="activeRestaurant"]');if(label)label.textContent=tx("demoRestaurant");
  const foot=document.querySelector(".side-foot");if(foot)foot.textContent=tx("demoFoot");
  const sel=$id("tenantSelect");if(sel)sel.disabled=false;
@@ -11445,7 +11534,7 @@ window.fcEnterDemo=function(event){
 };
 window.fcLogout=async function(){
  try{if(session)await api("/auth/v1/logout",{method:"POST",body:"{}"})}catch(e){}
- saveSession(null);context=null;activeMembership=null;realPendingOnboarding=false;createdRestaurantId=null;
+ saveSession(null);context=null;activeMembership=null;realPendingOnboarding=false;createdRestaurantId=null;leaveRealWorkspace();
  const app=$id("app"),login=$id("login");if(app)app.style.display="none";if(login)login.style.display="";
  const video=$id("loginPizzaVideo");if(video&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))(video.play()||Promise.resolve()).catch(()=>{});
  mode="signin";setStatus("");renderAuth();window.scrollTo(0,0);
@@ -11503,11 +11592,11 @@ try{
 }catch(e){}
 document.addEventListener("change",e=>{
  if(e.target&&e.target.id==="tenantSelect"&&session&&context){
-  const m=(context.memberships||[]).find(x=>x.restaurant&&x.restaurant.id===e.target.value);
+  const m=(context.memberships||[]).find(x=>realWorkspaceId(x)===e.target.value||(x.restaurant&&x.restaurant.id===e.target.value));
   if(m){activeMembership=m;applyRealIdentity();if(typeof render==="function")render()}
  }
 },true);
-window.FC_AUTH={get session(){return session},get context(){return context},get membership(){return activeMembership},rpc,logout:window.fcLogout};
+window.FC_AUTH={get session(){return session},get context(){return context},get membership(){return activeMembership},rpc,logout:window.fcLogout,realWorkspaceId,ensureRealWorkspace};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
@@ -11646,7 +11735,7 @@ function scheduleSync(){
 /* --------------------------------------------------------- real load */
 async function loadReal(membership){
  const restaurant=membership.restaurant||{};
- if(!demoBackup){const r=R();demoBackup=JSON.parse(JSON.stringify(
+ if(!demoBackup&&["crispy","golden"].includes(tenantId)){const r=R();demoBackup=JSON.parse(JSON.stringify(
   {categories:r.categories,items:r.items,orders:r.orders,settings:r.settings,
    name:r.name,slug:r.slug}))}
  realRestaurantId=restaurant.id;realSlug=restaurant.slug;
@@ -11673,9 +11762,8 @@ async function loadReal(membership){
   }
   if(document.getElementById("app").style.display==="block")render();
  }catch(e){
-  /* Migration not applied yet or offline: keep the labelled sample
-     workspace rather than pretending. Menu/orders go live once
-     202612220004 is applied in Supabase. */
+  /* Migration not applied yet or offline: keep this restaurant's own
+     empty workspace rather than falling back to demo/sample data. */
   realLoaded=false;
  }
 }
@@ -11874,7 +11962,7 @@ if(originalRenderMenuView){
 const previousObEnter=window.obEnterDashboard;
 window.obEnterDashboard=async function(){
  try{
-  const raw=localStorage.getItem("foodieclicks-prototype-onboarding-draft:"+tenantId);
+  const raw=(window.FC_STORE||localStorage).getItem("foodieclicks-prototype-onboarding-draft:"+tenantId);
   const draft=raw&&JSON.parse(raw).draft;
   if(draft&&draft.catName&&draft.dishName)
    pendingFirstDish={catName:draft.catName,dishName:draft.dishName,
@@ -11884,7 +11972,7 @@ window.obEnterDashboard=async function(){
 };
 
 function restoreDemo(){
- if(demoBackup&&DATA[tenantId]){
+ if(demoBackup&&DATA[tenantId]&&["crispy","golden"].includes(tenantId)){
   const r=DATA[tenantId];
   r.categories=demoBackup.categories;r.items=demoBackup.items;
   r.orders=demoBackup.orders;r.settings=demoBackup.settings;
