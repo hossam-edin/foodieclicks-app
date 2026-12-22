@@ -181,3 +181,34 @@ spend, SMTP or backup change was made (separate approvals below).
 - Custom SMTP/Resend is now done (verified domain, templates, test
   invite). Still open: apply 009 to production, Pro backups + restore
   drill, lawyer review, OWASP ZAP, header layer.
+
+## Addendum 2026-12-22 (second review): direct role guards, migration 010
+
+- **Migration 009 was applied to production on 2026-12-22** (SQL editor,
+  "Success. No rows returned"); the NULL-role helper hole is closed live.
+- Second external review found the same NULL pattern in functions that
+  checked `member_role()` directly instead of via the `can_*` helpers:
+  `reopen_day`, `delete_trashed_record`, `upsert_order_accounting`,
+  `remove_order_accounting`, `upsert_money_source`, `delete_money_source`,
+  `decide_adjustment`, `record_consumption` — plus five more found by
+  grep: `save_daily_post`, `save_ai_settings`, `record_ai_usage`,
+  `save_ai_library`, `save_restaurant_settings`. For a non-member,
+  `member_role()` is NULL and `if NULL not in (...) then raise` does not
+  raise, so any authenticated user could call them on any restaurant.
+- Fixed in `202612220010_phase7_direct_role_guards.sql`: every direct
+  check wrapped in `coalesce(..., false)`, bodies otherwise unchanged.
+  `member_role` itself was not changed to a sentinel: a new `app_role`
+  enum value cannot be added and used in one transaction, and changing
+  its return type would cascade-drop dependent policies. Remaining direct
+  uses are safe (RLS/storage policies, CASE/ELSE, pending-adjustment flag
+  inside a guarded RPC).
+- Isolation test extended: all 13 functions asserted denied with SQLSTATE
+  42501 for owner-of-B and no-membership users, for cashier (lower role)
+  on the 10 above his role, and for manager on the two owner-only ones;
+  owner positive control; `can_view_inventory(unknown)` is `false`, not
+  NULL. **77/77 pass** with 010; without 010, 24 of the new checks fail,
+  confirming the hole was real.
+- **Migration 010 is ready to apply to production** (not yet applied).
+  Still open before paying clients: Pro backups + restore drill, lawyer
+  review, OWASP ZAP / external scan, header layer, guest-order CAPTCHA /
+  per-device rate limit, MFA for app owner/HR accounts.

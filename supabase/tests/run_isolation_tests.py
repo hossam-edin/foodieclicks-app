@@ -2,7 +2,7 @@
 """Automated tenant-isolation test for Foodieclicks (replaces the manual
 rls_phase*.sql scripts, which only printed counts with 'expect: 0' comments).
 
-Runs the eight migrations on a throwaway PostgreSQL with a minimal Supabase
+Runs all migrations on a throwaway PostgreSQL with a minimal Supabase
 stub (auth/storage/roles), seeds restaurants A and B with owner / manager /
 cashier / accountant / HR users plus a user with no membership, then asserts
 pass/fail per check. Exit code 0 = all passed, 1 = failures listed.
@@ -102,6 +102,17 @@ class DB:
         except psycopg.Error:
             self.c.rollback()
             return True
+
+    def denied42501(self, q, params=None):
+        """True only if statement raises SQLSTATE 42501 (the RPC guard),
+        not some later payload/not-found error."""
+        try:
+            self.sql(q, params)
+            self.c.rollback()
+            return False
+        except psycopg.Error as e:
+            self.c.rollback()
+            return e.sqlstate == "42501"
 
     def count(self, q, params=None):
         try:
@@ -353,6 +364,48 @@ def main():
                         (f"{A}/%",))
         return seen == 1, f"hrA sees {seen}"
     check("HR of A can read A's employee documents (positive control)", doc_hr_ok)
+
+
+    # ---- direct member_role guards (migration 010) ------------------------
+    # Functions that checked member_role() directly (not via can_* helpers):
+    # NULL for non-members used to slip past "if ... not in (...) then raise".
+    direct = [
+        ("reopen_day", "select public.reopen_day(%s, date '2026-01-01', 'x')"),
+        ("delete_trashed_record", "select public.delete_trashed_record(%s, 'nope')"),
+        ("upsert_order_accounting", "select public.upsert_order_accounting(%s, '{}'::jsonb)"),
+        ("remove_order_accounting", "select public.remove_order_accounting(%s, 'nope')"),
+        ("upsert_money_source", "select public.upsert_money_source(%s, '{}'::jsonb)"),
+        ("delete_money_source", "select public.delete_money_source(%s, 'nope')"),
+        ("decide_adjustment", "select public.decide_adjustment(%s, 'nope', true)"),
+        ("record_consumption", "select public.record_consumption(%s, '{}'::jsonb)"),
+        ("save_daily_post", "select public.save_daily_post(%s, '{}'::jsonb)"),
+        ("save_ai_settings", "select public.save_ai_settings(%s, '{}'::jsonb)"),
+        ("record_ai_usage", "select public.record_ai_usage(%s, 'assistant', 1)"),
+        ("save_ai_library", "select public.save_ai_library(%s, '{}'::jsonb)"),
+        ("save_restaurant_settings", "select public.save_restaurant_settings(%s, '{}'::jsonb)"),
+    ]
+    for user in ["ownerB", "outsider"]:
+        for name, q in direct:
+            check(f"{user} (non-member of A) denied 42501 by {name}",
+                  lambda u=user, q=q: (db.as_user(u) or db.denied42501(q, (A,)), ""))
+    # lower role inside A: cashier is allowed order-accounting/consumption,
+    # so only the functions above his role are asserted denied
+    cashier_denied = [d for d in direct if d[0] not in
+                      ("upsert_order_accounting", "remove_order_accounting",
+                       "record_consumption")]
+    for name, q in cashier_denied:
+        check(f"cashierA (lower role) denied 42501 by {name}",
+              lambda q=q: (db.as_user("cashierA") or db.denied42501(q, (A,)), ""))
+    for name, q in [d for d in direct if d[0] in ("reopen_day", "decide_adjustment")]:
+        check(f"managerA (not owner) denied 42501 by {name}",
+              lambda q=q: (db.as_user("managerA") or db.denied42501(q, (A,)), ""))
+    check("ownerA passes reopen_day guard (fails later: no closing)",
+          lambda: (db.as_user("ownerA") or not db.denied42501(
+              "select public.reopen_day(%s, date '2026-01-01', 'x')", (A,)), ""))
+    check("can_view_inventory(unknown restaurant) is false, not null",
+          lambda: (db.as_user("outsider") or db.one(
+              "select public.can_view_inventory("
+              "'00000000-0000-0000-0000-000000000000')") is False, ""))
 
     # ---- guest order on unpublished menu -----------------------------------
     def guest_unpublished():
