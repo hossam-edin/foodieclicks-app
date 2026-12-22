@@ -1,4 +1,4 @@
-# Foodieclicks backend — Phase 0–4 (Supabase)
+# Foodieclicks backend — Phase 0–6 (Supabase)
 
 Project `tipjdwrkxhmbydqtpyeu`, Frankfurt, Free plan, MFA enabled on the
 owning Supabase account (support@foodieclicks-in.com). API URL:
@@ -28,19 +28,27 @@ Apply either way, once, in order:
    (asks for DB password interactively), then `supabase db push`.
 2. Dashboard SQL editor: paste each file in order and run.
 
-Then run `tests/rls_phase0_1.sql`, `tests/rls_phase2.sql` and
-`tests/rls_phase3_4.sql` with confirmed test users and check the
-expected counts.
+| `migrations/202612220007_phase5_hr.sql` | employees/employee_documents/employee_notes, entitlements computed from accounting records (employee_id FK backfilled + resolve trigger), NO direct client SELECT; RPCs `get_hr` (owner/HR only; accountant/manager get document-alert count only, salary omitted without `salaryDetails`, passport masked), `upsert_employee` (masked number never overwrites, salary/identity grant-checked), `archive_employee` (reason, blocked by outstanding advance/unsettled entitlements)/`restore_employee`, document metadata for the private `employee-documents` bucket (tenant path enforced), notes, `reveal_employee_identity` + `log_hr_access` (access_log in the same transaction) |
+| `migrations/202612220008_phase6_workspace.sql` | profile columns on restaurants (+ notifications on profiles), subscriptions/subscription_events (owner-only state, amount always 0 `recorded` — NO payment, no card data), daily_posts (current + history, plan-gated publish), ai_settings/ai_usage_events (metering only, assistant 1 / image 5 units, NO video kind, no prompt text stored), ai_prompts/ai_art_items, recipe_ingredients (synced atomically inside `sync_menu`, never in guest/cashier payloads, recipe stock cannot archive), restaurant_settings JSON sections (branding/CMS/portfolio/billing docs/support), RPCs `get_workspace` (role-scoped boot payload incl. members/audit), `save_profile` (owner, slug unique, publicVisible = is_published), `set_subscription`, `save_daily_post`, `save_ai_settings`, `record_ai_usage` (plan/switch/limit enforced), `save_ai_library`, `save_restaurant_settings`; `get_public_menu` gains profile extras + Daily Post hero (published + date arrived + plan) |
 
-**Phase 3+4 apply step (2026-12-22):** migrations 001–004 are already
-live. Apply `202612220005_phase3_inventory.sql` first, then
-`202612220006_phase4_accounting.sql` (SQL editor paste in that order, or
-`supabase db push`), then run `tests/rls_phase3_4.sql` with owner,
-manager, accountant and other test users. Until both are applied, real
-sessions keep their own empty inventory/accounting workspace (never demo
-data) and edits there are not persisted; after them, real sessions
-load/sync inventory + accounting, grant-aware, with the approved UI.
-No new dashboard settings, keys, SMTP or spend are needed.
+Then run `tests/rls_phase0_1.sql`, `tests/rls_phase2.sql`,
+`tests/rls_phase3_4.sql` and `tests/rls_phase5_6.sql` with confirmed
+test users and check the expected counts.
+
+**Apply order (2026-12-22):** migrations 001–004 are already live.
+Apply in exactly this order (SQL editor paste, or `supabase db push`):
+`202612220005_phase3_inventory.sql`, then
+`202612220006_phase4_accounting.sql`, then
+`202612220007_phase5_hr.sql`, then
+`202612220008_phase6_workspace.sql`. Then run `tests/rls_phase3_4.sql`
+and `tests/rls_phase5_6.sql` with owner, HR, manager, accountant and
+other test users. Until a phase is applied, real sessions keep their
+own empty workspace for that section (never demo data) and edits there
+are not persisted; after it, real sessions load/sync that section,
+grant-aware, with the approved UI. No new dashboard settings, keys,
+SMTP or spend are needed. Payment provider and real AI generation are
+still deliberately not connected (subscription state + AI metering
+only, no video).
 
 ## Dashboard settings (one-time, signed-in session)
 
@@ -100,12 +108,27 @@ clearly labelled, never mixed with a real restaurant's rows.
 
 ## Deliberately not in Phase 0–1
 
-Menu + orders landed in Phase 2, inventory + accounting in Phases 3+4
-(above). HR records arrive in the next phase per `../backend-plan.md`,
-with `restaurant_id`, RLS from `../permissions-matrix.md`, and
-grant-aware RPCs so salary/identity fields are omitted server-side, not
-hidden in the UI. Until HR lands, staff-money records carry an
-`employee_ref` text + name snapshot; employee files stay empty in real
-workspaces.
+Menu + orders landed in Phase 2, inventory + accounting in Phases 3+4,
+HR in Phase 5 and Daily Post/AI/plans/profile/recipes in Phase 6
+(above). Remaining deliberately out of scope: payment provider (plan
+state only, amount 0), real AI generation (metering/settings/library
+only, photos only, no video), invite/auth email sending (custom SMTP),
+and platform-admin actions beyond the server-checked flag.
 
 App auth wired 2026-12-22: sign up/in/reset, `get_my_context` boot, onboarding `create_restaurant`, invite accept/create link, demo separate. Phase 2 UI wired same day: real menu/orders load + `sync_menu` on edit, order status/payment PATCH, owner publish toggle, guest `?menu=<slug>` QR menu + `place_guest_order`, demo slugs still open the labelled demo menu. Phase 3+4 UI wired same day: real inventory/accounting load via `get_inventory_accounting`; approved-UI mutations are diffed against the last server snapshot and sent to the matching RPC (receiving/adjustment/correction/repayment/closing/record), then reloaded from the server; real ops never write to localStorage; paid orders post order accounting. See `../app-prototype/README.md`.
+
+Phase 5+6 UI wired 2026-12-22: real sessions load HR via `get_hr` and the
+remaining sections via `get_workspace`; approved-UI mutations are diffed
+against the last server snapshot and sent to the matching RPC (employee/
+archive/document/note, profile with logo/cover upload to
+`restaurant-public`, plan/cycle/cancel, Daily Post, AI usage metering +
+prompt/art library + settings card, branding/CMS/portfolio/docs/support,
+member role/grants/status via `set_membership_access`), then reloaded
+from the server. Employee documents upload to the private
+`employee-documents` bucket and open through 5-minute signed URLs;
+identity reveal and salary-file views write access-log rows. Card UI is
+disabled in real sessions (no payment connected, nothing stored). Guest
+QR menu shows the published Daily Post hero; recipe ingredients load
+with the menu for owner/manager/stock roles and sync inside `sync_menu`,
+so order completion deducts stock once via `record_consumption`. Demo
+tenants stay separate and untouched. See `../app-prototype/README.md`.

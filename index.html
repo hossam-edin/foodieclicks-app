@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://tipjdwrkxhmbydqtpyeu.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Foodieclicks App</title><meta name="fc-build" content="2026-12-22-security-1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://tipjdwrkxhmbydqtpyeu.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Foodieclicks App</title><meta name="fc-build" content="2026-12-22-phase56-1">
 <script>
 /* Safe storage: in opaque-origin frames (srcdoc / sandboxed panel previews)
    merely touching window.localStorage throws. Probe once; if native storage
@@ -7835,7 +7835,7 @@ function saveOps(){try{FC_STORE.setItem(opsKey(tenantId),JSON.stringify(O()));re
 function resetOps(){FC_STORE.removeItem(opsKey(tenantId));OPS[tenantId]=migrateStockData(seedOps(tenantId));render();toast(aa("saved"))}
 function syncOrderAccounting(o){if(!o||!o.accountingLinked)return;const id="order-"+o.id;O().records=O().records.filter(r=>r.id!==id);if(o.payment==="paid"&&o.state!=="cancelled"){const method=o.paymentMethod||"cash";const source=O().sources.find(s=>s.type==="salesChannel"&&((method==="cash"&&/cash/i.test(s.name))||(method==="card"&&/card|qr/i.test(s.name))||(method==="bank"&&/bank/i.test(s.name))))||O().sources.find(s=>s.type==="salesChannel")||O().sources[0];O().records.unshift({id,type:"revenue",date:String(o.time||DEMO_TODAY).slice(0,10),title:"QR order #"+o.id,category:"QR orders",sourceId:source?source.id:"",amount:Number(o.total||0),method,status:"paid",notes:"VAT "+Number(o.vat||0).toFixed(2)+" · Service "+Number(o.service||0).toFixed(2),supplierId:"",employeeId:""})}saveOps()}
 function fmtDate(d){if(!d)return "—";return new Date(d+"T12:00:00").toLocaleDateString(lang==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"short",year:"numeric"})}
-function daysUntil(d){if(!d)return null;return Math.round((new Date(d+"T12:00:00")-new Date(DEMO_TODAY+"T12:00:00"))/86400000)}
+function daysUntil(d){if(!d)return null;const base=(typeof tenantId!=="undefined"&&(String(tenantId).startsWith("real-")||tenantId==="guest"))?new Date().toISOString().slice(0,10):DEMO_TODAY;return Math.round((new Date(d+"T12:00:00")-new Date(base+"T12:00:00"))/86400000)}
 function sourceName(id){return O().sources.find(s=>s.id===id)?.name||"—"}
 function supplierName(id){return O().suppliers.find(s=>s.id===id)?.name||""}
 function employeeName(id){return O().employees.find(e=>e.id===id)?.name||""}
@@ -8587,7 +8587,7 @@ function deleteArt(id){N().art=N().art.filter(x=>x.id!==id);saveNext();render();
 const DAILY_HEADLINES={item:"itemOfDay",popular:"mostPopular",offer:"todaysOffer",favourite:"favourite"};
 function dailyPostData(){if(!N().dailyPost)N().dailyPost=seedNext(tenantId).dailyPost;return N().dailyPost}
 function dailyPostItem(dp){return R().items.find(i=>String(i.id)===String(dp.itemId))||R().items.find(i=>i.available)||R().items[0]}
-function dailyPostVisible(dp){const today=typeof DEMO_TODAY!=="undefined"?DEMO_TODAY:new Date().toISOString().slice(0,10);return !!(dp&&dp.published&&(!dp.date||dp.date<=today))}
+function dailyPostVisible(dp){const today=(typeof tenantId!=="undefined"&&(String(tenantId).startsWith("real-")||tenantId==="guest"))?new Date().toISOString().slice(0,10):(typeof DEMO_TODAY!=="undefined"?DEMO_TODAY:new Date().toISOString().slice(0,10));return !!(dp&&dp.published&&(!dp.date||dp.date<=today))}
 function dailyPostHero(force=false){
  const dp=(typeof N==="function"&&NEXT[tenantId])?dailyPostData():null;if(!dp)return "";
  if(!force&&!dailyPostVisible(dp))return "";
@@ -11435,7 +11435,8 @@ function applyRealIdentity(){
  const r=activeMembership.restaurant||{};
  const nameEn=r.name||"My restaurant",nameAr=r.name_ar||r.name||"مطعمي";
  if(typeof DATA!=="undefined"&&DATA[tenantId]){DATA[tenantId].name={en:nameEn,ar:nameAr};DATA[tenantId].slug=r.slug||DATA[tenantId].slug}
- if(typeof NEXT!=="undefined"&&NEXT[tenantId]&&NEXT[tenantId].profile){
+ if(typeof NEXT!=="undefined"&&NEXT[tenantId]&&NEXT[tenantId].profile&&
+    !NEXT[tenantId].__serverProfile){
   const p=NEXT[tenantId].profile;p.nameEn=nameEn;p.nameAr=nameAr;p.slug=r.slug||p.slug;
   if(r.phone){p.phone=r.phone;p.whatsapp=r.phone}
   if(r.slogan)p.tagline={en:r.slogan,ar:r.slogan};
@@ -11696,7 +11697,7 @@ document.addEventListener("change",e=>{
   if(m){activeMembership=m;applyRealIdentity();if(typeof render==="function")render()}
  }
 },true);
-window.FC_BUILD="2026-12-22-security-1";
+window.FC_BUILD="2026-12-22-phase56-1";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -11766,7 +11767,7 @@ function mapMenu(menu,currency){
    desc:{en:i.desc_en||"",ar:i.desc_ar||i.desc_en||""},
    recipe:{en:i.recipe_en||"",ar:i.recipe_ar||i.recipe_en||""},
    allergens:i.allergens||[],spice:i.spice_level??0,prep:i.prep_minutes??15,
-   recipeIngredients:[],
+   recipeIngredients:(i.recipe_ingredients||[]).map(x=>({stockId:x.stockId,qty:Number(x.qty||0)})),
    options:(i.options||[]).map(o=>({id:o.id,name:{en:o.name_en,ar:o.name_ar||o.name_en},
      price:Number(o.price_delta||0)}))}));
  return{settings:mapSettings(menu.settings,currency),categories:cats,items};
@@ -11796,7 +11797,7 @@ function applyMenu(menu,currency){
 }
 function snapshotMenu(){
  const r=R();
- try{return JSON.stringify({s:r.settings,c:r.categories,i:r.items.map(x=>({...x,recipeIngredients:undefined,imgMeta:undefined}))})}catch(e){return ""}
+ try{return JSON.stringify({s:r.settings,c:r.categories,i:r.items.map(x=>({...x,imgMeta:undefined}))})}catch(e){return ""}
 }
 function menuPayload(){
  const r=R(),catIndex={};
@@ -11816,6 +11817,8 @@ function menuPayload(){
     image_url:it.img&&!String(it.img).startsWith("assets/")&&String(it.img).length<2000000?it.img:null,
     is_available:it.available!==false,is_featured:!!it.featured,
     allergens:it.allergens||[],spice_level:it.spice??0,prep_minutes:it.prep??15,
+    recipe_ingredients:(it.recipeIngredients||[]).filter(x=>x.stockId&&Number(x.qty)>0)
+      .map(x=>({stockId:x.stockId,qty:Number(x.qty)})),
     sort_order:i,
     options:(it.options||[]).map((o,j)=>({name_en:o.name.en,name_ar:o.name.ar,
       price_delta:Number(o.price||0),sort_order:j}))}))};
@@ -11917,6 +11920,18 @@ async function loadGuest(slug){
  tenantId="guest";
  if(typeof CARTS!=="undefined")CARTS.guest=CARTS.guest||[];
  applyMenu(data.menu,rest.currency);
+ if(typeof NEXT!=="undefined"){
+  const dp=data.daily_post;
+  NEXT.guest={dailyPost:dp?{itemId:dp.item_id,headline:dp.headline||"item",
+    caption:{en:dp.caption_en||"",ar:dp.caption_ar||dp.caption_en||""},
+    image:dp.image_url||"",date:dp.date||"",published:true}
+   :{itemId:null,headline:"item",caption:{en:"",ar:""},image:"",date:"",published:false},
+   profile:{nameEn:rest.name,nameAr:rest.name_ar||rest.name,slug:rest.slug,
+    tagline:{en:rest.slogan||"",ar:rest.slogan_ar||rest.slogan||""},
+    phone:rest.phone||"",whatsapp:rest.whatsapp||rest.phone||"",
+    opening:rest.opening||"",closing:rest.closing||""}};
+  if(rest.whatsapp&&DATA.guest.settings)DATA.guest.settings.whatsapp=rest.whatsapp;
+ }
  enterGuestShell();
 }
 function enterGuestShell(){
@@ -12640,4 +12655,545 @@ window.FC_OPS={get loaded(){return opsLoaded},
 })();
 </script>
 
+<script>
+/* ===== Phase 5+6: HR + Daily Post/AI/Plans/Profile/Recipes (2026-12-22) =====
+   Real sessions load HR from get_hr (migration 007, grant-aware: salary
+   omitted / identity masked server-side, documents in the private bucket)
+   and the remaining sections from get_workspace (migration 008: profile,
+   subscription state with NO payment, Daily Post, AI usage/settings with
+   metering only and no video, branding/CMS/portfolio/docs/support,
+   members/audit from the server). Approved-UI mutations are diffed
+   against the last server snapshot and sent to the matching RPC; the
+   server re-checks role/grants/plan/limits on every call. Recipe
+   ingredients ride inside sync_menu (Phase 2 layer). Demo tenants keep
+   the localStorage demo layer untouched and separate; real sessions
+   never write HR/profile/subscription data to localStorage. If 007/008
+   are not applied yet, the real workspace stays empty (never demo data). */
+(function(){
+"use strict";
+const SB_URL="https://tipjdwrkxhmbydqtpyeu.supabase.co";
+const SB_KEY="sb_publishable_Ts9iepcbjL-AYdkrCyBw5A_zgTLf90u";
+const ar=()=>typeof lang!=="undefined"&&lang==="ar";
+const L=(en,arText)=>ar()?arText:en;
+const clone=v=>JSON.parse(JSON.stringify(v==null?null:v));
+let realRestaurantId=null,hrLoaded=false,wsLoaded=false,loading=false;
+let hrBaseline=null,nextBaseline=null,syncTimer=null,syncing=false,syncQueued=false;
+
+const membership=()=>window.FC_AUTH&&FC_AUTH.session&&FC_AUTH.membership;
+const isRealSession=()=>!!membership();
+const isRealWs=()=>!!((hrLoaded||wsLoaded)&&membership()&&
+  membership().restaurant&&membership().restaurant.id===realRestaurantId&&
+  typeof tenantId!=="undefined"&&
+  tenantId===FC_AUTH.realWorkspaceId(membership()));
+const role=()=>membership()?membership().role:null;
+
+async function rpc(name,args){
+ const headers={"apikey":SB_KEY,"Content-Type":"application/json"};
+ const session=window.FC_AUTH&&FC_AUTH.session;
+ if(session&&session.access_token)headers.Authorization="Bearer "+session.access_token;
+ const res=await fetch(SB_URL+"/rest/v1/rpc/"+name,
+   {method:"POST",headers,body:JSON.stringify(args||{})});
+ const text=await res.text();let data=null;
+ try{data=text?JSON.parse(text):null}catch(e){data=text}
+ if(!res.ok){const err=new Error((data&&(data.message||data.msg||data.hint))||
+   ("HTTP "+res.status));err.status=res.status;throw err}
+ return data;
+}
+async function storageUpload(bucket,path,dataUrl){
+ const match=String(dataUrl).match(/^data:([^;]+);base64,(.*)$/);
+ if(!match)throw new Error("unsupported file");
+ const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));
+ const session=window.FC_AUTH&&FC_AUTH.session;
+ const res=await fetch(SB_URL+"/storage/v1/object/"+bucket+"/"+
+   path.split("/").map(encodeURIComponent).join("/"),
+  {method:"POST",headers:{"apikey":SB_KEY,
+   "Authorization":"Bearer "+(session&&session.access_token),
+   "Content-Type":match[1],"x-upsert":"true"},body:bytes});
+ if(!res.ok)throw new Error("upload failed ("+res.status+")");
+ return{path,mime:match[1],size:bytes.length};
+}
+async function storageRemove(bucket,path){
+ const session=window.FC_AUTH&&FC_AUTH.session;
+ try{await fetch(SB_URL+"/storage/v1/object/"+bucket,
+  {method:"DELETE",headers:{"apikey":SB_KEY,
+   "Authorization":"Bearer "+(session&&session.access_token),
+   "Content-Type":"application/json"},
+   body:JSON.stringify({prefixes:[path]})})}catch(e){}
+}
+async function signedDocUrl(path){
+ const session=window.FC_AUTH&&FC_AUTH.session;
+ const res=await fetch(SB_URL+"/storage/v1/object/sign/employee-documents/"+
+   path.split("/").map(encodeURIComponent).join("/"),
+  {method:"POST",headers:{"apikey":SB_KEY,
+   "Authorization":"Bearer "+(session&&session.access_token),
+   "Content-Type":"application/json"},
+   body:JSON.stringify({expiresIn:300})});
+ if(!res.ok)return "";
+ const data=await res.json().catch(()=>null);
+ return data&&data.signedURL?SB_URL+"/storage/v1"+data.signedURL:"";
+}
+
+/* ---- snapshots for diff transport ---- */
+const EMP_FIELDS=["name","initials","role","department","location","phone",
+ "phone2","email","nationality","dob","address","emergency","joining",
+ "noticeDays","expectedLeaving","contractStart","contractEnd","salary",
+ "salaryDay","status","leaveEntitlement","leaveTaken","passportNo",
+ "passportExpiry","idExpiry","photo","archiveReason"];
+const pick=(obj,keys)=>{const out={};keys.forEach(k=>{out[k]=obj?obj[k]:undefined});return out};
+const stripEmployee=e=>({...pick(e,EMP_FIELDS),id:e.id,
+ documents:(e.documents||[]).map(d=>pick(d,["id","type","name","expiry","storagePath","size"])),
+ notes:(e.notes||[]).map(n=>pick(n,["id","type","date","text"]))});
+const snapshotHr=()=>(O().employees||[]).map(stripEmployee);
+const NEXT_FIELDS=["profile","subscription","dailyPost","posts","prompts",
+ "art","branding","cms","portfolio","docs","supportRequests","members",
+ "paymentMethods"];
+function snapshotNext(){
+ const n=N(),out={};
+ NEXT_FIELDS.forEach(k=>{out[k]=clone(n[k]==null?
+   (k==="profile"||k==="subscription"||k==="dailyPost"||k==="branding"?{}:[]):n[k])});
+ out.aiUsed=n.ai?Number(n.ai.used||0):0;
+ out.artCount=(n.art||[]).length;
+ return out;
+}
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const byId=list=>{const m={};(list||[]).forEach(x=>{if(x&&x.id!=null)m[x.id]=x});return m};
+
+/* ---- apply server payloads into the approved UI shapes ---- */
+function applyHr(data){
+ const docUrls={};
+ (O().employees||[]).forEach(e=>(e.documents||[]).forEach(d=>{
+   if(d.dataUrl)docUrls[d.id]=d.dataUrl}));
+ O().employees=(data.employees||[]).map(e=>({
+  ...e,
+  dob:e.dob||"",expectedLeaving:e.expectedLeaving||"",
+  contractStart:e.contractStart||"",contractEnd:e.contractEnd||"",
+  joining:e.joining||"",passportExpiry:e.passportExpiry||"",
+  idExpiry:e.idExpiry||"",archivedAt:e.archivedAt||undefined,
+  documents:(e.documents||[]).map(d=>({...d,expiry:d.expiry||"",
+    dataUrl:docUrls[d.id]||undefined})),
+  notes:e.notes||[]}));
+ hrBaseline=snapshotHr();
+}
+function publicUrl(path){return path?
+ SB_URL+"/storage/v1/object/public/restaurant-public/"+path:""}
+function applyWorkspace(data){
+ const n=N(),messages=(n.ai&&n.ai.messages)||[];
+ const p=data.profile||{};
+ n.profile={...p,
+  logo:p.logoPath?publicUrl(p.logoPath):"assets/wordmark.png",
+  cover:p.coverPath?publicUrl(p.coverPath):"",
+  savedAt:(n.profile&&n.profile.savedAt)||undefined};
+ delete n.profile.logoPath;delete n.profile.coverPath;
+ n.__serverProfile=true;
+ n.subscription=data.subscription||n.subscription;
+ n.billingHistory=data.billingHistory||[];
+ n.paymentMethods=[]; /* no payment provider: no card data is stored */
+ n.dailyPost=data.dailyPost||n.dailyPost;
+ if(n.dailyPost&&!n.dailyPost.date)n.dailyPost.date="";
+ n.posts=data.posts||[];
+ n.ai={used:Number((data.ai||{}).used||0),
+   limit:Number((data.ai||{}).limit||0),
+   settings:(data.ai||{}).settings||{},messages};
+ n.prompts=data.prompts||[];n.art=data.art||[];
+ const s=data.settings||{};
+ n.branding={brandName:p.nameEn||"",primary:"#0a111c",accent:"#f5a600",
+   font:"Inter + Cairo",logo:"assets/wordmark.png",...(s.branding||{})};
+ n.cms=s.cms||[];n.portfolio=s.portfolio||[];n.docs=s.docs||[];
+ n.supportRequests=s.supportRequests||[];
+ n.members=data.members||[];n.audit=data.audit||[];
+ /* Keep the shell + context copy in step with the saved profile. */
+ const r=R();
+ r.name={en:p.nameEn||r.name.en,ar:p.nameAr||r.name.ar};
+ if(p.slug)r.slug=p.slug;
+ if(p.coverPath)r.hero=publicUrl(p.coverPath);
+ if(r.settings)r.settings.whatsapp=p.whatsapp||"";
+ const m=membership();
+ if(m&&m.restaurant)Object.assign(m.restaurant,{
+   name:p.nameEn,name_ar:p.nameAr,slug:p.slug,phone:p.phone,
+   slogan:(p.tagline||{}).en,address:(p.address||{}).en,
+   city:(p.city||{}).en,logo_path:p.logoPath||null,
+   cover_path:p.coverPath||null,is_published:!!p.publicVisible});
+ nextBaseline=snapshotNext();
+}
+function setFoot(){
+ const foot=document.querySelector(".side-foot");
+ if(foot&&isRealWs())foot.textContent=L(
+  "Real account · menu, orders, inventory, accounting, HR, Daily Post, AI, plans & profile are live.",
+  "حساب حقيقي · القائمة والطلبات والمخزون والمحاسبة والموظفون ومنشور اليوم والذكاء الاصطناعي والباقات والملف الشخصي مباشرة.")
+  +(FC_AUTH.session&&FC_AUTH.session.user?" · "+FC_AUTH.session.user.email:"");
+}
+async function loadReal(m){
+ if(!m||!m.restaurant||loading)return;
+ if((hrLoaded||wsLoaded)&&realRestaurantId===m.restaurant.id)return;
+ loading=true;realRestaurantId=m.restaurant.id;
+ const rid=realRestaurantId;
+ try{
+  const [hr,ws]=await Promise.allSettled([
+    rpc("get_hr",{p_restaurant_id:rid}),
+    rpc("get_workspace",{p_restaurant_id:rid})]);
+  if(typeof FC_AUTH.ensureRealWorkspace==="function")
+    tenantId=FC_AUTH.ensureRealWorkspace(m);
+  if(hr.status==="fulfilled"){applyHr(hr.value);hrLoaded=true}
+  else hrLoaded=false;
+  if(ws.status==="fulfilled"){applyWorkspace(ws.value);wsLoaded=true}
+  else wsLoaded=false;
+  if((hrLoaded||wsLoaded)&&document.getElementById("app")&&
+     document.getElementById("app").style.display==="block")render();
+  setFoot();
+ }finally{loading=false}
+}
+async function reload(){
+ const rid=realRestaurantId,m=membership();
+ if(!rid||!m)return;
+ const [hr,ws]=await Promise.allSettled([
+   rpc("get_hr",{p_restaurant_id:rid}),
+   rpc("get_workspace",{p_restaurant_id:rid})]);
+ if(hr.status==="fulfilled"){applyHr(hr.value);hrLoaded=true}
+ if(ws.status==="fulfilled"){applyWorkspace(ws.value);wsLoaded=true}
+ const modalOpen=document.querySelector("#modalWrap.show");
+ if(!modalOpen&&document.getElementById("app")&&
+    document.getElementById("app").style.display==="block")render();
+ setFoot();
+}
+
+/* ---- HR diff: employees, archive/restore, documents, notes ---- */
+async function syncHr(rid){
+ if(!hrLoaded||!hrBaseline)return;
+ const cur=snapshotHr(),base=hrBaseline;
+ if(same(cur,base))return;
+ const call=(name,args)=>rpc(name,{p_restaurant_id:rid,...args});
+ const bEmp=byId(base),cEmp=byId(cur);
+ const fullById=byId(O().employees||[]);
+ for(const e of cur){
+  const b=bEmp[e.id];
+  if(b&&b.status!=="archived"&&e.status==="archived"){
+   await call("archive_employee",{p_ref:e.id,
+     p_reason:e.archiveReason||"Archived"});
+   continue;
+  }
+  if(b&&b.status==="archived"&&e.status!=="archived"){
+   await call("restore_employee",{p_ref:e.id});
+   if(e.status!=="left")
+    await call("upsert_employee",{p_payload:pick(e,["id",...EMP_FIELDS])});
+  }else if(!b||!same(pick(b,EMP_FIELDS),pick(e,EMP_FIELDS))){
+   await call("upsert_employee",{p_payload:pick(e,["id",...EMP_FIELDS])});
+  }
+  /* Documents for this employee. */
+  const bDocs=byId(b?b.documents:[]),cDocs=byId(e.documents);
+  for(const d of e.documents||[]){
+   const bd=bDocs[d.id];
+   if(bd&&same(bd,d))continue;
+   const full=(fullById[e.id]&&
+     (fullById[e.id].documents||[]).find(x=>x.id===d.id))||{};
+   let storagePath=d.storagePath||full.storagePath||null;
+   let mime=full.mimeType||null,size=d.size||full.size||null;
+   if(full.dataUrl&&String(full.dataUrl).startsWith("data:")&&
+      (!bd||!bd.storagePath)){
+    const safe=String(d.name||"document").replace(/[^\w.\-]+/g,"_");
+    const up=await storageUpload("employee-documents",
+      rid+"/"+e.id+"/"+d.id+"-"+safe,full.dataUrl);
+    storagePath=up.path;mime=up.mime;size=up.size;
+    full.storagePath=storagePath;
+   }
+   await call("upsert_employee_document",{p_payload:{
+     id:d.id,employeeId:e.id,type:d.type,name:d.name,
+     expiry:d.expiry||"",storagePath,mimeType:mime,size}});
+  }
+  for(const d of (b?b.documents:[])){
+   if(cDocs[d.id])continue;
+   const out=await call("delete_employee_document",{p_ref:d.id});
+   if(out&&out.storagePath)
+     await storageRemove("employee-documents",out.storagePath);
+  }
+  /* Notes for this employee. */
+  const bNotes=byId(b?b.notes:[]),cNotes=byId(e.notes);
+  for(const n of e.notes||[])
+   if(!bNotes[n.id]||!same(bNotes[n.id],n))
+    await call("upsert_employee_note",{p_payload:{...n,employeeId:e.id}});
+  for(const n of (b?b.notes:[]))
+   if(!cNotes[n.id])await call("delete_employee_note",{p_ref:n.id});
+ }
+ /* Hard delete does not exist for employees (archive instead): a row
+    missing from the UI list is restored by the reload, never deleted. */
+}
+
+/* ---- NEXT diff: profile, subscription, daily, AI, settings, members ---- */
+function pathFromUrl(value){
+ if(!value)return null;
+ const marker="/restaurant-public/";
+ const i=String(value).indexOf(marker);
+ if(i>=0)return String(value).slice(i+marker.length);
+ return null; /* demo asset / removed photo */
+}
+async function syncNext(rid){
+ if(!wsLoaded||!nextBaseline)return;
+ const cur=snapshotNext(),base=nextBaseline;
+ if(same(cur,base))return;
+ const call=(name,args)=>rpc(name,{p_restaurant_id:rid,...args});
+ const n=N();
+
+ if(!same(cur.paymentMethods,base.paymentMethods)&&
+    cur.paymentMethods.length){
+  if(typeof toast==="function")toast(L(
+   "Payment is not connected yet, so no card was stored.",
+   "الدفع غير متصل بعد، لذلك لم تُحفظ أي بطاقة."));
+ }
+
+ if(!same(cur.profile,base.profile)){
+  if(role()!=="owner"){
+   if(typeof toast==="function")toast(L(
+    "Only the owner can save the restaurant profile.",
+    "المالك فقط يمكنه حفظ ملف المطعم."));
+  }else{
+   const p={...cur.profile};
+   for(const kind of ["logo","cover"]){
+    const value=p[kind];
+    if(value&&String(value).startsWith("data:image/")){
+     const ext=value.includes("image/png")?"png":
+       value.includes("image/webp")?"webp":"jpg";
+     const up=await storageUpload("restaurant-public",
+       rid+"/"+kind+"."+ext,value);
+     p[kind+"Path"]=up.path;
+    }else p[kind+"Path"]=pathFromUrl(value);
+    delete p[kind];delete p[kind+"Name"];delete p[kind+"Size"];
+    delete p[kind+"SavedAt"];
+   }
+   delete p.savedAt;
+   await call("save_profile",{p_payload:p});
+  }
+ }
+
+ if(!same(cur.subscription,base.subscription))
+  await call("set_subscription",{p_payload:{
+    planId:cur.subscription.planId,cycle:cur.subscription.cycle,
+    cancelAtPeriodEnd:!!cur.subscription.cancelAtPeriodEnd}});
+
+ if(!same(cur.dailyPost,base.dailyPost)||!same(cur.posts,base.posts))
+  await call("save_daily_post",{p_payload:{
+    dailyPost:cur.dailyPost,posts:cur.posts}});
+
+ /* AI metering: the UI already incremented used (assistant +1, image +5);
+    the server re-checks plan/switches/limit and is the source of truth. */
+ const delta=cur.aiUsed-base.aiUsed;
+ if(delta>0){
+  const kind=cur.artCount>base.artCount?"image":"assistant";
+  await call("record_ai_usage",{p_kind:kind,p_units:delta});
+ }
+ if(!same(cur.prompts,base.prompts)||!same(cur.art,base.art))
+  await call("save_ai_library",{p_payload:{
+    prompts:cur.prompts,art:cur.art}});
+
+ const settingsChanged=["branding","cms","portfolio","docs",
+   "supportRequests"].some(k=>!same(cur[k],base[k]));
+ if(settingsChanged)
+  await call("save_restaurant_settings",{p_payload:{
+    branding:cur.branding,cms:cur.cms,portfolio:cur.portfolio,
+    docs:cur.docs,supportRequests:cur.supportRequests}});
+
+ /* Member role/grants/status changes go through the audited RPC. */
+ const bMem=byId(base.members);
+ const roleMap={hrManager:"hr_manager",stockManager:"stock_manager"};
+ for(const m of cur.members){
+  const b=bMem[m.id];if(!b)continue;
+  if(b.role!==m.role||b.status!==m.status||
+     !same(b.grants||[],m.grants||[]))
+   await rpc("set_membership_access",{
+     p_membership_id:m.id,p_role:roleMap[m.role]||m.role,
+     p_grants:m.grants||[],
+     p_status:m.status==="approved"?"active":"suspended"});
+ }
+}
+
+async function diffSync(){
+ if(!isRealWs())return;
+ if(syncing){syncQueued=true;return}
+ syncing=true;
+ try{
+  await syncHr(realRestaurantId);
+  await syncNext(realRestaurantId);
+  await reload();
+ }catch(e){
+  if(typeof toast==="function")toast(L(
+   "Could not save to the server: ","تعذّر الحفظ على الخادم: ")+
+   String(e&&e.message||e));
+  try{await reload()}catch(_){}
+ }finally{
+  syncing=false;
+  if(syncQueued){syncQueued=false;scheduleSync()}
+ }
+}
+function scheduleSync(){
+ if(!isRealWs())return;
+ clearTimeout(syncTimer);syncTimer=setTimeout(diffSync,600);
+}
+
+/* saveOps/saveNext: real sessions sync to the server and never write
+   HR/profile/subscription data to localStorage; demo is untouched. */
+const prevSaveOps=window.saveOps;
+window.saveOps=function(){
+ const out=prevSaveOps?prevSaveOps():true;
+ if(isRealWs())scheduleSync();
+ return out;
+};
+const prevSaveNext=window.saveNext;
+window.saveNext=function(){
+ if(isRealSession()){
+  if(isRealWs())scheduleSync();
+  return true; /* migrations pending: session-only, never demo storage */
+ }
+ return prevSaveNext?prevSaveNext():true;
+};
+const prevResetNext=window.resetNext;
+window.resetNext=function(){
+ if(isRealSession()){
+  if(typeof toast==="function")toast(L(
+   "Reset is demo-only. Real records stay on the server.",
+   "إعادة التعيين للتجربة فقط. السجلات الحقيقية تبقى على الخادم."));
+  return;
+ }
+ return prevResetNext&&prevResetNext();
+};
+
+/* No payment provider: card UI never stores anything in real sessions. */
+["cardForm","makeDefaultCard","removeCard"].forEach(fn=>{
+ const prev=window[fn];
+ window[fn]=function(){
+  if(isRealSession()){
+   if(typeof toast==="function")toast(L(
+    "Payment is not connected yet, so no card can be added or stored.",
+    "الدفع غير متصل بعد، لذلك لا يمكن إضافة أو حفظ أي بطاقة."));
+   return;
+  }
+  return prev&&prev.apply(this,arguments);
+ };
+});
+
+/* Identity reveal + salary-view logging + signed document URLs. */
+const prevReveal=window.revealIdentity;
+window.revealIdentity=async function(id,btn){
+ if(!isRealWs())return prevReveal&&prevReveal(id,btn);
+ try{
+  const out=await rpc("reveal_employee_identity",
+    {p_restaurant_id:realRestaurantId,p_ref:id,
+     p_surface:"employee file"});
+  const e=(O().employees||[]).find(x=>x.id===id);
+  if(e)e.passportNo=out.passportNo||e.passportNo;
+  const parent=btn&&btn.parentElement;
+  if(parent&&out.passportNo){
+   const walker=document.createTreeWalker(parent,NodeFilter.SHOW_TEXT);
+   while(walker.nextNode()){const node=walker.currentNode;
+    if(node.nodeValue.includes("••••"))
+     node.nodeValue=node.nodeValue.replace(/••••\S*/g,out.passportNo)}
+  }
+  if(btn)btn.remove();
+ }catch(e){
+  if(typeof toast==="function")toast(String(e&&e.message||e));
+ }
+};
+const prevEmployeeDetail=window.employeeDetail;
+if(prevEmployeeDetail)window.employeeDetail=async function(id){
+ if(isRealWs()){
+  const e=(O().employees||[]).find(x=>x.id===id);
+  if(e){
+   if(typeof canSeeSalaryDetails==="function"&&canSeeSalaryDetails())
+    rpc("log_hr_access",{p_restaurant_id:realRestaurantId,p_ref:id,
+      p_surface:"employee file"}).catch(()=>{});
+   for(const d of e.documents||[])
+    if(d.storagePath&&!d.dataUrl)
+     d.dataUrl=await signedDocUrl(d.storagePath).catch(()=>"")||undefined;
+  }
+ }
+ return prevEmployeeDetail(id);
+};
+
+/* AI settings card (limit + switches), appended to the approved AI view. */
+window.fcSaveAiSettings=async function(){
+ if(!isRealWs())return;
+ const limit=document.getElementById("fcAiLimit");
+ const assistant=document.getElementById("fcAiAssistant");
+ const image=document.getElementById("fcAiImage");
+ try{
+  const out=await rpc("save_ai_settings",{p_restaurant_id:realRestaurantId,
+   p_payload:{monthlyLimit:Number(limit&&limit.value||1000),
+     assistantEnabled:!!(assistant&&assistant.checked),
+     imageStudioEnabled:!!(image&&image.checked)}});
+  if(N().ai){N().ai.settings=out;N().ai.limit=out.monthlyLimit}
+  if(nextBaseline)nextBaseline=snapshotNext();
+  render();
+  if(typeof toast==="function")toast(L("AI settings saved.",
+    "حُفظت إعدادات الذكاء الاصطناعي."));
+ }catch(e){
+  if(typeof toast==="function")toast(String(e&&e.message||e));
+ }
+};
+const prevRenderAiView=window.renderAiView;
+if(prevRenderAiView)window.renderAiView=function(){
+ const html=prevRenderAiView();
+ if(!isRealWs()||!["owner","manager"].includes(role()))return html;
+ const s=(N().ai&&N().ai.settings)||{};
+ const card=`<article class="card" style="margin-top:18px">
+  <div class="eyebrow">${L("AI settings","إعدادات الذكاء الاصطناعي")}</div>
+  <h3 style="margin:6px 0">${L("Monthly limit & switches",
+    "الحد الشهري والمفاتيح")}</h3>
+  <p class="muted">${L(
+   "Metering only — assistant message 1 unit, image 5 units. No video generation.",
+   "قياس الاستخدام فقط — رسالة المساعد وحدة واحدة والصورة خمس وحدات. لا يوجد توليد فيديو.")}</p>
+  <div class="form-grid">
+   <label>${L("Monthly limit (units)","الحد الشهري (وحدات)")}
+    <input class="input" id="fcAiLimit" type="number" min="0" max="100000"
+     value="${Number(s.monthlyLimit??1000)}"></label>
+   <label class="check"><input type="checkbox" id="fcAiAssistant"
+     ${s.assistantEnabled===false?"":"checked"}>
+    ${L("AI Assistant on","مساعد الذكاء الاصطناعي مفعّل")}</label>
+   <label class="check"><input type="checkbox" id="fcAiImage"
+     ${s.imageStudioEnabled===false?"":"checked"}>
+    ${L("Image Studio on","استوديو الصور مفعّل")}</label>
+  </div>
+  <div class="row-actions"><button class="btn" onclick="fcSaveAiSettings()">${
+   L("Save AI settings","حفظ إعدادات الذكاء الاصطناعي")}</button></div>
+ </article>`;
+ return html+card;
+};
+
+/* Boot / tenant switch / sign-in hooks (mirrors the earlier layers). */
+function checkSession(){
+ const m=membership();
+ if(m&&m.restaurant&&(!(hrLoaded||wsLoaded)||
+    realRestaurantId!==m.restaurant.id))loadReal(m);
+ if(!m){hrLoaded=false;wsLoaded=false;hrBaseline=null;
+   nextBaseline=null;realRestaurantId=null}
+}
+const prevAuthSubmit=window.fcAuthSubmit;
+if(prevAuthSubmit)window.fcAuthSubmit=async function(event){
+ const out=await prevAuthSubmit(event);checkSession();return out;
+};
+document.addEventListener("change",e=>{
+ if(e.target&&(e.target.id==="tenantSelect"||
+    e.target.id==="mobileTenantSelect"))setTimeout(checkSession,80);
+},true);
+const prevEnterDemo=window.fcEnterDemo;
+if(prevEnterDemo)window.fcEnterDemo=function(event){
+ hrLoaded=false;wsLoaded=false;hrBaseline=null;nextBaseline=null;
+ realRestaurantId=null;
+ return prevEnterDemo(event);
+};
+const prevLogout=window.fcLogout;
+if(prevLogout)window.fcLogout=async function(){
+ const out=await prevLogout();
+ if(out!==false){hrLoaded=false;wsLoaded=false;hrBaseline=null;
+   nextBaseline=null;realRestaurantId=null}
+ return out;
+};
+let tries=0;
+const bootTimer=setInterval(()=>{
+ tries++;checkSession();
+ if((hrLoaded&&wsLoaded)||tries>=30)clearInterval(bootTimer);
+},1000);
+if(bootTimer&&bootTimer.unref)bootTimer.unref();
+
+window.FC_WORKSPACE={get loaded(){return hrLoaded&&wsLoaded},
+ get hrLoaded(){return hrLoaded},get wsLoaded(){return wsLoaded},
+ loadReal,syncNow:diffSync,isRealWs};
+})();
+</script>
 </body></html>
