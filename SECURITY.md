@@ -19,7 +19,7 @@ Date: 2026-12-22. Scope: app at https://app.foodieclicks-in.com, Supabase projec
    The app has **zero JavaScript dependencies**: no package.json, no CDN scripts, all code inline in one HTML file; only external resource is Google Fonts CSS. Website likewise has no external scripts. Nothing to patch; re-scan if a dependency is ever added. (Test-only jsdom lives in /tmp, not shipped.)
 
 6. **Error disclosure — PASS, hardened 2026-12-22**
-   Auth errors are mapped to friendly EN/AR messages (friendlyError); raw server messages, stack traces and DB connection details are never shown to users. Added 2026-12-22: Content-Security-Policy meta (connect-src limited to self + Supabase project; object-src none; base-uri/form-action self) and Referrer-Policy strict-origin-when-cross-origin. Known limitation: GitHub Pages cannot set custom HTTP headers (HSTS/X-Frame-Options) — revisit if hosting moves.
+   Auth errors are mapped to friendly EN/AR messages (friendlyError); stack traces and DB connection details are never shown to users (see addendum for two authenticated raw-message toast sites found later). Added 2026-12-22: Content-Security-Policy meta (connect-src limited to self + Supabase project; object-src none; base-uri/form-action self) and Referrer-Policy strict-origin-when-cross-origin. Known limitation: GitHub Pages cannot set custom HTTP headers (HSTS/X-Frame-Options) — revisit if hosting moves.
 
 7. **Security testing before publish — DONE for this phase**
    RLS test scripts in supabase/tests/ (rls_phase0_1.sql, rls_phase2.sql, rollback-safe, two-user cross-tenant checks). Live anon probes above. App test suites green (auth, login-no-demo, session-restore, real-account, menu-orders, hr-privacy, inventory-decisions, accounting, sections, data-flow). Remaining: periodic re-run + external scanner (e.g. OWASP ZAP) before charging clients.
@@ -30,3 +30,88 @@ Date: 2026-12-22. Scope: app at https://app.foodieclicks-in.com, Supabase projec
 - **Final account review** (deferred by Hossam to the end): recovery-code storage confirmation, optional second authenticator, support inbox MFA, re-check tokens/OAuth/audit logs. MFA (Google Authenticator) already enabled, 10/10 recovery codes, email/password only connected, no access tokens/OAuth apps.
 - **Legal**: privacy/terms published EN/AR/RU from actual practices; lawyer review before paying clients, especially after licence renewal.
 - Phone sign-in for app users would need a paid SMS provider — separate decision.
+
+## Addendum — re-check after migrations 005–008 pushed to GitHub (2026-12-22, later)
+
+Scope re-run: secrets scan, dependency scan, live anonymous probes with the
+publishable key from the app, CSP/headers, error-disclosure review. No signup,
+spend, SMTP or backup change was made (separate approvals below).
+
+- **Secrets — PASS.** Regex scan of 51 files (app-pages/, supabase/, website
+  HTML) for service_role keys, sb_secret, private keys, AWS/GitHub/OpenAI/
+  Slack/Stripe tokens, JWTs, credentialed Postgres URLs and password
+  assignments: no secret values found. Hits were only the word `service_role`
+  in warning comments/docs, the single public Supabase publishable key in the
+  app (by design, RLS-enforced), and two i18n "Password" labels (false
+  positives). No secret value is reproduced in this report.
+- **Dependencies — PASS.** Still zero shipped JS dependencies: no
+  package.json in app-pages/ or app-prototype/, no external `<script src>`,
+  only Google Fonts CSS (fonts.googleapis.com / fonts.gstatic.com).
+- **Live anonymous probes — PASS for what is live; 005–008 NOT live yet.**
+  All 14 pre-005 tables (profiles, restaurants, memberships, staff_invites,
+  platform_admins, audit_log, access_log, menu_categories, menu_items,
+  menu_item_options, menu_settings, orders, order_items, order_counters)
+  returned **401 / 42501 permission denied** to anon. Private RPCs
+  `get_my_context` and `get_menu_orders` likewise 401/42501.
+  `get_public_menu` with unknown/empty slug returned 200 `null`
+  (unpublished indistinguishable from unknown). Storage bucket list and
+  object list for `employee-documents` / `restaurant-public` returned empty
+  arrays to anon; `GET /rest/v1/` (OpenAPI) returned 401.
+  **However:** every table/RPC introduced by migrations 005–008 (22 tables:
+  inventory, accounting, HR, workspace/AI/subscriptions; RPCs incl.
+  `get_inventory`, `get_inventory_accounting`, `get_hr`, `get_workspace`,
+  `accounting_summary`, `reveal_employee_identity`, `set_subscription`,
+  `record_ai_usage`, `can_view_inventory`) returned **404 PGRST205/PGRST202 —
+  indistinguishable from a nonexistent object**, re-confirmed on a second
+  probe minutes later. That means migrations 005–008 are pushed to GitHub
+  but are **not yet applied to the live Supabase project (or the PostgREST
+  schema cache has not reloaded)** — consistent with supabase/README.md
+  ("migrations 001–004 are already live", then apply 005–008). Anon access is
+  therefore denied, but authenticated cross-tenant behaviour for
+  inventory/accounting/HR/workspace **cannot be verified live until they are
+  applied**; until then it rests on the migration SQL (RLS enabled on all 22
+  new tables, anon revoked, narrow column grants, RPC-only salary/identity/
+  supplier-cost paths) and `tests/rls_phase3_4.sql` / `tests/rls_phase5_6.sql`.
+  Note the live app (build 2026-12-22-phase56-1) already calls
+  `get_inventory_accounting` / `get_hr` / `get_workspace`, so real sessions
+  will error on those sections until the migrations are applied.
+- **CSP/headers — unchanged, verified live.** `https://app.foodieclicks-in.com/`
+  200 from GitHub Pages with CSP meta (default-src 'self'; connect-src limited
+  to self + the Supabase project; object-src 'none'; base-uri/form-action
+  'self'; script/style 'unsafe-inline' because the app is one inline file;
+  img-src https: for public images) and referrer meta
+  strict-origin-when-cross-origin. No HTTP security headers (HSTS,
+  X-Frame-Options, X-Content-Type-Options, Permissions-Policy) — GitHub Pages
+  cannot set them; frame-ancestors also cannot be delivered via meta.
+  Marketing site https://foodieclicks-in.com/ has no CSP/referrer meta either.
+  Fix requires a hosting/header layer decision (e.g. Cloudflare in front).
+- **Error disclosure — mostly PASS, one minor finding.** Auth errors go
+  through `friendlyError` (friendly EN/AR, generic fallback); no
+  console.error/alert/stack traces in the shipped app. **Finding:** two
+  authenticated-only catch sites toast the raw server message
+  (`toast(String(e&&e.message||e))` — employee identity reveal and AI
+  settings save, in both app-prototype/index.html and app-pages/index.html).
+  Those messages are normally the designed RPC exception text, but an
+  unexpected PostgREST/Postgres error could surface internal detail to a
+  signed-in user. Recommended fix: route both through a friendly mapper
+  (allowlist known RPC messages) in the next app deploy. This corrects the
+  earlier blanket claim that raw server messages are never shown.
+
+### Remaining approval items (no action taken)
+1. **Apply migrations 005–008 in Supabase** (in order), reload schema cache,
+   run `tests/rls_phase3_4.sql` + `tests/rls_phase5_6.sql` with
+   owner/HR/manager/accountant/other-tenant users, then re-run anon +
+   authenticated cross-tenant probes. Needs Hossam/engineer go-ahead and
+   Supabase access — this is the blocker for live verification above.
+2. **Custom SMTP signup** (Resend free / ZeptoMail) + IONOS sending-subdomain
+   DNS + EN/AR auth templates — approval separate, not started.
+3. **Supabase Pro $25/mo backups** + restore drill before real clients —
+   spend approval separate, not started.
+4. **Final account review** (deferred to the end): recovery-code storage,
+   optional second authenticator, support inbox MFA, tokens/OAuth/audit logs.
+5. **Lawyer review** of privacy/terms before paying clients / licence renewal.
+6. **External scan** (e.g. OWASP ZAP) and periodic probe re-run before charging.
+7. **Header layer decision** (Cloudflare or host move) for HSTS/framing, and
+   CSP/referrer meta for the marketing site.
+8. **Raw-toast fix** (2 sites above) with the next approved app deploy.
+9. Phone sign-in would need a paid SMS provider — separate decision.
