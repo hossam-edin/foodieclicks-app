@@ -1,0 +1,38 @@
+# Supabase CLI config for local development / `supabase db push`.
+# Remote project: tipjdwrkxhmbydqtpyeu (Frankfurt, Free plan, MFA on the
+# owning account). Link once with:  supabase link --project-ref tipjdwrkxhmbydqtpyeu
+# The CLI asks for the database password / access token interactively;
+# never put either in this repo or in chat.
+project_id = "foodieclicks"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[auth]
+enabled = true
+site_url = "https://app.foodieclicks-in.com"
+additional_redirect_urls = [
+  "https://app.foodieclicks-in.com",
+  "https://app.foodieclicks-in.com/**",
+]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+enable_anonymous_sign_ins = false
+minimum_password_length = 10
+password_requirements = "lower_upper_letters_digits"
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true
+secure_password_change = true
+
+[storage]
+enabled = true
+file_size_limit = "10MiB"
