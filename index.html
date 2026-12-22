@@ -10198,4 +10198,166 @@ window.dashGo=function(v,tab,date){if(v==="accounting"){const map={daily:"daily"
 })();
 </script>
 
+<script>
+/* Accounting v3 — group detailed decisions, in order:
+   1 two numbers, names + formulas  2 cash closing first (Dashboard + Accounting)
+   3 operating profit = revenue ex VAT/service − accrued expenses − consumption − labour
+   4 purchases cash/liability only  5 consumption: recipe OR opening+purchases−closing
+   6 Food/Labour/Prime  7 supplier repayment: cash in its month only, locked period = correction
+   8 VAT liability (output − input)  9 channel double-count guard
+   10 closing screen: float + lock  11 start: 3 cards (Net, Revenue, Expenses), rest progressive
+   12 Reset developer-only (?dev=1)  13 terms */
+(function(){
+const L3=(en,ar)=>lang==="ar"?ar:en;
+const r2=v=>Math.round(v*100)/100;
+/* 1+3+4: the two numbers */
+window.cashClosing=function(list,float){const inn=list.reduce((s,r)=>s+Math.max(0,signedAmount(r)),0);
+ const out=list.reduce((s,r)=>s+Math.max(0,-signedAmount(r)),0);
+ return{float:Number(float||0),moneyIn:r2(inn),moneyOut:r2(out),netCash:r2(inn-out),expected:r2(Number(float||0)+inn-out)}};
+window.operatingProfit=function(list){return operatingNet(list)};
+window.accruedExpenses=function(list){return r2(sumRecords(list.filter(r=>r.type==="expense")))};
+/* 5: consumption method */
+const _food=foodCostFor;
+foodCostFor=function(list){const o=O();
+ if(o.foodCostMethod==="equation"&&list.length){const dates=list.map(r=>r.date).sort();const from=dates[0],to=dates[dates.length-1];
+  const snap=(o.inventorySnapshots||{})[from.slice(0,7)]||{};
+  const purchases=(o.purchases||[]).filter(p=>String(p.date||"").slice(0,10)>=from&&String(p.date||"").slice(0,10)<=to).reduce((s,p)=>s+Number(p.total||0),0);
+  const opening=Number(snap.opening||0),closing=Number(snap.closing||0);
+  return Math.max(0,r2(opening+purchases-closing))}
+ return _food(list)};
+window.setFoodCostMethod=function(m){O().foodCostMethod=m;saveOps();render()};
+window.saveInventorySnapshot=function(month){const op=document.querySelector("#invOpening"),cl=document.querySelector("#invClosing");if(!op||!cl)return;
+ const o=O();o.inventorySnapshots=o.inventorySnapshots||{};
+ o.inventorySnapshots[month]={opening:Math.max(0,Number(op.value)||0),closing:Math.max(0,Number(cl.value)||0)};
+ o.foodCostMethod="equation";saveOps();render();toast(L3("Saved","حُفظ"))};
+/* 6+8: prime + VAT liability */
+const _prime=primeCost;
+primeCost=function(list){const pc=_prime(list);
+ const inputVat=r2(list.filter(r=>["expense","supplierPayment"].includes(r.type)).reduce((s,r)=>s+Number(r.inputVatAmount||0),0));
+ pc.inputVat=inputVat;pc.vatLiability=r2(pc.vat-inputVat);pc.accruedExpenses=accruedExpenses(list);
+ pc.foodMethod=O().foodCostMethod==="equation"?"equation":"recipe";return pc};
+/* 7+10: locked periods */
+window.isLockedDate=function(date){const o=O();return!!((o.closings||{})[date]||(o.lockedThrough&&date<=o.lockedThrough))};
+window.lockedGuard=function(date){if(isLockedDate(date)){toast(L3("This period is closed and locked. Use a correction entry in the open period.","هذه الفترة مُغلقة ومقفلة. استخدم قيدًا تصحيحيًا في الفترة المفتوحة."));return true}return false};
+window.correctionEntryForm=function(id){const r=O().records.find(x=>x.id===id);if(!r)return;
+ openModal(`<h3>${L3("Correction entry","قيد تصحيحي")}</h3><p class="muted">${esc(r.title)} · ${fmtDate(r.date)} · ${cur(r.amount)}<br>${L3("The locked record stays untouched; the correction is a new entry today with a reason.","يبقى السجل المقفل كما هو؛ والتصحيح قيد جديد اليوم مع سبب.")}</p>
+ <form id="correctionEntryForm" class="form-grid"><label>${L3("Correction amount (+/−)","مبلغ التصحيح (+/−)")} (${currencyCode()})<input class="input" type="number" step="0.01" name="amount" required></label>
+ <label class="full">${L3("Reason","السبب")}<input class="input" name="reason" required></label>
+ <div class="modal-actions full"><button type="button" class="btn ghost" onclick="closeModal()">${aa("cancel")}</button><button class="btn btn-save">${L3("Save correction","حفظ التصحيح")}</button></div></form>`);
+ $("#correctionEntryForm").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const amt=Number(f.get("amount"))||0;if(!amt||!f.get("reason").trim())return;
+  const sign=r.type==="revenue"?1:-1;const delta=sign*amt;
+  O().records.unshift({id:uid("rec"),type:r.type,date:DEMO_TODAY,title:L3("Correction: ","تصحيح: ")+r.title,category:r.category,sourceId:r.sourceId,
+   amount:Math.abs(amt),method:r.method,status:delta>=0?(r.type==="revenue"?"paid":"pending"):"paid",
+   notes:L3("Correction of locked ","تصحيح لسجل مقفل ")+fmtDate(r.date)+" — "+f.get("reason"),supplierId:r.supplierId||"",employeeId:r.employeeId||"",correctionOf:r.id,channel:r.channel||""});
+  saveOps();closeModal();render();toast(aa("saved"))}};
+/* wrap record form: locked edit -> correction; new date locked -> block; input VAT + channel exclusion injected */
+const _recordForm=recordForm;
+recordForm=function(type,id="",supplierId="",employeeId=""){
+ const existing=id?O().records.find(x=>x.id===id):null;
+ if(existing&&isLockedDate(existing.date)){correctionEntryForm(id);return}
+ _recordForm(type,id,supplierId,employeeId);
+ const form=document.querySelector("#recordForm");if(!form)return;
+ if(["expense","supplierPayment"].includes(type)){
+  const notes=form.querySelector('[name=notes]');const lab=document.createElement("label");
+  lab.innerHTML=`${L3("Input VAT","ضريبة مدخلات")} (${currencyCode()})<input class="input" type="number" min="0" step="0.01" name="inputVatAmount" value="${existing?existing.inputVatAmount||"":""}">`;
+  notes.closest("label").before(lab)}
+ if(type==="revenue"){
+  const ch=form.querySelector('[name=channel]');
+  if(ch){const lab=document.createElement("label");
+   lab.innerHTML=`${L3("QR amount inside this total","مبلغ رمز المسح داخل هذا الإجمالي")} (${currencyCode()})<input class="input" type="number" min="0" step="0.01" name="qrIncludedAmount" value="0">`;
+   ch.closest("label").after(lab)}}
+ const prev=form.onsubmit;
+ form.onsubmit=e=>{const f=new FormData(form);const date=f.get("date");
+  if(isLockedDate(date)){e.preventDefault();lockedGuard(date);return}
+  /* channel guard: manual total containing QR is reduced by QR part, never double-counted */
+  const qrIn=Number(f.get("qrIncludedAmount"))||0;
+  if(type==="revenue"&&f.get("channel")==="manual"&&qrIn>0){
+   const amt=form.querySelector('[name=amount]');amt.value=Math.max(0.01,(Number(amt.value)||0)-qrIn);
+   const notes=form.querySelector('[name=notes]');notes.value=(notes.value?notes.value+" · ":"")+L3("QR part excluded: ","استُبعد جزء رمز المسح: ")+qrIn}
+  const inputVat=Number(f.get("inputVatAmount"))||0;
+  prev(e);
+  if(inputVat>0){const rec=id?O().records.find(x=>x.id===id):O().records[0];
+   if(rec){rec.inputVatAmount=inputVat;saveOps()}}}};
+/* supplier/advance repayment: date must be open period; cash counts in repayment month only */
+["settleSupplierForm","payPurchaseRemaining","repayAdvanceForm"].forEach(name=>{
+ const orig=window[name];if(typeof orig!=="function")return;
+ window[name]=function(id){orig(id);const form=document.querySelector("#settleSupplierForm,#payPurchaseForm,#repayAdvanceForm");if(!form)return;
+  const prev=form.onsubmit;form.onsubmit=e=>{const f=new FormData(form);
+   if(isLockedDate(f.get("date")||DEMO_TODAY)){e.preventDefault();lockedGuard(f.get("date"));return}prev(e)}}});
+/* trash locked guard */
+const _confirmTrash=window.confirmTrashRecord;
+if(typeof _confirmTrash==="function")window.confirmTrashRecord=function(id){const r=O().records.find(x=>x.id===id);
+ if(r&&isLockedDate(r.date)){lockedGuard(r.date);return}_confirmTrash(id)};
+/* 10: closing locks float + period; reopen needs reason */
+const _closeDay=window.closeDayForm;
+window.closeDayForm=function(date){const o=O();o.closings=o.closings||{};const cl=o.closings[date];
+ if(cl&&cl.locked){openModal(`<h3>${L3("Day closed & locked","اليوم مُغلق ومقفل")} · ${fmtDate(date)}</h3>
+  <p class="muted">${L3("Opening float","عهدة الافتتاح")}: ${cur(cl.float)} · ${L3("Expected","المتوقع")}: ${cur(cl.expected)} · ${L3("Counted","المعدود")}: ${cur(cl.counted)} · ${L3("Variance","الفرق")}: ${cur(cl.variance)}</p>
+  <form id="reopenDayForm" class="form-grid"><label class="full">${L3("Reason to reopen","سبب إعادة الفتح")}<input class="input" name="reason" required></label>
+  <div class="modal-actions full"><button type="button" class="btn ghost" onclick="closeModal()">${aa("cancel")}</button><button class="btn">${L3("Reopen","إعادة فتح")}</button></div></form>`);
+  $("#reopenDayForm").onsubmit=e=>{e.preventDefault();const reason=new FormData(e.target).get("reason");if(!reason.trim())return;
+   cl.reopenLog=cl.reopenLog||[];cl.reopenLog.push({reason,at:new Date().toISOString()});cl.locked=false;
+   if(o.lockedThrough===date)o.lockedThrough="";saveOps();closeModal();closeDayForm(date)};return}
+ _closeDay(date);
+ const form=document.querySelector("#closeDayForm");if(!form)return;const prev=form.onsubmit;
+ form.onsubmit=e=>{prev(e);const c=(O().closings||{})[date];if(c){c.locked=true;
+  if(!O().lockedThrough||date>O().lockedThrough)O().lockedThrough=date;saveOps();render()}}};
+/* 1+2+6+8: summary with the two numbers first */
+summaryCards=function(list){const pc=primeCost(list);const cc=cashClosing(list,0);
+ return `<div class="mini-grid">${miniStat(L3("1 · Cash closing","١ · الإغلاق النقدي"),cur(cc.expected),L3("float + in − out","العهدة + الداخل − الخارج"))}${miniStat(L3("2 · Operating profit","٢ · الربح التشغيلي"),cur(operatingProfit(list)),L3("ex VAT, accrued","دون الضريبة، بالاستحقاق"))}${miniStat(aa("totalIn"),cur(cc.moneyIn))}${miniStat(aa("totalOut"),cur(cc.moneyOut))}</div>
+ <div class="mini-grid" style="margin-top:12px">${miniStat(L3("Net sales","صافي المبيعات"),cur(pc.netSales),L3("ex VAT & service","دون الضريبة والخدمة"))}${miniStat(L3("Food cost","تكلفة الأكل"),pc.foodPct+"%",cur(pc.food)+" · "+(pc.foodMethod==="equation"?L3("opening+purchases−closing","افتتاحي+مشتريات−ختامي"):L3("recipe consumption","استهلاك الوصفات")))}${miniStat(L3("Labour cost","تكلفة العمالة"),pc.labourPct+"%",cur(pc.labour))}${miniStat("Prime cost",pc.primePct+"%",L3("food + labour","أكل + عمالة"))}</div>
+ <div class="formula" style="margin-top:14px"><b>${L3("Cash closing","الإغلاق النقدي")}</b> = ${L3("opening float + settled money in − settled money out (purchases, advances, withdrawals are cash only here)","عهدة الافتتاح + الداخل المسدد − الخارج المسدد (المشتريات والسُلف والسحوبات نقد هنا فقط)")}.<br>
+ <b>${L3("Operating profit","الربح التشغيلي")}</b> = ${L3("revenue ex VAT/service − accrued expenses − food consumption − labour","الإيراد دون الضريبة والخدمة − المصروفات المستحقة − استهلاك الأكل − العمالة")} (${cur(pc.netSales)} − ${cur(pc.accruedExpenses)} − ${cur(pc.food)} − ${cur(pc.labour)}).<br>
+ VAT: ${L3("output","مخرجات")} ${cur(pc.vat)} − ${L3("input","مدخلات")} ${cur(pc.inputVat)} = <b>${L3("VAT liability","التزام الضريبة")} ${cur(pc.vatLiability)}</b> · ${L3("Service","خدمة")} ${cur(pc.service)}</div>
+ <article class="card" style="margin-top:16px"><h3>${aa("breakdown")}</h3><div class="table-wrap"><table><thead><tr><th>${aa("method")}</th><th>${aa("grossIn")}</th><th>${aa("grossOut")}</th><th>${L3("Net cash","الصافي النقدي")}</th></tr></thead><tbody>${methodBreakdown(list).map(x=>`<tr><td><b>${aa(x.method)}</b></td><td class="amount-pos">${cur(x.in)}</td><td class="amount-neg">${cur(x.out)}</td><td><b>${cur(x.in-x.out)}</b></td></tr>`).join("")}</tbody></table></div></article>`};
+/* 11+12: start 3 cards, rest progressive, reset developer-only */
+let acctMore=false;
+window.acctShowMore=function(){acctMore=!acctMore;render()};
+const _renderAcct=renderAccountingView;
+renderAccountingView=function(){if(["suppliers","staff","withdrawal","sources","reports","trash","supplierPayment","advance","salary"].includes(acctTab))acctMore=true;let html=_renderAcct();
+ const month=monthRecords();const pc=primeCost(month);const cc=cashClosing(month,0);
+ /* header: two numbers */
+ html=html.replace(/<p>[\s\S]*?<\/p><\/div><\/div>/,
+  `<p><b>${L3("1 · Cash closing","١ · الإغلاق النقدي")} ${cur(cc.expected)}</b> · <b>${L3("2 · Operating profit","٢ · الربح التشغيلي")} ${cur(operatingProfit(month))}</b> · Prime cost <b>${pc.primePct}%</b> · ${L3("VAT liability","التزام الضريبة")} <b>${cur(pc.vatLiability)}</b></p></div></div>`);
+ /* rename daily card to Net & closing (first card) */
+ html=html.replace(L3("Daily summary & closing","الملخص اليومي والإغلاق"),L3("Net & cash closing","الصافي والإغلاق النقدي"));
+ /* progressive: hide cards after first 3 (net, revenue, expenses) until More */
+ const parts=html.split(/(?=<article class="card ease-acc)/);
+ if(parts.length>4){const head=parts.slice(0,4).join("");const rest=parts.slice(4).join("");
+  const moreBtn=`<button class="btn ghost" style="width:100%;margin-top:4px" onclick="acctShowMore()">${acctMore?L3("Show less ↑","عرض أقل ↑"):L3("More sections ↓ — suppliers, staff, reports…","أقسام أخرى ↓ — الموردون، الموظفون، التقارير…")}</button>`;
+  html=head+moreBtn+(acctMore?rest:"</div>")}
+ /* food method controls inside reports area appended at end when more open */
+ if(acctMore){const snap=(O().inventorySnapshots||{})[acctMonth]||{};
+  html+=`<article class="card" style="margin-top:14px"><h3>${L3("Food consumption method","طريقة استهلاك الأكل")}</h3>
+  <div class="row-actions"><button class="btn small ${pc.foodMethod!=="equation"?"":"ghost"}" onclick="setFoodCostMethod('recipe')">${L3("Recipe consumption","استهلاك الوصفات")}</button>
+  <button class="btn small ${pc.foodMethod==="equation"?"":"ghost"}" onclick="setFoodCostMethod('equation')">${L3("Opening + purchases − closing","افتتاحي + مشتريات − ختامي")}</button></div>
+  <div class="form-grid" style="margin-top:12px"><label>${L3("Opening inventory","مخزون افتتاحي")} (${currencyCode()})<input class="input" id="invOpening" type="number" min="0" step="0.01" value="${snap.opening||""}"></label>
+  <label>${L3("Closing inventory","مخزون ختامي")} (${currencyCode()})<input class="input" id="invClosing" type="number" min="0" step="0.01" value="${snap.closing||""}"></label></div>
+  <div class="row-actions" style="margin-top:10px"><button class="btn small btn-save" onclick="saveInventorySnapshot('${acctMonth}')">${aa("save")}</button></div></article>`}
+ /* 12 reset developer only */
+ if(/[?&]dev=1/.test(location.search))
+  html+=`<div style="margin-top:18px;text-align:center"><button class="btn small danger" onclick="resetOps()">Reset demo (developer)</button></div>`;
+ return html};
+const _dashGo3=window.dashGo;
+window.dashGo=function(v,tab,date){if(v==="accounting"&&["suppliers","staff","withdrawal","sources","reports","trash","supplierPayment","advance","salary"].includes(tab))acctMore=true;_dashGo3(v,tab,date)};
+/* 2: Dashboard cash closing first (two numbers strip before closing accordion) */
+const _renderDash=renderDashboardView;
+renderDashboardView=function(){let html=_renderDash();
+ const today=dashDay(DEMO_TODAY);const month=monthRecords();const pc=primeCost(month);
+ const strip=`<article class="card" style="margin:16px 0"><div class="mini-grid">
+ ${miniStat(L3("1 · Cash closing today","١ · الإغلاق النقدي اليوم"),cur(today.expectedCash),L3("float + in − out","العهدة + الداخل − الخارج"))}
+ ${miniStat(L3("2 · Operating profit (month)","٢ · الربح التشغيلي (الشهر)"),cur(operatingProfit(month)),L3("ex VAT, accrued","دون الضريبة، بالاستحقاق"))}
+ ${miniStat("Prime cost",pc.primePct+"%",L3("food + labour","أكل + عمالة"))}
+ ${miniStat(L3("VAT liability","التزام الضريبة"),cur(pc.vatLiability),L3("output − input","مخرجات − مدخلات"))}</div>
+ <div class="row-actions" style="margin-top:12px"><button class="btn small" onclick="dashGo('accounting','daily','${DEMO_TODAY}')">${L3("Close day","إغلاق اليوم")}</button></div></article>`;
+ const marker=html.indexOf('dash-stack');
+ if(marker>0){const start=html.lastIndexOf('<div',marker);html=html.slice(0,start)+strip+html.slice(start)}
+ else html=strip+html;
+ return html};
+/* report names */
+const _print=printAccountingReport;
+printAccountingReport=function(){_print()};
+})();
+</script>
+
 </body></html>
