@@ -10615,4 +10615,448 @@ document.head.appendChild(style);
 })();
 </script>
 
+<script>
+/* ===== Inventory decisions (2026-12-22): close back doors =====
+   Manager: quantities + alerts, no costs (owner grant supplierCosts).
+   New stock in: receiving only. Quick fixes: stock adjustment movement
+   (mandatory reason, priced at avg cost, actor+time, variance report,
+   >10% value increase needs owner approval).
+   Qty changes by movements only; cost by receiving (weighted avg);
+   unit locked after first movement. Archive replaces delete.
+   Correction = new dated entry, original marked corrected, counted once.
+   Input VAT on receiving -> VAT liability. 3 closed ease cards. */
+(function(){
+const L5=(en,ar)=>lang==="ar"?ar:en;
+const r2=n=>Math.round(Number(n||0)*100)/100;
+const r3=n=>Math.round(Number(n||0)*1000)/1000;
+function actor(){try{const m=currentMember();return{name:m.name||"Owner",role:m.role||"owner"}}catch(e){return{name:"Owner",role:"owner"}}}
+function stamp(){return DEMO_TODAY+" "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
+function canCosts(){return canSeeSupplierCosts()}
+function activeStock(){return O().stock.filter(s=>!s.archived)}
+function hasMovement(id){return (O().movements||[]).some(m=>m.stockId===id)}
+function inActiveRecipe(id){try{return R().items.some(it=>it.available!==false&&(it.recipeIngredients||[]).some(g=>g.stockId===id))}catch(e){return false}}
+window.activeStock=activeStock;
+/* manager may open Inventory (quantities/alerts); costs stay grant-gated */
+if(ROLE_PERMS.manager&&!ROLE_PERMS.manager.includes("stock"))ROLE_PERMS.manager.push("stock");
+/* alerts/value count active items only */
+invAttention=function(){return activeStock().filter(s=>s.qty<=s.threshold)};
+window.invAttention=invAttention;
+/* ---------- stock form: qty/cost/unit locked ---------- */
+stockForm=function(id=""){
+ const s=O().stock.find(x=>x.id===id);
+ const lockedUnit=s&&hasMovement(s.id);
+ openModal(`<h3>${id?aa("edit"):aa("addStock")}</h3>
+ <p class="muted">${L5("Quantity changes by movements only (receiving, consumption, adjustment, waste). Cost updates from receiving only, as a weighted average.","تتغير الكمية بالحركات فقط (استلام، استهلاك، تسوية، هدر). وتُحدَّث التكلفة من الاستلام فقط بالمتوسط المرجح.")}</p>
+ <form id="stockForm" class="form-grid">
+ <label class="full">${aa("name")}<input class="input" name="name" required value="${esc(s?s.name:"")}"></label>
+ <label>${aa("unit")}${lockedUnit?`<input class="input" value="${esc(unitLabel(s.unit))} (${esc(s.unit)}) 🔒" readonly title="${L5("Unit locked after first movement","الوحدة مقفلة بعد أول حركة")}">`:`<select class="select" name="unit">${unitOptions(s?s.unit:"kg")}</select>`}</label>
+ <label>${aa("threshold")} (${esc(s?s.unit:"")})<input class="input" type="number" step="0.001" min="0" name="threshold" value="${s?s.threshold:0}"></label>
+ ${s?`<label>${aa("quantity")} 🔒<input class="input" value="${s.qty} ${esc(s.unit)}" readonly></label>
+ ${canCosts()?`<label>${aa("cost")} (${currencyCode()}) 🔒<input class="input" value="${cur(s.cost)}" readonly></label>`:""}`
+ :`<div class="formula full">${L5("New item starts at zero quantity and zero cost. Receive a purchase to bring stock in.","يبدأ الصنف الجديد بكمية صفر وتكلفة صفر. استلم مشتريات لإدخال المخزون.")}</div>`}
+ <label>${aa("stockCategory")}<select class="select" id="stockCategorySelect" name="categoryId" onchange="toggleInlineNew('stockCategorySelect','newCategoryBox')"><option value="__new">${aa("addStockCategory")}</option>${O().stockCategories.map(c=>`<option value="${c.id}" ${s&&c.id===s.categoryId?"selected":""}>${esc(stockCatName(c))}</option>`).join("")}</select></label>
+ ${canCosts()?`<label>${aa("supplierLinked")}<select class="select" name="supplierId"><option value="">${aa("noSupplier")}</option>${O().suppliers.map(x=>`<option value="${x.id}" ${s&&x.id===s.supplierId?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>`:""}
+ <div id="newCategoryBox" class="form-grid full" style="display:none"><label>${aa("newCategoryName")} (EN)<input class="input" name="newCategoryName"></label><label>${aa("newCategoryName")} (AR)<input class="input" name="newCategoryNameAr"></label></div>
+ <div class="modal-actions full"><button type="button" class="btn ghost" onclick="closeModal()">${aa("cancel")}</button><button class="btn btn-save">${aa("save")}</button></div></form>`);
+ $("#stockForm").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+  let cat=stockCategory(f.get("categoryId"));
+  if(!cat){cat=createStockCategoryFromForm(f);if(!cat){toast(aa("newCategoryName"));return}}
+  if(s){s.name=String(f.get("name")).trim();s.threshold=Math.max(0,Number(f.get("threshold"))||0);
+   s.categoryId=cat.id;s.category=cat.name;
+   if(!lockedUnit)s.unit=f.get("unit")||s.unit;
+   if(canCosts()&&f.get("supplierId")!==null)s.supplierId=f.get("supplierId")||"";
+  }else{
+   O().stock.unshift({id:uid("stk"),name:String(f.get("name")).trim(),unit:f.get("unit")||"piece",qty:0,threshold:Math.max(0,Number(f.get("threshold"))||0),cost:0,categoryId:cat.id,category:cat.name,supplierId:canCosts()?(f.get("supplierId")||""):""});
+  }
+  saveOps();closeModal();render();toast(aa("saved"))};
+};
+window.stockForm=stockForm;
+/* ---------- archive replaces delete ---------- */
+function archiveBlock(s){
+ if(Number(s.qty||0)!==0)return L5("Cannot archive: item still has a balance ("+s.qty+" "+s.unit+"). Settle it first.","لا يمكن الأرشفة: ما زال للصنف رصيد ("+s.qty+" "+s.unit+"). سوِّه أولًا.");
+ if(inActiveRecipe(s.id))return L5("Cannot archive: item is used in an active recipe. Remove it from the recipe first.","لا يمكن الأرشفة: الصنف مستخدم في وصفة نشطة. أزله من الوصفة أولًا.");
+ return "";
+}
+window.archiveStockForm=function(id){
+ const s=O().stock.find(x=>x.id===id);if(!s)return;
+ const block=archiveBlock(s);if(block){toast(block);return}
+ openModal(`<h3>${L5("Archive item","أرشفة صنف")} — ${esc(s.name)}</h3>
+ <p class="muted">${L5("History and movements are preserved and stay in the numbers.","يُحفظ التاريخ والحركات وتبقى في الأرقام.")}</p>
+ <form id="archiveStockForm" class="form-grid"><label class="full">${L5("Reason (required)","السبب (إلزامي)")}<input class="input" name="reason" required></label>
+ <div class="modal-actions full"><button type="button" class="btn ghost" onclick="closeModal()">${aa("cancel")}</button><button class="btn">${L5("Archive","أرشفة")}</button></div></form>`);
+ $("#archiveStockForm").onsubmit=e=>{e.preventDefault();const reason=String(new FormData(e.target).get("reason")||"").trim();if(!reason)return;
+  s.archived=true;s.archivedReason=reason;s.archivedAt=stamp();s.archivedBy=actor().name;
+  if(window.audit)audit({en:"Archived stock item "+s.name+" — "+reason,ar:"أرشف صنف مخزون "+s.name+" — "+reason});
+  saveOps();closeModal();render();toast(aa("saved"))};
+};
+window.restoreStock=function(id){const s=O().stock.find(x=>x.id===id);if(!s)return;
+ s.archived=false;delete s.archivedReason;
+ if(window.audit)audit({en:"Restored stock item "+s.name,ar:"استعاد صنف مخزون "+s.name});
+ saveOps();render();toast(aa("saved"))};
+deleteStock=function(id){window.archiveStockForm(id)};
+window.deleteStock=deleteStock;
+/* ---------- stock adjustment (manual INPUT removed) ---------- */
+const ADJ_REASONS=[["count","Stock count","جرد"],["waste","Waste","هدر"],["damage","Damage / spoilage","تلف"],["hospitality","Hospitality","ضيافة"],["entryCorrection","Entry correction","تصحيح خطأ إدخال"]];
+function adjReasonLabel(k){const r=ADJ_REASONS.find(x=>x[0]===k);return r?L5(r[1],r[2]):k}
+function applyAdjustment(s,signedQty,reasonKey,note){
+ if(signedQty<0&&["waste","damage","hospitality"].includes(reasonKey))signedQty=-Math.min(Math.abs(signedQty),Math.max(0,Number(s.qty||0)));
+ const value=r2(signedQty*Number(s.cost||0));
+ const itemValue=r2(Number(s.qty||0)*Number(s.cost||0));
+ const needsApproval=value>0&&(itemValue<=0?value>0:value>itemValue*0.10)&&actor().role!=="owner";
+ const mv={id:uid("mv"),stockId:s.id,date:DEMO_TODAY,type:"adjustment",qty:r3(signedQty),
+  reason:adjReasonLabel(reasonKey)+(note?" — "+note:""),reasonKey,varianceValue:value,
+  unitCostAtTime:Number(s.cost||0),actor:actor().name,actorRole:actor().role,at:stamp(),
+  status:needsApproval?"pendingApproval":"applied"};
+ if(needsApproval){O().movements.unshift(mv);saveOps();return{pending:true,mv}}
+ s.qty=r3(Number(s.qty||0)+signedQty);
+ O().movements.unshift(mv);saveOps();return{pending:false,mv};
+}
+window.applyStockAdjustment=applyAdjustment;
+window.approveAdjustment=function(mvId,approve){
+ if(actor().role!=="owner"){toast(L5("Owner approval required.","يلزم موافقة المالك."));return}
+ const mv=O().movements.find(m=>m.id===mvId);if(!mv||mv.status!=="pendingApproval")return;
+ const s=O().stock.find(x=>x.id===mv.stockId);
+ if(approve&&s){s.qty=r3(Number(s.qty||0)+Number(mv.qty||0));mv.status="applied";mv.approvedBy=actor().name;mv.approvedAt=stamp()}
+ else{mv.status="rejected";mv.rejectedBy=actor().name;mv.rejectedAt=stamp()}
+ if(window.audit)audit({en:(approve?"Approved":"Rejected")+" stock adjustment — "+(s?s.name:""),ar:(approve?"اعتمد":"رفض")+" تسوية مخزون — "+(s?s.name:"")});
+ saveOps();render();toast(aa("saved"))};
+movementForm=function(stockId=""){
+ const items=activeStock();const first=items.find(s=>s.id===stockId)||items[0];
+ if(!first){toast(L5("No stock items yet. Receive a purchase first.","لا توجد أصناف بعد. استلم مشتريات أولًا."));return}
+ openModal(`<h3>${L5("Stock adjustment","تسوية مخزون")}</h3>
+ <p class="muted">${L5("New stock comes in by receiving only. Use an adjustment for count differences, waste, damage, hospitality or entry corrections — priced at current average cost, recorded with your name and time, and shown in reports as variances. An increase over 10% of the item value needs owner approval.","يدخل المخزون الجديد بالاستلام فقط. استخدم التسوية لفروقات الجرد والهدر والتلف والضيافة وتصحيح خطأ الإدخال — تُسعَّر بمتوسط التكلفة الحالي، وتُسجَّل باسمك والوقت، وتظهر في التقارير كفروقات. الزيادة فوق ١٠٪ من قيمة الصنف تحتاج موافقة المالك.")}</p>
+ <form id="movementForm" class="form-grid">
+ <label class="full">${aa("stockTab")}<select class="select" name="stockId">${items.map(s=>`<option value="${s.id}" ${s.id===first.id?"selected":""}>${esc(s.name)} — ${s.qty} ${esc(unitLabel(s.unit))}</option>`).join("")}</select></label>
+ <label>${L5("Direction","الاتجاه")}<select class="select" name="direction"><option value="-1">${L5("Decrease (−)","إنقاص (−)")}</option><option value="1">${L5("Increase (+)","زيادة (+)")}</option></select></label>
+ <label>${aa("quantity")}<input class="input" type="number" step="0.001" min="0.001" name="qty" required value="1"></label>
+ <label class="full">${L5("Reason (required)","السبب (إلزامي)")}<select class="select" name="reasonKey" required><option value="">${L5("Choose reason","اختر السبب")}</option>${ADJ_REASONS.map(r=>`<option value="${r[0]}">${L5(r[1],r[2])}</option>`).join("")}</select></label>
+ <label class="full">${aa("notes")}<input class="input" name="note"></label>
+ <div class="modal-actions full"><button type="button" class="btn ghost" onclick="closeModal()">${aa("cancel")}</button><button class="btn btn-save">${aa("save")}</button></div></form>`);
+ $("#movementForm").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+  const s=O().stock.find(x=>x.id===f.get("stockId"));if(!s)return;
+  const qty=Math.abs(Number(f.get("qty"))||0);if(!(qty>0)){toast(aa("quantity"));return}
+  if(!f.get("reasonKey")){toast(L5("Reason is required.","السبب إلزامي."));return}
+  if(window.lockedGuard&&lockedGuard(DEMO_TODAY))return;
+  const res=applyAdjustment(s,Number(f.get("direction"))*qty,f.get("reasonKey"),String(f.get("note")||"").trim());
+  closeModal();render();
+  toast(res.pending?L5("Adjustment saved — waiting for owner approval (over 10% of item value).","حُفظت التسوية — بانتظار موافقة المالك (فوق ١٠٪ من قيمة الصنف)."):aa("saved"))};
+};
+window.movementForm=movementForm;
+window.stockAdjustmentForm=movementForm;
+/* count: counted qty -> adjustment differences */
+window.stockCountForm=function(){
+ const items=activeStock();
+ openModal(`<h3>${L5("Stock count","جرد المخزون")}</h3>
+ <p class="muted">${L5("Enter the counted quantity. Differences become stock adjustments with reason: stock count.","أدخل الكمية المعدودة. تتحول الفروقات إلى تسويات مخزون بسبب: جرد.")}</p>
+ <form id="stockCountForm" class="form-grid">${items.map(s=>`<label>${esc(s.name)} (${L5("system","النظام")} ${s.qty} ${esc(s.unit)})<input class="input" type="number" step="0.001" min="0" name="count_${s.id}" value="${s.qty}"></label>`).join("")}
+ <div class="modal-actions full"><button type="button" class="btn ghost" onclick="closeModal()">${aa("cancel")}</button><button class="btn btn-save">${aa("save")}</button></div></form>`);
+ $("#stockCountForm").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);let changed=0,pending=0;
+  items.forEach(s=>{const counted=Number(f.get("count_"+s.id));if(isNaN(counted))return;
+   const diff=r3(counted-Number(s.qty||0));if(diff===0)return;
+   const res=applyAdjustment(s,diff,"count","");changed++;if(res.pending)pending++});
+  closeModal();render();
+  toast(changed?L5(changed+" count difference(s) recorded"+(pending?", "+pending+" waiting for owner approval":"")+".","سُجّلت "+changed+" فرق جرد"+(pending?"، منها "+pending+" بانتظار موافقة المالك":"")+"."):L5("Count matches the system.","الجرد مطابق للنظام."))};
+};
+/* variances report */
+window.stockVariances=function(month){
+ const list=(O().movements||[]).filter(m=>m.type==="adjustment"&&m.status!=="rejected"&&(!month||String(m.date||"").startsWith(month)));
+ return{count:list.length,total:r2(list.reduce((s,m)=>s+Number(m.varianceValue||0),0)),
+  pending:list.filter(m=>m.status==="pendingApproval").length,list};
+};
+/* ---------- receiving: input VAT + costs gate + archived excluded ---------- */
+const _purchaseForm=purchaseForm;
+purchaseForm=function(stockId=""){
+ if(!canCosts()){toast(L5("Receiving needs supplier-cost permission (owner grant). Quantities and alerts stay visible.","الاستلام يحتاج صلاحية تكاليف الموردين (منح من المالك). الكميات والتنبيهات ظاهرة."));return}
+ _purchaseForm(stockId);
+ const form=document.querySelector("#purchaseForm");if(!form)return;
+ const sel=form.querySelector("#purchaseStockSelect");
+ if(sel)[...sel.options].forEach(o=>{const s=O().stock.find(x=>x.id===o.value);if(s&&s.archived)o.remove()});
+ const notes=form.querySelector('[name="notes"]');
+ if(notes&&!form.querySelector('[name="inputVatAmount"]')){
+  const lab=document.createElement("label");
+  lab.innerHTML=`${L5("Input VAT","ضريبة مدخلات")} (${currencyCode()})<input class="input" type="number" min="0" step="0.01" name="inputVatAmount" value="">`;
+  notes.closest("label").before(lab);
+  const hint=document.createElement("div");hint.className="formula full";
+  hint.textContent=L5("Input VAT is separate from item cost and goes to VAT liability (output − input).","ضريبة المدخلات منفصلة عن تكلفة الصنف وتذهب إلى التزام الضريبة (المخرجات − المدخلات).");
+  lab.after(hint);
+ }
+ const prev=form.onsubmit;
+ form.onsubmit=e=>{
+  const f=new FormData(form);
+  const date=f.get("date")||DEMO_TODAY;
+  if(window.lockedGuard&&lockedGuard(date)){e.preventDefault();return}
+  const inputVat=Math.max(0,Number(f.get("inputVatAmount"))||0);
+  const before=(O().purchases||[]).length;
+  const out=prev(e);
+  if((O().purchases||[]).length>before){
+   const p=O().purchases[0];
+   p.inputVatAmount=inputVat;p.receivedBy=actor().name;p.receivedAt=stamp();
+   const recs=O().records.filter(r=>r.purchaseId===p.id);
+   if(inputVat>0&&recs.length){
+    const totalRec=recs.reduce((s,r)=>s+Number(r.amount||0),0)||1;let left=inputVat;
+    recs.forEach((r,i)=>{const share=i===recs.length-1?r2(left):r2(inputVat*Number(r.amount||0)/totalRec);r.inputVatAmount=share;left=r2(left-share)});
+   }
+   saveOps();
+  }
+  return out};
+};
+window.purchaseForm=purchaseForm;
+/* ---------- correction = new dated entry, original marked ---------- */
+function effectivePurchase(p){
+ const cors=(O().purchases||[]).filter(x=>x.correctionOf===p.id);
+ return{qty:r3(Number(p.qty||0)+cors.reduce((s,x)=>s+Number(x.qty||0),0)),
+  total:r2(Number(p.total||0)+cors.reduce((s,x)=>s+Number(x.total||0),0)),cors};
+}
+window.effectivePurchase=effectivePurchase;
+purchaseCorrectionForm=function(id){
+ const p=purchaseById(id);if(!p)return;
+ if(!canCosts()){toast(L5("Correction needs supplier-cost permission.","التصحيح يحتاج صلاحية تكاليف الموردين."));return}
+ const eff=effectivePurchase(p);
+ const effCost=eff.qty>0?r2(eff.total/eff.qty):p.unitCost;
+ openModal(`<h3>${L5("Correction entry","قيد تصحيحي")} — ${esc(p.itemName)}</h3>
+ <p class="muted">${L5("The original entry stays untouched and is marked corrected. The correction is a new entry dated today, so the effect is counted once.","يبقى القيد الأصلي كما هو ويُعلَّم بأنه مصحَّح. والتصحيح قيد جديد بتاريخ اليوم، فيُحسب الأثر مرة واحدة.")}</p>
+ <form id="purchaseCorrectionForm" class="form-grid">
+ <label>${aa("quantity")} (${esc(unitLabel(p.unit))})<input class="input" type="number" min="0" step="0.001" name="qty" required value="${eff.qty}"></label>
+ <label>${aa("cost")} (${currencyCode()})<input class="input" type="number" min="0" step="0.01" name="unitCost" required value="${effCost}"></label>
+ <label class="full">${aa("supplier")}<select class="select" name="supplierId">${O().suppliers.map(s=>`<option value="${s.id}" ${s.id===p.supplierId?"selected":""}>${esc(s.name)}</option>`).join("")}</select></label>
+ <label>${L5("Input VAT correction (+/−)","تصحيح ضريبة المدخلات (+/−)")} (${currencyCode()})<input class="input" type="number" step="0.01" name="inputVatDelta" value="0"></label>
+ <label class="full">${L5("Correction reason (required)","سبب التصحيح (إلزامي)")}<input class="input" name="reason" required></label>
+ <div class="modal-actions full"><button type="button" class="btn ghost" onclick="closeModal()">${aa("cancel")}</button><button class="btn btn-save">${L5("Apply correction","تطبيق القيد التصحيحي")}</button></div></form>`);
+ document.querySelector("#purchaseCorrectionForm").onsubmit=e=>{e.preventDefault();applyPurchaseCorrection(id,new FormData(e.target))};
+};
+window.purchaseCorrectionForm=purchaseCorrectionForm;
+applyPurchaseCorrection=function(id,f){
+ const p=purchaseById(id);if(!p)return false;
+ const reason=String(f.get("reason")||"").trim();if(!reason){toast(L5("Correction reason is required.","سبب التصحيح إلزامي."));return false}
+ const qty=Number(f.get("qty")),unitCost=Number(f.get("unitCost"));
+ if(!(qty>=0)||!(unitCost>=0)){toast(aa("quantity"));return false}
+ const sup=O().suppliers.find(s=>s.id===f.get("supplierId"))||{id:p.supplierId,name:p.supplierName};
+ const eff=effectivePurchase(p);
+ const newTotal=r2(qty*unitCost),deltaQty=r3(qty-eff.qty),deltaTotal=r2(newTotal-eff.total);
+ const inputVatDelta=r2(Number(f.get("inputVatDelta"))||0);
+ const item=stockById(p.stockId);
+ const snapshot=JSON.stringify(O());
+ try{
+  if(item){
+   const valueBefore=Number(item.qty||0)*Number(item.cost||0);
+   item.qty=r3(Number(item.qty||0)+deltaQty);
+   item.cost=item.qty>0?Math.round((valueBefore+deltaTotal)/item.qty*10000)/10000:unitCost;
+   if(sup.id!==p.supplierId)item.supplierId=sup.id;
+  }
+  const sourceId=(O().records.find(r=>r.purchaseId===p.id)||{}).sourceId||O().sources[0]?.id||"";
+  const mk=(supplierId,supplierName,q,total,vat)=>{
+   const cp={id:uid("pur"),date:DEMO_TODAY,stockId:p.stockId,itemName:p.itemName,unit:p.unit,
+    qty:q,unitCost,total,paid:0,remaining:total,sourceType:p.sourceType,supplierId,supplierName,
+    method:p.method,notes:L5("Correction of ","تصحيح لقيد ")+fmtDate(p.date)+" — "+reason,
+    locked:true,attachments:[],correctionOf:p.id,isCorrection:true,inputVatAmount:vat,
+    actor:actor().name,at:stamp()};
+   O().purchases.unshift(cp);
+   O().records.unshift({id:uid("rec"),type:"supplierPayment",date:DEMO_TODAY,
+    title:L5("Correction: ","تصحيح: ")+p.itemName+" — "+supplierName,category:"Stock purchase",
+    sourceId,amount:total,method:p.method,status:"pending",notes:cp.notes,supplierId,
+    employeeId:"",purchaseId:cp.id,inputVatAmount:vat,correctionOf:p.id});
+   return cp};
+  if(sup.id===p.supplierId){mk(sup.id,sup.name,deltaQty,deltaTotal,inputVatDelta)}
+  else{mk(p.supplierId,p.supplierName,r3(-eff.qty),r2(-eff.total),0);
+       mk(sup.id,sup.name,qty,newTotal,inputVatDelta)}
+  if(deltaQty!==0)O().movements.unshift({id:uid("mv"),stockId:p.stockId,date:DEMO_TODAY,
+   type:"adjustment",qty:deltaQty,reason:L5("Correction entry: ","قيد تصحيحي: ")+reason,
+   reasonKey:"entryCorrection",varianceValue:deltaTotal,unitCostAtTime:unitCost,
+   actor:actor().name,actorRole:actor().role,at:stamp(),status:"applied",correctionOf:p.id});
+  p.corrected=true;p.correctedAt=stamp();p.correctedBy=actor().name;p.correctionReason=reason;
+  O().purchaseAudit=O().purchaseAudit||[];
+  O().purchaseAudit.unshift({id:uid("pa"),date:DEMO_TODAY,purchaseId:p.id,action:"correction",
+   reason,actor:actor().name,before:{qty:eff.qty,total:eff.total},after:{qty,total:newTotal,supplierId:sup.id}});
+  if(!saveOps())throw new Error("save failed");
+ }catch(err){OPS[tenantId]=JSON.parse(snapshot);saveOps();toast(L5("Correction was not applied.","لم يُطبق التصحيح."));return false}
+ closeModal();render();toast(aa("saved"));return true;
+};
+window.applyPurchaseCorrection=applyPurchaseCorrection;
+/* ---------- repayment = new dated event, pending record untouched ---------- */
+supplierPendingOwed=function(id){
+ const pending=O().records.filter(r=>r.type==="supplierPayment"&&r.supplierId===id&&r.status==="pending").reduce((s,r)=>s+Number(r.amount||0),0);
+ const repaid=O().records.filter(r=>r.type==="supplierPayment"&&r.supplierId===id&&r.status==="paid"&&r.repaymentOf).reduce((s,r)=>s+Number(r.amount||0),0);
+ return Math.max(0,r2(pending-repaid))};
+window.supplierPendingOwed=supplierPendingOwed;
+payPurchaseRemaining=function(id){
+ const p=(O().purchases||[]).find(x=>x.id===id);if(!p||p.remaining<=0)return;
+ if(!canCosts()){toast(L5("Payment needs supplier-cost permission.","السداد يحتاج صلاحية تكاليف الموردين."));return}
+ openModal(`<h3>${aa("payRemaining")} — ${esc(p.supplierName)}</h3><form id="payPurchaseForm" class="form-grid">
+ <label>${aa("amountPaid")} (${currencyCode()})<input class="input" type="number" step="0.01" min="0" max="${p.remaining}" name="amount" required value="${p.remaining}"></label>
+ <label>${aa("method")}<select class="select" name="method"><option value="cash">${aa("cash")}</option><option value="bank">${aa("bank")}</option><option value="card">${aa("card")}</option></select></label>
+ <label>${aa("date")}<input class="input" type="date" name="date" value="${DEMO_TODAY}"></label>
+ <div class="modal-actions full"><button type="button" class="btn ghost" onclick="closeModal()">${aa("cancel")}</button><button class="btn btn-save">${aa("payNow")}</button></div></form>`);
+ $("#payPurchaseForm").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+  const amount=Math.min(p.remaining,Math.max(0,Number(f.get("amount"))||0));if(!(amount>0))return;
+  const date=f.get("date")||DEMO_TODAY;
+  if(window.lockedGuard&&lockedGuard(date))return;
+  const source=O().sources.find(s=>f.get("method")==="cash"?/cash/i.test(s.name):f.get("method")==="bank"?s.type==="bankAccount":/card|qr/i.test(s.name))||O().sources[0];
+  O().records.unshift({id:uid("rec"),type:"supplierPayment",date,
+   title:L5("Stock remaining payment: ","سداد متبقي مخزون: ")+p.itemName+" — "+p.supplierName,
+   category:"Stock purchase",sourceId:source?source.id:"",amount,method:f.get("method"),
+   status:"paid",notes:"",supplierId:p.supplierId,employeeId:"",purchaseId:p.id,repaymentOf:p.id});
+  p.paid=r2(Number(p.paid||0)+amount);p.remaining=r2(Number(p.total||0)-p.paid);
+  saveOps();closeModal();render();toast(aa("saved")+" · "+aa("remainingOwed")+": "+cur(p.remaining))};
+};
+window.payPurchaseRemaining=payPurchaseRemaining;
+/* ---------- recipe cost / AI leaks without grant ---------- */
+const _recipeRows=recipeIngredientRows;
+recipeIngredientRows=function(it){
+ let html=_recipeRows(it);
+ if(!canCosts())O().stock.forEach(s=>{html=html.split(" · "+cur(s.cost)).join("")});
+ return html};
+window.recipeIngredientRows=recipeIngredientRows;
+const _updRecipe=updateRecipeCostPreview;
+updateRecipeCostPreview=function(){if(!canCosts()){const el=document.getElementById("recipeCostPreview");if(el)el.textContent="•••";return}return _updRecipe()};
+window.updateRecipeCostPreview=updateRecipeCostPreview;
+const _renderMenuView=renderMenuView;
+renderMenuView=function(){let html=_renderMenuView();
+ if(!canCosts())html=html.replace(/(Recipe cost|تكلفة الوصفة): <b[^>]*>[^<]*<\/b>/g,"$1: <b>•••</b>");
+ return html};
+window.renderMenuView=renderMenuView;
+const _aiAnswer2=aiAnswer;
+aiAnswer=function(q){
+ const s=String(q||"").toLowerCase();
+ if(/stock|inventory|supplier|مخزون|مورد/.test(s)&&/cost|price|value|balance|owed|تكلفة|سعر|قيمة|رصيد|مستحق/.test(s)&&!canCosts()){
+  const alerts=invAttention().length;
+  return L5("Supplier costs, inventory value and balances need owner permission or a grant. Items needing action: "+alerts+".",
+            "تكاليف الموردين وقيمة المخزون والأرصدة تحتاج صلاحية المالك أو منحًا منه. الأصناف التي تحتاج إجراء: "+alerts+".")}
+ return _aiAnswer2(q)};
+window.aiAnswer=aiAnswer;
+/* ---------- 3 closed ease cards ---------- */
+let invOpen=null;
+window.invToggle=function(key){
+ invOpen=invOpen===key?null:key;
+ document.querySelectorAll(".inv-stack .ease-acc").forEach(card=>{
+  const open=card.dataset.invSection===invOpen;
+  card.classList.toggle("open",open);
+  const head=card.querySelector(".ease-acc-head"),body=card.querySelector(".ease-acc-body");
+  if(head)head.setAttribute("aria-expanded",String(open));
+  if(body)body.inert=!open});
+};
+function invCard(key,title,summary,body){
+ const open=invOpen===key;
+ return `<article class="card ease-acc${open?" open":""}" data-inv-section="${key}">
+ <button type="button" class="ease-acc-head" aria-expanded="${open}" aria-controls="inv-${key}-body" onclick="invToggle('${key}')">
+ <span class="ease-acc-main"><h3>${title}</h3><span class="ease-acc-summary">${summary}</span></span>
+ <span class="ease-acc-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+ <div class="ease-acc-body" id="inv-${key}-body" ${open?"":"inert"}><div class="ease-acc-inner">${body}</div></div></article>`;
+}
+function invStockRow(s){
+ const low=s.qty<=s.threshold,neg=s.qty<0;
+ return `<div class="record-row"><div><b>${esc(s.name)}</b>
+ ${neg?`<span class="pill red">⛔ ${L5("Negative","سالب")}</span>`:low?`<span class="pill red">⚠ ${aa(s.qty<=0?"outStock":"lowStock")}</span>`:""}
+ ${s.archived?`<span class="pill">${aa("archived")}</span>`:""}
+ <div class="record-meta">${esc(stockCategoryLabel(s))}${canCosts()?" · "+aa("supplierLinked")+": "+esc(supplierName(s.supplierId)||aa("noSupplier"))+" · "+aa("cost")+": "+cur(s.cost)+" / "+esc(s.unit):""}</div></div>
+ <div style="text-align:end"><b>${s.qty} ${esc(s.unit)}</b>
+ <div class="record-meta">${aa("threshold")}: ${s.threshold}${canCosts()?" · "+aa("value")+": "+cur(r2(s.qty*s.cost)):""}</div>
+ <div class="row-actions" style="justify-content:flex-end;margin-top:9px">
+ ${s.archived?`<button class="btn small ghost" onclick="restoreStock('${s.id}')">${L5("Restore","استعادة")}</button>`
+ :`${canCosts()?`<button class="btn small ghost" onclick="purchaseForm('${s.id}')">${L5("Receive","استلام")}</button>`:""}
+ <button class="btn small ghost" onclick="movementForm('${s.id}')">${L5("Adjust","تسوية")}</button>
+ <button class="btn small ghost" onclick="stockForm('${s.id}')">${aa("edit")}</button>
+ <button class="btn small ghost" onclick="archiveStockForm('${s.id}')">${L5("Archive","أرشفة")}</button>`}
+ </div></div></div>`;
+}
+renderStockView=function(){
+ const items=activeStock(),archived=O().stock.filter(s=>s.archived);
+ const low=items.filter(s=>s.qty>0&&s.qty<=s.threshold),out=items.filter(s=>s.qty<=0);
+ const alerts=invAttention(),value=r2(items.reduce((sum,s)=>sum+s.qty*s.cost,0));
+ const vars=stockVariances();
+ const list=filteredStock().filter(s=>!s.archived);
+ const shown=invShowAll?list:list.slice(0,8);
+ const totalOwed=r2(O().suppliers.reduce((sum,sup)=>sum+supplierBalance(sup),0));
+ const purchases=[...(O().purchases||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ /* Card 1: stock & alerts (+ count, adjustments, movements) */
+ const card1=invCard("stock",
+  L5("Stock & alerts","المخزون والتنبيهات"),
+  `${L5("Items needing action","أصناف تحتاج إجراء")} <b>${alerts.length}</b>${canCosts()?" · "+aa("inventoryValue")+" <b>"+cur(value)+"</b>":""}`,
+  `<div class="mini-grid" style="margin:6px 0 14px">
+   ${miniStat(aa("stockTab"),items.length)}
+   ${miniStat(aa("lowStock"),low.length,low.map(s=>s.name).join(" · "))}
+   ${miniStat(aa("outStock"),out.length,out.map(s=>s.name).join(" · "))}
+   ${canCosts()?miniStat(aa("inventoryValue"),cur(value),aa("invFormula")):miniStat(L5("Alerts","التنبيهات"),alerts.length,L5("quantities visible, costs need permission","الكميات ظاهرة، والتكاليف تحتاج صلاحية"))}
+  </div>
+  <div class="row-actions" style="margin-bottom:14px">
+   <button class="btn small" onclick="stockForm()">${aa("addStock")}</button>
+   <button class="btn small ghost" onclick="stockCountForm()">${L5("Stock count","جرد المخزون")}</button>
+   <button class="btn small ghost" onclick="movementForm()">${L5("Stock adjustment","تسوية مخزون")}</button>
+   <button class="btn small ghost" onclick="invBulk('export')">${aa("exportList")}</button>
+  </div>
+  <div class="toolbar wrap"><input class="input grow" placeholder="${aa("searchStock")}" value="${esc(stockSearch)}" oninput="stockSearch=this.value;invShowAll=false;renderStockOnly()">
+  <button class="chip ${stockFilter==="all"?"active":""}" onclick="stockFilter='all';invShowAll=false;render()">${aa("allStock")}</button>
+  <button class="chip ${stockFilter==="low"?"active":""}" onclick="stockFilter='low';invShowAll=false;render()">${aa("lowOnly")} <span class="badge-dot">${low.length}</span></button>
+  <button class="chip ${stockFilter==="out"?"active":""}" onclick="stockFilter='out';invShowAll=false;render()">${aa("outOnly")} <span class="badge-dot">${out.length}</span></button>
+  <select class="select" style="width:auto" onchange="stockCategoryFilter=this.value;invShowAll=false;render()"><option value="all">${aa("allCategories")}</option>${O().stockCategories.map(c=>`<option value="${c.id}" ${c.id===stockCategoryFilter?"selected":""}>${esc(stockCatName(c))}</option>`).join("")}</select></div>
+  <div class="dash-sub" id="invShowing">${aa("showing")} ${shown.length} ${aa("of")} ${list.length}</div>
+  <div id="stockList" style="margin-top:8px">${shown.length?shown.map(invStockRow).join(""):`<div class="empty">${aa("noMatches")}</div>`}</div>
+  ${list.length>8?`<div class="dash-inv-more"><button type="button" class="btn small ghost" onclick="invShowAll=!invShowAll;render()">${invShowAll?aa("showLess"):aa("showAll")+" ("+list.length+")"}</button></div>`:""}
+  <h4 style="margin:20px 0 6px">${aa("stockCategories")}</h4>
+  <div class="row-actions" style="margin-bottom:10px"><button class="btn small ghost" onclick="stockCategoryForm()">${aa("addStockCategory")}</button></div>
+  <div class="dash-lines">${O().stockCategories.map(c=>{const ci=items.filter(x=>x.categoryId===c.id);return dashLine(`<b style="color:var(--ink)">${esc(stockCatName(c))}</b><br><small>${ci.length} ${aa("categoryItems")}${canCosts()?" · "+aa("categoryValue")+": "+cur(r2(ci.reduce((sum,x)=>sum+x.qty*x.cost,0))):""}</small>`,`<span class="row-actions"><button class="btn small ghost" onclick="stockCategoryFilter='${c.id}';render()">${aa("allStock")}</button><button class="btn small ghost" onclick="stockCategoryForm('${c.id}')">${aa("edit")}</button></span>`)}).join("")}</div>
+  <h4 style="margin:20px 0 6px">${L5("Variances report","تقرير الفروقات")}</h4>
+  <div class="dash-lines">${dashLine(L5("Stock adjustments","تسويات المخزون")+" · "+vars.count+(vars.pending?" · "+L5(vars.pending+" waiting for owner approval",vars.pending+" بانتظار موافقة المالك"):""),canCosts()?cur(vars.total):"•••")}</div>
+  <h4 style="margin:20px 0 6px">${aa("historyMovements")}</h4>
+  ${(O().movements||[]).length?[...O().movements].sort((a,b)=>String(b.at||b.date).localeCompare(String(a.at||a.date))).slice(0,30).map(m=>{
+    const s=O().stock.find(x=>x.id===m.stockId);
+    const label=m.type==="in"?aa("stockInput"):m.type==="out"?aa("stockOutput"):L5("Adjustment","تسوية");
+    const sign=m.type==="out"?"−":m.type==="in"?"+":(Number(m.qty)>=0?"+":"−");
+    return `<div class="record-row"><div><b>${esc(s?s.name:"—")}</b> <span class="pill ${m.type==="in"?"green":m.type==="out"?"amber":"navy"}">${label}</span>
+    ${m.status==="pendingApproval"?`<span class="pill amber">${L5("Waiting for owner approval","بانتظار موافقة المالك")}</span>`:""}
+    ${m.status==="rejected"?`<span class="pill red">${L5("Rejected","مرفوضة")}</span>`:""}
+    <div class="record-meta">${fmtDate(m.date)} · ${esc(m.reason||"")}${m.actor?" · "+esc(m.actor):""}${m.at?" · "+esc(m.at):""}${canCosts()&&m.varianceValue!=null?" · "+L5("variance","الفرق")+": "+cur(m.varianceValue):""}</div></div>
+    <div style="text-align:end"><b>${sign}${Math.abs(m.qty)} ${esc(s?s.unit:"")}</b>
+    ${m.status==="pendingApproval"&&actor().role==="owner"?`<div class="row-actions" style="justify-content:flex-end;margin-top:9px"><button class="btn small" onclick="approveAdjustment('${m.id}',true)">${L5("Approve","اعتماد")}</button><button class="btn small ghost" onclick="approveAdjustment('${m.id}',false)">${L5("Reject","رفض")}</button></div>`:""}
+    </div></div>`}).join(""):`<div class="empty">${aa("noRecords")}</div>`}
+  ${archived.length?`<h4 style="margin:20px 0 6px">${aa("archived")}</h4>${archived.map(invStockRow).join("")}`:""}`);
+ /* Card 2: receiving & purchases */
+ const card2=invCard("receiving",
+  L5("Receiving & purchases","الاستلام والمشتريات"),
+  `${L5("Purchases","المشتريات")} <b>${purchases.length}</b>${canCosts()?" · "+aa("remainingOwed")+" <b>"+cur(r2(purchases.reduce((s,p)=>s+Math.max(0,Number(p.remaining||0)),0)))+"</b>":""}`,
+  `<p class="muted" style="margin:6px 0 12px">${aa("receiveHelp")}</p>
+  ${canCosts()?`<div class="row-actions" style="margin-bottom:14px"><button class="btn small" onclick="purchaseForm()">${aa("receivePurchase")}</button></div>`
+   :`<p class="muted">${L5("Receiving and purchase costs need supplier-cost permission (owner grant).","الاستلام وتكاليف المشتريات تحتاج صلاحية تكاليف الموردين (منح من المالك).")}</p>`}
+  <h4 style="margin:0 0 6px">${aa("purchaseHistory")}</h4>
+  ${purchases.length?purchases.map(pur=>`<div class="record-row"><div><b>${esc(pur.itemName)}</b>
+   <span class="pill ${pur.isCorrection?"navy":"green"}">${pur.isCorrection?L5("Correction entry","قيد تصحيحي"):aa("stockInput")}</span>
+   ${pur.corrected?`<span class="pill amber">${L5("Corrected","مصحَّح")}</span>`:""}
+   <div class="record-meta">${fmtDate(pur.date)} · ${pur.qty} ${esc(unitLabel(pur.unit))}${canCosts()?" × "+cur(pur.unitCost)+" · "+esc(sourceTypeLabel(pur.sourceType))+": "+esc(pur.supplierName):""}${pur.notes?" · "+esc(pur.notes):""}</div>
+   ${canCosts()?`<div class="record-meta">${aa("purchaseTotal")}: ${cur(pur.total)} · ${aa("amountPaid")}: ${cur(pur.paid)} · <b>${aa("remainingOwed")}: ${cur(pur.remaining)}</b>${pur.inputVatAmount?" · "+L5("Input VAT","ضريبة مدخلات")+": "+cur(pur.inputVatAmount):""}</div>`:""}
+   </div>
+   ${canCosts()?`<div style="text-align:end"><b>${cur(pur.total)}</b>
+   <div class="record-meta">🔒 ${L5("Locked after receiving","مقفل بعد الاستلام")}</div>
+   <div class="row-actions" style="justify-content:flex-end;margin-top:9px">
+   <button class="btn small ghost" onclick="purchaseNotesForm('${pur.id}')">${L5("Notes & files","الملاحظات والمرفقات")}</button>
+   ${pur.isCorrection?"":`<button class="btn small ghost" onclick="purchaseCorrectionForm('${pur.id}')">${L5("Correction entry","قيد تصحيحي")}</button>`}
+   </div>
+   ${pur.remaining>0?`<div class="row-actions" style="justify-content:flex-end;margin-top:9px"><button class="btn small" onclick="payPurchaseRemaining('${pur.id}')">${aa("payRemaining")}</button></div>`:`<div><span class="pill green">${aa("paid")}</span></div>`}
+   </div>`:""}
+  </div>`).join(""):`<div class="empty">${aa("noPurchases")}</div>`}`);
+ /* Card 3: suppliers & balances */
+ const card3=invCard("suppliers",
+  L5("Suppliers & balances","الموردون والأرصدة"),
+  `${L5("Suppliers","الموردون")} <b>${O().suppliers.length}</b>${canCosts()?" · "+aa("balanceOwed")+" <b>"+cur(totalOwed)+"</b>":""}`,
+  `<p class="muted" style="margin:6px 0 12px">${aa("balanceFormulaStock")}</p>
+  ${canCosts()?`<div class="row-actions" style="margin-bottom:14px"><button class="btn small ghost" onclick="supplierForm()">${aa("addSupplier")}</button></div>`:""}
+  <div class="grid g2">${O().suppliers.map(sup=>`<article class="card" style="box-shadow:none"><h4>${esc(sup.name)}</h4>
+   <div class="record-meta">${esc(sourceTypeLabel(sup.type||"supplier"))}${canCosts()&&sup.phone?" · "+esc(sup.phone):""}</div>
+   ${canCosts()?`<div class="detail-grid">
+    <div class="detail-box"><span>${aa("purchasesTotal")}</span><b>${cur(r2(supplierPurchases(sup.id).reduce((sum,x)=>sum+Number(x.total||0),0)))}</b></div>
+    <div class="detail-box"><span>${aa("pendingOwed")}</span><b>${cur(supplierPendingOwed(sup.id))}</b></div>
+    <div class="detail-box"><span>${aa("balanceOwed")}</span><b>${cur(supplierBalance(sup))}</b></div></div>
+   <div class="row-actions"><button class="btn small ghost" onclick="supplierForm('${sup.id}')">${aa("edit")}</button></div>`
+   :`<p class="muted">${L5("Balances need supplier-cost permission.","الأرصدة تحتاج صلاحية تكاليف الموردين.")}</p>`}
+  </article>`).join("")}</div>`);
+ return `<div class="section-head"><div><h3>${aa("inventoryTitle")}</h3><p>${L5("Quantities and alerts for the manager; costs, value and supplier balances by owner grant. New stock in by receiving only.","الكميات والتنبيهات للمدير؛ والتكاليف والقيمة وأرصدة الموردين بمنح من المالك. يدخل المخزون الجديد بالاستلام فقط.")}</p></div></div>
+ <div class="ease-stack inv-stack">${card1}${card2}${card3}</div>`;
+};
+window.renderStockView=renderStockView;
+renderStockOnly=function(){const el=$("#stockList");if(!el)return;
+ const list=filteredStock().filter(s=>!s.archived),shown=invShowAll?list:list.slice(0,8);
+ el.innerHTML=shown.length?shown.map(invStockRow).join(""):`<div class="empty">${aa("noMatches")}</div>`;
+ const meta=$("#invShowing");if(meta)meta.textContent=aa("showing")+" "+shown.length+" "+aa("of")+" "+list.length};
+window.renderStockOnly=renderStockOnly;
+})();
+</script>
+
 </body></html>
