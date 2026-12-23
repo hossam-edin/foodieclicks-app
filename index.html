@@ -10754,7 +10754,7 @@ function saveNext(){try{FC_STORE.setItem(nextKey(tenantId),JSON.stringify(N()));
 function resetNext(){FC_STORE.removeItem(nextKey(tenantId));NEXT[tenantId]=seedNext(tenantId);render();toast(xx("saved"))}
 function planById(id){return PLANS.find(p=>p.id===id)||PLANS[2]}
 const VIEW_PERM={menu:"menu",publicMenu:"menu",orders:"orders",accounting:"accounting",employees:"hr",stock:"stock",dailyPost:"dailyPost",ai:"ai"};
-function planAllows(v){const perm=VIEW_PERM[v];if(!perm)return true;try{return !!planById(N().subscription.planId).features[perm]}catch(e){return true}}
+function planAllows(v){const perm=VIEW_PERM[v];if(!perm)return true;if(typeof canAccessPlatformAdmin==="function"&&canAccessPlatformAdmin())return true;try{return !!planById(N().subscription.planId).features[perm]}catch(e){return true}}
 function planLockNotice(perm){return `<article class="card boundary" style="margin-top:18px"><div class="lock">🔒</div><div><h3 style="margin:0 0 7px">${xx(perm+"Perm")}</h3><p class="muted" style="line-height:1.65;margin:0">${lang==="ar"?"هذه الميزة غير مشمولة في الباقة الحالية لهذا المطعم. اختر باقة تشملها من صفحة الباقات.":"This feature is not included in this restaurant's current plan. Choose a plan that includes it from Plans."}</p></div><button class="btn" onclick="plansTab='plans';go('plans')">${xx("plans")}</button></article>`}
 function nextHead(title,copy,actions=""){return `<div class="next-head"><div><div class="eyebrow">${esc(R().name[lang])}</div><h3>${title}</h3><p>${copy}</p></div><div class="row-actions">${actions}</div></div>`}
 function subnav(items,current,fn){return `<div class="subnav">${items.map(([id,key])=>`<button class="chip ${current===id?"active":""}" onclick="${fn}('${id}')">${xx(key)}</button>`).join("")}</div>`}
@@ -10763,10 +10763,10 @@ function docTotals(d){const round2=n=>Math.round((Number(n||0)+Number.EPSILON)*1
 </script>
 <script>
 function renderPlansView(){
- const tabs=subnav([["plans","plans"],["billing","billing"],["docs","docs"],["users","users"],["support","support"],["branding","branding"],["cms","cms"],["portfolio","portfolio"]],plansTab,"setPlansTab");
+ const tabs=subnav([["plans","plans"],["billing","billing"],["docs","docs"],["users","users"],["support","support"],["branding","branding"],["cms","cms"],["portfolio","portfolio"],...((typeof canAccessPlatformAdmin==="function"&&canAccessPlatformAdmin())?[["platform","platform"]]:[])],plansTab,"setPlansTab");
  let body="";
  if(plansTab==="platform"&&!(typeof canAccessPlatformAdmin==="function"&&canAccessPlatformAdmin())){body=`<article class="card boundary" style="margin-top:18px"><div class="lock">🔒</div><div><h3 style="margin:0 0 7px">${lang==="ar"?"إدارة المنصة للسوبر أدمن فقط":"Platform admin is super-admin only"}</h3><p class="muted" style="line-height:1.65;margin:0">${lang==="ar"?"حساب المطعم لا يستطيع فتح إدارة المنصة، حتى لو عرف الرابط. في النظام الحقيقي يرفض الخادم كل طلب API غير مصرّح.":"A restaurant account cannot open platform administration, even if it knows the route. In production the server rejects every unauthorized API request."}</p></div></article>`}
- else if(["users","support","branding","cms","portfolio"].includes(plansTab)&&!planById(N().subscription.planId).features.admin){body=planLockNotice("admin")}
+ else if(["users","support","branding","cms","portfolio"].includes(plansTab)&&!(typeof canAccessPlatformAdmin==="function"&&canAccessPlatformAdmin())&&!planById(N().subscription.planId).features.admin){body=planLockNotice("admin")}
  else if(plansTab==="plans"){
   const sub=N().subscription,cur=planById(sub.planId);
   body=`<div class="grid g4">${stat(xx("currentPlan"),cur.name[lang],xx(sub.cancelAtPeriodEnd?"cancelled":"active"))}${stat(xx("cycle"),xx(sub.cycle),xx("demoOnly"))}${stat(xx("renewal"),fmtDate(sub.renewal),R().slug)}${stat(xx("status"),xx(sub.cancelAtPeriodEnd?"cancelled":"active"),xx("paymentMethods")+": "+N().paymentMethods.length)}</div>
@@ -10812,7 +10812,7 @@ function renderPlansView(){
  }
  else if(plansTab==="platform"){
   body=`${nextHead(xx("platformTitle"),xx("platformCopy"))}<div class="grid g2">${Object.values(DATA).map(r=>`<article class="card platform-card"><span class="pill ${r.id===tenantId?"amber":"navy"}">${r.id===tenantId?xx("active"):xx("tenant")}</span><h4>${esc(r.name[lang])}</h4><div class="record-meta">${esc(r.slug)} · ${xx("health")}: ${xx("healthOk")} · ${xx("currentPlan")}: ${planById((NEXT[r.id]?.subscription?.planId)||"growth").name[lang]}</div><div class="row-actions"><button class="btn small" disabled style="opacity:.6" aria-label="${xx("openData")} — ${xx("closedByDesign")}" title="${xx("openData")} — ${xx("closedByDesign")}">${lang==="ar"?"البيانات مغلقة":"Data closed"}</button></div></article>`).join("")}</div>
-  <article class="card" style="margin-top:18px"><h3>${xx("support")}</h3><p class="muted">${xx("supportCopy")}</p><div class="row-actions"><button class="btn" onclick="setPlansTab('support')">${xx("request")}</button></div></article>`;
+  ${(window.FC_AUTH&&FC_AUTH.session&&!FC_AUTH.membership)?`<article class="card" style="margin-top:18px"><h3>${lang==="ar"?"مطعم تجريبي للأدمن":"Admin test restaurant"}</h3><p class="muted">${lang==="ar"?"أنشئ مطعمك التجريبي الخاص لتجربة كل الميزات مفتوحة.":"Create your own test restaurant to try every feature unlocked."}</p><div class="row-actions"><button class="btn" onclick="fcStartAdminTestRestaurant()">${lang==="ar"?"إنشاء مطعم تجريبي":"Create test restaurant"}</button></div></article>`:""}<article class="card" style="margin-top:18px"><h3>${xx("support")}</h3><p class="muted">${xx("supportCopy")}</p><div class="row-actions"><button class="btn" onclick="setPlansTab('support')">${xx("request")}</button></div></article>`;
  }
  return `${nextHead(t("plansTitle"),t("plansCopy"))}${tabs}${body}`;
 }
@@ -13789,7 +13789,15 @@ function leaveRealWorkspace(){
 function applyRealIdentity(){
  if(tenantId==="guest")return; /* guest QR shell owns its tenant */
  if(activeMembership)activateRealWorkspace(activeMembership);
- if(!activeMembership)return;
+ if(!activeMembership){
+  if(context&&context.is_platform_admin&&typeof CURRENT_USER!=="undefined"){
+   CURRENT_USER.role="platform_admin";CURRENT_USER.isSuperAdmin=true;CURRENT_USER.grants=[];
+   CURRENT_USER.email=session&&session.user&&session.user.email;delete CURRENT_USER.restaurantId;
+   const foot=document.querySelector(".side-foot");if(foot)foot.textContent=tx("realFoot")+(session&&session.user?" · "+session.user.email:"");
+   const logoutBtn=$id("fcLogoutBtn");if(logoutBtn)logoutBtn.textContent=tx("logout");
+  }
+  return;
+ }
  const r=activeMembership.restaurant||{};
  const nameEn=r.name||"My restaurant",nameAr=r.name_ar||r.name||"مطعمي";
  if(typeof DATA!=="undefined"&&DATA[tenantId]){DATA[tenantId].name={en:nameEn,ar:nameAr};DATA[tenantId].slug=r.slug||DATA[tenantId].slug}
@@ -13833,7 +13841,8 @@ function enterApp(){
     same restaurant again must not re-render/fade the dashboard. */
  if(rid&&enteredRestaurantId===rid){applyRealIdentity();return}
  enteredRestaurantId=rid||null;
- if(typeof view!=="undefined")view="dashboard";
+ if(typeof view!=="undefined"){view="dashboard";
+  if(!activeMembership&&context&&context.is_platform_admin){activateRealWorkspace(null);view="plans";if(typeof plansTab!=="undefined")plansTab="platform"}}
  applyRealIdentity();
  if(typeof render==="function")render();
  applyRealIdentity();
@@ -13848,7 +13857,7 @@ async function acceptPendingInvite(){
 function applyContext(ctx){
  context=ctx;
  const memberships=context&&Array.isArray(context.memberships)?context.memberships:[];
- if(!memberships.length){startRealOnboarding();return true}
+ if(!memberships.length){if(context&&context.is_platform_admin){activeMembership=null;realPendingOnboarding=false;enterApp();return true}startRealOnboarding();return true}
  const keep=activeMembership&&memberships.find(m=>m.restaurant&&activeMembership.restaurant&&m.restaurant.id===activeMembership.restaurant.id);
  activeMembership=keep||memberships[0];realPendingOnboarding=false;
  enterApp();return true;
@@ -14064,7 +14073,8 @@ document.addEventListener("change",e=>{
   if(m){activeMembership=m;applyRealIdentity();if(typeof render==="function")render()}
  }
 },true);
-window.FC_BUILD="2026-12-23-profile-slug-save-1";
+window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
+window.FC_BUILD="2026-12-23-platform-admin-1";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
