@@ -11292,7 +11292,7 @@ render=function(){
   $("#content").innerHTML=`<section class="view active">${h}</section>`;
   const bf=$("#brandForm");if(bf)bf.onsubmit=e=>{e.preventDefault();const f=new FormData(bf);const up=takePendingUpload("branding",N().branding.logo,N().branding.logoMeta);const snapshot=JSON.stringify(N().branding);N().branding={brandName:f.get("brandName"),font:f.get("font"),primary:f.get("primary"),accent:f.get("accent"),logo:up.value||"assets/wordmark.png",logoMeta:up.meta};if(!saveNext()){N().branding=JSON.parse(snapshot);restorePendingUpload("branding",up);return}render();photoSavedToast(up)};
   const af=$("#aiForm");if(af)af.onsubmit=e=>{e.preventDefault();askAi(new FormData(af).get("q"))};
-  const pf=$("#profileForm");if(pf)pf.onsubmit=e=>{e.preventDefault();const f=new FormData(pf);const prof=N().profile;const beforeProfile=JSON.stringify(prof);const beforeR={slug:R().slug,name:JSON.stringify(R().name),hero:R().hero,whatsapp:R().settings.whatsapp};const beforeNext=FC_STORE.getItem(nextKey(tenantId));const beforeTenant=FC_STORE.getItem(storageKey(tenantId));const now=new Date().toISOString();Object.assign(prof,{nameEn:f.get("nameEn"),nameAr:f.get("nameAr"),slug:f.get("slug"),phone:f.get("phone"),whatsapp:f.get("whatsapp"),email:f.get("email"),opening:f.get("opening"),closing:f.get("closing"),publicVisible:!!f.get("publicVisible"),savedAt:now});setLoc(prof,"tagline",f.get("tagline"));setLoc(prof,"description",f.get("description"));setLoc(prof,"city",f.get("city"));setLoc(prof,"address",f.get("address"));setLoc(prof,"openDays",f.get("openDays"));if(PROFILE_PENDING.logo){if(PROFILE_PENDING.logo.removed){prof.logo="assets/wordmark.png";delete prof.logoName;delete prof.logoSize;delete prof.logoSavedAt}else{prof.logo=PROFILE_PENDING.logo.dataUrl;prof.logoName=PROFILE_PENDING.logo.name;prof.logoSize=PROFILE_PENDING.logo.size;prof.logoSavedAt=now}}if(PROFILE_PENDING.cover){if(PROFILE_PENDING.cover.removed){prof.cover=profileDefaultCover();delete prof.coverName;delete prof.coverSize;delete prof.coverSavedAt}else{prof.cover=PROFILE_PENDING.cover.dataUrl;prof.coverName=PROFILE_PENDING.cover.name;prof.coverSize=PROFILE_PENDING.cover.size;prof.coverSavedAt=now}}R().slug=prof.slug;R().name={en:prof.nameEn,ar:prof.nameAr};R().hero=prof.cover;R().settings.whatsapp=prof.whatsapp;const okNext=saveNext();const okTenant=okNext?saveTenant():false;if(!okNext||!okTenant){N().profile=JSON.parse(beforeProfile);R().slug=beforeR.slug;R().name=JSON.parse(beforeR.name);R().hero=beforeR.hero;R().settings.whatsapp=beforeR.whatsapp;try{if(beforeNext===null)FC_STORE.removeItem(nextKey(tenantId));else FC_STORE.setItem(nextKey(tenantId),beforeNext);if(beforeTenant===null)FC_STORE.removeItem(storageKey(tenantId));else FC_STORE.setItem(storageKey(tenantId),beforeTenant)}catch(err){}return}delete PROFILE_PENDING.logo;delete PROFILE_PENDING.cover;PROFILE_DETAILS_DIRTY=false;PROFILE_DETAILS_DRAFT=null;profileOpenStep=null;window.__fcProfileSaveClose=!!(window.FC_AUTH&&FC_AUTH.session);view="profile";render();toast(upText("finalSaved")+" · "+fmtSavedAt(now));if(window.FC_WORKSPACE&&FC_WORKSPACE.syncNow)FC_WORKSPACE.syncNow().catch(()=>{})};
+  const pf=$("#profileForm");if(pf)pf.onsubmit=e=>{e.preventDefault();const f=new FormData(pf);const prof=N().profile;const beforeProfile=JSON.stringify(prof);const beforeR={slug:R().slug,name:JSON.stringify(R().name),hero:R().hero,whatsapp:R().settings.whatsapp};const beforeNext=FC_STORE.getItem(nextKey(tenantId));const beforeTenant=FC_STORE.getItem(storageKey(tenantId));const now=new Date().toISOString();Object.assign(prof,{nameEn:f.get("nameEn"),nameAr:f.get("nameAr"),slug:f.get("slug"),phone:f.get("phone"),whatsapp:f.get("whatsapp"),email:f.get("email"),opening:f.get("opening"),closing:f.get("closing"),publicVisible:!!f.get("publicVisible"),savedAt:now});setLoc(prof,"tagline",f.get("tagline"));setLoc(prof,"description",f.get("description"));setLoc(prof,"city",f.get("city"));setLoc(prof,"address",f.get("address"));setLoc(prof,"openDays",f.get("openDays"));if(PROFILE_PENDING.logo){if(PROFILE_PENDING.logo.removed){prof.logo="assets/wordmark.png";delete prof.logoName;delete prof.logoSize;delete prof.logoSavedAt}else{prof.logo=PROFILE_PENDING.logo.dataUrl;prof.logoName=PROFILE_PENDING.logo.name;prof.logoSize=PROFILE_PENDING.logo.size;prof.logoSavedAt=now}}if(PROFILE_PENDING.cover){if(PROFILE_PENDING.cover.removed){prof.cover=profileDefaultCover();delete prof.coverName;delete prof.coverSize;delete prof.coverSavedAt}else{prof.cover=PROFILE_PENDING.cover.dataUrl;prof.coverName=PROFILE_PENDING.cover.name;prof.coverSize=PROFILE_PENDING.cover.size;prof.coverSavedAt=now}}R().slug=prof.slug;R().name={en:prof.nameEn,ar:prof.nameAr};R().hero=prof.cover;R().settings.whatsapp=prof.whatsapp;const okNext=saveNext();const okTenant=okNext?saveTenant():false;if(!okNext||!okTenant){N().profile=JSON.parse(beforeProfile);R().slug=beforeR.slug;R().name=JSON.parse(beforeR.name);R().hero=beforeR.hero;R().settings.whatsapp=beforeR.whatsapp;try{if(beforeNext===null)FC_STORE.removeItem(nextKey(tenantId));else FC_STORE.setItem(nextKey(tenantId),beforeNext);if(beforeTenant===null)FC_STORE.removeItem(storageKey(tenantId));else FC_STORE.setItem(storageKey(tenantId),beforeTenant)}catch(err){}return}delete PROFILE_PENDING.logo;delete PROFILE_PENDING.cover;PROFILE_DETAILS_DIRTY=false;PROFILE_DETAILS_DRAFT=null;if(window.FC_AUTH&&FC_AUTH.session&&FC_AUTH.membership){window.__fcProfileSavedAt=now;return}profileOpenStep=null;view="profile";render();toast(upText("finalSaved")+" · "+fmtSavedAt(now))};
   const gf=$("#generalSettingsForm");if(gf)gf.onsubmit=e=>{e.preventDefault();const f=new FormData(gf);N().profile.timezone=f.get("timezone");N().profile.language=f.get("language");N().profile.notifications=!!f.get("notifications");saveNext();render();toast(xx("saved"))};
   const chat=$("#aiChat");if(chat)chat.scrollTop=chat.scrollHeight;
   if(view==="dailyPost"&&typeof bindDailyPostForm==="function")bindDailyPostForm();__renderScroll(tenantId+":"+view+":"+(view==="plans"?plansTab:view==="ai"?(aiOpenSection||"closed"):profileTab),__y);return;
@@ -13881,15 +13881,17 @@ function startRealOnboarding(){
  document.documentElement.classList.remove("fc-has-session","fc-booting");const login=$id("login");if(login)login.style.display="";
  if(typeof window.enterDemo==="function")window.enterDemo();
 }
-async function uploadProfileImage(restaurantId,kind,dataUrl){
+async function uploadProfileImage(restaurantId,kind,dataUrl,retried){
  if(!dataUrl||!String(dataUrl).startsWith("data:image/"))return null;
- const match=String(dataUrl).match(/^data:([^;]+);base64,(.*)$/);if(!match)return null;
+ const match=String(dataUrl).match(/^data:([^;]+);base64,(.*)$/);
+ if(!match||!["image/png","image/jpeg","image/webp"].includes(match[1])){const e=new Error("unsupported image format");e.code="format";throw e}
  const ext=match[1].includes("png")?"png":match[1].includes("webp")?"webp":"jpg";
  const path=restaurantId+"/"+kind+"-"+Date.now()+"."+ext;
  const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));
  await ensureFresh();
  const res=await fetch(SB_URL+"/storage/v1/object/restaurant-public/"+path,{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+session.access_token,"Content-Type":match[1],"x-upsert":"true"},body:bytes});
- if(!res.ok)throw new Error("upload failed");
+ if(res.status===401&&!retried&&await refreshSession())return uploadProfileImage(restaurantId,kind,dataUrl,true);
+ if(!res.ok){const e=new Error("upload failed ("+res.status+")");e.status=res.status;throw e}
  return path;
 }
 async function createRealRestaurant(){
@@ -14062,7 +14064,7 @@ document.addEventListener("change",e=>{
   if(m){activeMembership=m;applyRealIdentity();if(typeof render==="function")render()}
  }
 },true);
-window.FC_BUILD="2026-12-23-save-gate-storage-1";
+window.FC_BUILD="2026-12-23-reviewer-fixes-1";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -14072,11 +14074,21 @@ window.FC_BUILD="2026-12-23-save-gate-storage-1";
   if(!v||!v.build||v.build===window.FC_BUILD)return;
   /* Loop-proof: never reload twice for the same build, even if
      sessionStorage was cleared or the CDN still serves the old copy. */
-  if(new URLSearchParams(location.search).get("v")===v.build)return;
-  try{
-   if(localStorage.getItem("fc-build-reload")===v.build)return;
-   localStorage.setItem("fc-build-reload",v.build);
-  }catch(e){return}
+  const tried=new URLSearchParams(location.search).get("v")===v.build||
+   (()=>{try{return localStorage.getItem("fc-build-reload")===v.build}catch(e){return false}})();
+  if(tried){
+   /* Still on old copy after cache-bust: ask user to reload (no loop). */
+   if(document.getElementById("fcUpdateBanner"))return;
+   const ar=typeof lang!=="undefined"&&lang==="ar";
+   const b=document.createElement("div");b.id="fcUpdateBanner";
+   b.style.cssText="position:fixed;inset-inline:12px;bottom:12px;z-index:99999;background:#262D3D;color:#fff;border:1px solid #F5A600;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:600;box-shadow:0 12px 32px rgba(0,0,0,.35)";
+   b.innerHTML="<span>"+(ar?"توجد نسخة أحدث من التطبيق. أعد التحميل للحصول عليها.":"A newer version of the app is available. Please reload to get it.")+"</span>";
+   const btn=document.createElement("button");btn.textContent=ar?"إعادة التحميل":"Reload now";
+   btn.style.cssText="background:#F5A600;color:#262D3D;border:0;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer";
+   btn.onclick=()=>{const u=new URL(location.href);u.searchParams.set("v",v.build);u.searchParams.set("t",Date.now());location.replace(u.toString())};
+   b.appendChild(btn);document.body.appendChild(b);return;
+  }
+  try{localStorage.setItem("fc-build-reload",v.build)}catch(e){}
   const u=new URL(location.href);u.searchParams.set("v",v.build);location.replace(u.toString());
  }).catch(()=>{});
 }catch(e){}})();
@@ -14096,6 +14108,23 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <script>
 /* Auto-resize oversized images to a safe size before Storage upload.
    Never silently drop an image: shrink, or throw a clear error. */
+window.FC_FRIENDLY_ERROR=function(err){
+ const raw=String(err&&err.message||err||"");const st=err&&err.status;
+ try{console.error("[Foodieclicks] save/upload error",err&&err.code||st||"",raw)}catch(e){}
+ const ar=typeof lang!=="undefined"&&lang==="ar";
+ const pick=(en,arTxt)=>ar?arTxt:en;
+ let reason;
+ if(err&&err.code==="format"||/unsupported|invalid.*(image|file|mime)|mime/i.test(raw))
+  reason=pick("This photo format is not supported. Please use PNG, JPEG or WEBP.","صيغة الصورة غير مدعومة. استخدم PNG أو JPEG أو WEBP.");
+ else if(err&&err.code==="size"||st===413||/too large|payload|exceeded.*size|file size/i.test(raw))
+  reason=pick("This photo is larger than the allowed size. Please choose a smaller photo.","الصورة أكبر من الحد المسموح. اختر صورة أصغر.");
+ else if(st===401||st===403||/jwt|session|unauthorized|permission|row-level|policy/i.test(raw))
+  reason=pick("Your session has ended or you do not have permission. Please sign in again, then retry.","انتهت الجلسة أو لا توجد صلاحية. سجّل الدخول من جديد ثم حاول مرة أخرى.");
+ else if(err instanceof TypeError||/failed to fetch|network|load failed|offline|timeout/i.test(raw))
+  reason=pick("The connection looks weak. Check your internet, then retry.","الاتصال ضعيف. تحقق من الإنترنت ثم حاول مرة أخرى.");
+ else reason=pick("Something went wrong while saving. Please retry.","حدث خطأ أثناء الحفظ. حاول مرة أخرى.");
+ return pick("The photo was not uploaded and your other changes are not saved yet. ","لم تُرفع الصورة ولم تُحفظ تغييراتك الأخرى بعد. ")+reason;
+};
 window.FC_SHRINK_IMAGE=function(dataUrl,maxChars){
  maxChars=maxChars||900000;
  if(!dataUrl||String(dataUrl).length<=maxChars)return Promise.resolve(dataUrl);
@@ -14259,7 +14288,8 @@ function menuPayload(){
 async function menuStorageUpload(path,dataUrl,retried){
  const shrunk=await window.FC_SHRINK_IMAGE(dataUrl);
  const match=String(shrunk).match(/^data:([^;]+);base64,(.*)$/);
- if(!match)throw new Error("That photo could not be uploaded. Choose another photo. / تعذّر رفع الصورة. اختر صورة أخرى.");
+ if(!match||!["image/png","image/jpeg","image/webp"].includes(match[1])){const e=new Error("unsupported image format "+(match?match[1]:""));e.code="format";throw e}
+ if(match[2].length>7000000){const e=new Error("image too large");e.code="size";throw e}
  const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));
  if(window.FC_AUTH&&FC_AUTH.ensureFresh)await FC_AUTH.ensureFresh();
  const session=window.FC_AUTH&&FC_AUTH.session;
@@ -14273,7 +14303,7 @@ async function menuStorageUpload(path,dataUrl,retried){
   return menuStorageUpload(path,dataUrl,true);
  if(!res.ok){let msg="";try{const d=await res.json();
    msg=d.message||d.error||""}catch(e){}
-  throw new Error("Photo upload failed ("+res.status+")"+(msg?": "+msg:""))}
+  const e=new Error("Photo upload failed ("+res.status+")"+(msg?": "+msg:""));e.status=res.status;throw e}
  return path;
 }
 /* Dish/category photos live in Storage; DB keeps the path only.
@@ -15031,10 +15061,7 @@ function scheduleDiffSync(){
  if(!isRealOps())return;
  clearTimeout(syncTimer);
  syncTimer=setTimeout(()=>{diffSync().catch(e=>{
-  if(typeof toast==="function")toast(L(
-   "Could not save to the server: ","تعذّر الحفظ على الخادم: ")+
-   String(e&&e.message||e)+L(" — your changes are kept here; press Save again.",
-   " — تغييراتك محفوظة هنا؛ اضغط حفظ مرة أخرى."));})},600);
+  if(typeof toast==="function")toast(window.FC_FRIENDLY_ERROR?FC_FRIENDLY_ERROR(e):String(e&&e.message||e));})},600);
 }
 
 /* saveOps: real sessions sync to the server and never write ops (salary,
@@ -15214,7 +15241,9 @@ async function storageUpload(bucket,path,dataUrl,retried){
  if(String(dataUrl).startsWith("data:image/")&&window.FC_SHRINK_IMAGE)
   dataUrl=await window.FC_SHRINK_IMAGE(dataUrl);
  const match=String(dataUrl).match(/^data:([^;]+);base64,(.*)$/);
- if(!match)throw new Error("unsupported file");
+ if(!match){const e=new Error("unsupported file");e.code="format";throw e}
+ if(match[1].startsWith("image/")&&!["image/png","image/jpeg","image/webp"].includes(match[1])){const e=new Error("unsupported image format "+match[1]);e.code="format";throw e}
+ if(match[1].startsWith("image/")&&match[2].length>7000000){const e=new Error("image too large");e.code="size";throw e}
  const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));
  if(window.FC_AUTH&&FC_AUTH.ensureFresh)await FC_AUTH.ensureFresh();
  const session=window.FC_AUTH&&FC_AUTH.session;
@@ -15228,7 +15257,7 @@ async function storageUpload(bucket,path,dataUrl,retried){
   return storageUpload(bucket,path,dataUrl,true);
  if(!res.ok){let msg="";try{const d=await res.json();
    msg=d.message||d.error||""}catch(e){}
-  throw new Error("upload failed ("+res.status+")"+(msg?": "+msg:""))}
+  const e=new Error("upload failed ("+res.status+")"+(msg?": "+msg:""));e.status=res.status;throw e}
  return{path,mime:match[1],size:bytes.length};
 }
 async function storageRemove(bucket,path){
@@ -15575,13 +15604,7 @@ function diffSync(){
   window.__fcProfileSaveClose=false;
  }catch(e){
   /* Profile save failed on server: reopen edit step so owner can retry. */
-  if(window.__fcProfileSaveClose){window.__fcProfileSaveClose=false;
-   if(typeof profileOpenStep!=="undefined")profileOpenStep="details";
-   if(typeof view!=="undefined"&&view==="profile")render();
-   if(typeof toast==="function")toast(L(
-    "Could not save to the server: ","تعذّر الحفظ على الخادم: ")+
-    String(e&&e.message||e)+L(" — your changes are kept here; press Save again.",
-    " — تغييراتك محفوظة هنا؛ اضغط حفظ مرة أخرى."));}
+  /* Save gate keeps the form open and shows the friendly error. */
   /* Never reload over unsaved edits: baseline stays, next Save retries. */
   throw e;
  }finally{
@@ -15783,7 +15806,7 @@ const FORMS=new Set(["catForm","itemForm","recordForm","sourceForm",
  "cmsForm","portfolioForm","promptForm","artUploadForm","dailyPostForm",
  "brandForm","generalSettingsForm","purchaseNotesForm",
  "purchaseCorrectionForm","repayAdvanceForm","settleSupplierForm",
- "closeDayForm","correctionEntryForm","reopenDayForm","archiveEmpForm",
+ "closeDayForm","correctionEntryForm","reopenDayForm","archiveEmpForm","profileForm",
  "archiveStockForm","stockCountForm"]);
 const isReal=()=>!!(window.FC_AUTH&&FC_AUTH.session&&FC_AUTH.membership);
 async function syncAll(){
@@ -15826,7 +15849,11 @@ document.addEventListener("submit",async e=>{
       only close if the original form is still showing. */
    if(modalBox.contains(form))realClose();
   }
-  if(typeof render==="function"&&!(modalWrap&&modalWrap.classList.contains("show")))render();
+  if(form.id==="profileForm"){
+   if(typeof profileOpenStep!=="undefined")profileOpenStep=null;
+   if(typeof view!=="undefined")view="profile";
+   if(typeof render==="function")render();
+  }else if(typeof render==="function"&&!(modalWrap&&modalWrap.classList.contains("show")))render();
   else if(typeof render==="function"&&closeRequested)render();
   toasts.forEach(m=>realToast(m));
   if(!toasts.length)realToast((typeof lang!=="undefined"&&lang==="ar")?"تم الحفظ ✓":"Saved ✓");
@@ -15842,12 +15869,18 @@ document.addEventListener("submit",async e=>{
   if(!box){box=document.createElement("div");box.className="fc-save-error full";
    box.style.cssText="background:#fdecec;color:#8a1f1f;border:1px solid #f3b8b8;border-radius:10px;padding:10px 12px;font-weight:600";
    form.prepend(box)}
-  box.textContent=((typeof lang!=="undefined"&&lang==="ar")
-   ?"لم يُحفظ على الخادم: ":"Not saved on the server: ")+
-   String(err&&err.message||err)+
+  const friendly=window.FC_FRIENDLY_ERROR?FC_FRIENDLY_ERROR(err):
+   String(err&&err.message||err);
+  box.textContent="";
+  const msg=document.createElement("span");msg.textContent=friendly+
    ((typeof lang!=="undefined"&&lang==="ar")
-   ?" — تعديلاتك موجودة هنا، حاول مرة أخرى.":" — your edits are kept here, please try again.");
-  realToast(box.textContent);
+   ?" تعديلاتك والصورة المختارة موجودة هنا.":" Your edits and the chosen photo are kept here.");
+  const retry=document.createElement("button");retry.type="button";
+  retry.className="btn";retry.style.cssText="margin-inline-start:10px";
+  retry.textContent=(typeof lang!=="undefined"&&lang==="ar")?"إعادة المحاولة":"Retry";
+  retry.onclick=()=>{box.remove();form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))};
+  box.append(msg,retry);
+  realToast(friendly);
  }finally{busy=false}
 },true);
 /* AI settings already awaited the server; keep its button honest too. */
