@@ -11292,7 +11292,7 @@ render=function(){
   $("#content").innerHTML=`<section class="view active">${h}</section>`;
   const bf=$("#brandForm");if(bf)bf.onsubmit=e=>{e.preventDefault();const f=new FormData(bf);const up=takePendingUpload("branding",N().branding.logo,N().branding.logoMeta);const snapshot=JSON.stringify(N().branding);N().branding={brandName:f.get("brandName"),font:f.get("font"),primary:f.get("primary"),accent:f.get("accent"),logo:up.value||"assets/wordmark.png",logoMeta:up.meta};if(!saveNext()){N().branding=JSON.parse(snapshot);restorePendingUpload("branding",up);return}render();photoSavedToast(up)};
   const af=$("#aiForm");if(af)af.onsubmit=e=>{e.preventDefault();askAi(new FormData(af).get("q"))};
-  const pf=$("#profileForm");if(pf)pf.onsubmit=e=>{e.preventDefault();const f=new FormData(pf);const prof=N().profile;const beforeProfile=JSON.stringify(prof);const beforeR={slug:R().slug,name:JSON.stringify(R().name),hero:R().hero,whatsapp:R().settings.whatsapp};const beforeNext=FC_STORE.getItem(nextKey(tenantId));const beforeTenant=FC_STORE.getItem(storageKey(tenantId));const now=new Date().toISOString();Object.assign(prof,{nameEn:f.get("nameEn"),nameAr:f.get("nameAr"),slug:f.get("slug"),phone:f.get("phone"),whatsapp:f.get("whatsapp"),email:f.get("email"),opening:f.get("opening"),closing:f.get("closing"),publicVisible:!!f.get("publicVisible"),savedAt:now});setLoc(prof,"tagline",f.get("tagline"));setLoc(prof,"description",f.get("description"));setLoc(prof,"city",f.get("city"));setLoc(prof,"address",f.get("address"));setLoc(prof,"openDays",f.get("openDays"));if(PROFILE_PENDING.logo){if(PROFILE_PENDING.logo.removed){prof.logo="assets/wordmark.png";delete prof.logoName;delete prof.logoSize;delete prof.logoSavedAt}else{prof.logo=PROFILE_PENDING.logo.dataUrl;prof.logoName=PROFILE_PENDING.logo.name;prof.logoSize=PROFILE_PENDING.logo.size;prof.logoSavedAt=now}}if(PROFILE_PENDING.cover){if(PROFILE_PENDING.cover.removed){prof.cover=profileDefaultCover();delete prof.coverName;delete prof.coverSize;delete prof.coverSavedAt}else{prof.cover=PROFILE_PENDING.cover.dataUrl;prof.coverName=PROFILE_PENDING.cover.name;prof.coverSize=PROFILE_PENDING.cover.size;prof.coverSavedAt=now}}R().slug=prof.slug;R().name={en:prof.nameEn,ar:prof.nameAr};R().hero=prof.cover;R().settings.whatsapp=prof.whatsapp;const okNext=saveNext();const okTenant=okNext?saveTenant():false;if(!okNext||!okTenant){N().profile=JSON.parse(beforeProfile);R().slug=beforeR.slug;R().name=JSON.parse(beforeR.name);R().hero=beforeR.hero;R().settings.whatsapp=beforeR.whatsapp;try{if(beforeNext===null)FC_STORE.removeItem(nextKey(tenantId));else FC_STORE.setItem(nextKey(tenantId),beforeNext);if(beforeTenant===null)FC_STORE.removeItem(storageKey(tenantId));else FC_STORE.setItem(storageKey(tenantId),beforeTenant)}catch(err){}return}delete PROFILE_PENDING.logo;delete PROFILE_PENDING.cover;PROFILE_DETAILS_DIRTY=false;PROFILE_DETAILS_DRAFT=null;profileOpenStep=null;window.__fcProfileSaveClose=!!(window.FC_AUTH&&FC_AUTH.session);view="profile";render();toast(upText("finalSaved")+" · "+fmtSavedAt(now));if(window.FC_WORKSPACE&&FC_WORKSPACE.syncNow)FC_WORKSPACE.syncNow()};
+  const pf=$("#profileForm");if(pf)pf.onsubmit=e=>{e.preventDefault();const f=new FormData(pf);const prof=N().profile;const beforeProfile=JSON.stringify(prof);const beforeR={slug:R().slug,name:JSON.stringify(R().name),hero:R().hero,whatsapp:R().settings.whatsapp};const beforeNext=FC_STORE.getItem(nextKey(tenantId));const beforeTenant=FC_STORE.getItem(storageKey(tenantId));const now=new Date().toISOString();Object.assign(prof,{nameEn:f.get("nameEn"),nameAr:f.get("nameAr"),slug:f.get("slug"),phone:f.get("phone"),whatsapp:f.get("whatsapp"),email:f.get("email"),opening:f.get("opening"),closing:f.get("closing"),publicVisible:!!f.get("publicVisible"),savedAt:now});setLoc(prof,"tagline",f.get("tagline"));setLoc(prof,"description",f.get("description"));setLoc(prof,"city",f.get("city"));setLoc(prof,"address",f.get("address"));setLoc(prof,"openDays",f.get("openDays"));if(PROFILE_PENDING.logo){if(PROFILE_PENDING.logo.removed){prof.logo="assets/wordmark.png";delete prof.logoName;delete prof.logoSize;delete prof.logoSavedAt}else{prof.logo=PROFILE_PENDING.logo.dataUrl;prof.logoName=PROFILE_PENDING.logo.name;prof.logoSize=PROFILE_PENDING.logo.size;prof.logoSavedAt=now}}if(PROFILE_PENDING.cover){if(PROFILE_PENDING.cover.removed){prof.cover=profileDefaultCover();delete prof.coverName;delete prof.coverSize;delete prof.coverSavedAt}else{prof.cover=PROFILE_PENDING.cover.dataUrl;prof.coverName=PROFILE_PENDING.cover.name;prof.coverSize=PROFILE_PENDING.cover.size;prof.coverSavedAt=now}}R().slug=prof.slug;R().name={en:prof.nameEn,ar:prof.nameAr};R().hero=prof.cover;R().settings.whatsapp=prof.whatsapp;const okNext=saveNext();const okTenant=okNext?saveTenant():false;if(!okNext||!okTenant){N().profile=JSON.parse(beforeProfile);R().slug=beforeR.slug;R().name=JSON.parse(beforeR.name);R().hero=beforeR.hero;R().settings.whatsapp=beforeR.whatsapp;try{if(beforeNext===null)FC_STORE.removeItem(nextKey(tenantId));else FC_STORE.setItem(nextKey(tenantId),beforeNext);if(beforeTenant===null)FC_STORE.removeItem(storageKey(tenantId));else FC_STORE.setItem(storageKey(tenantId),beforeTenant)}catch(err){}return}delete PROFILE_PENDING.logo;delete PROFILE_PENDING.cover;PROFILE_DETAILS_DIRTY=false;PROFILE_DETAILS_DRAFT=null;profileOpenStep=null;window.__fcProfileSaveClose=!!(window.FC_AUTH&&FC_AUTH.session);view="profile";render();toast(upText("finalSaved")+" · "+fmtSavedAt(now));if(window.FC_WORKSPACE&&FC_WORKSPACE.syncNow)FC_WORKSPACE.syncNow().catch(()=>{})};
   const gf=$("#generalSettingsForm");if(gf)gf.onsubmit=e=>{e.preventDefault();const f=new FormData(gf);N().profile.timezone=f.get("timezone");N().profile.language=f.get("language");N().profile.notifications=!!f.get("notifications");saveNext();render();toast(xx("saved"))};
   const chat=$("#aiChat");if(chat)chat.scrollTop=chat.scrollHeight;
   if(view==="dailyPost"&&typeof bindDailyPostForm==="function")bindDailyPostForm();__renderScroll(tenantId+":"+view+":"+(view==="plans"?plansTab:view==="ai"?(aiOpenSection||"closed"):profileTab),__y);return;
@@ -14062,7 +14062,7 @@ document.addEventListener("change",e=>{
   if(m){activeMembership=m;applyRealIdentity();if(typeof render==="function")render()}
  }
 },true);
-window.FC_BUILD="2026-12-23-boot-screen-1";
+window.FC_BUILD="2026-12-23-save-gate-storage-1";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -14091,6 +14091,38 @@ window.FC_AUTH={get session(){return session},get context(){return context},get 
  },200);if(t&&t.unref)t.unref()})();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
+</script>
+
+<script>
+/* Auto-resize oversized images to a safe size before Storage upload.
+   Never silently drop an image: shrink, or throw a clear error. */
+window.FC_SHRINK_IMAGE=function(dataUrl,maxChars){
+ maxChars=maxChars||900000;
+ if(!dataUrl||String(dataUrl).length<=maxChars)return Promise.resolve(dataUrl);
+ return new Promise((resolve,reject)=>{
+  const img=new Image();
+  img.onload=()=>{
+   try{
+    for(const maxDim of [1200,1000,800,640,480]){
+     const scale=Math.min(1,maxDim/Math.max(img.naturalWidth||maxDim,img.naturalHeight||maxDim));
+     const canvas=document.createElement("canvas");
+     canvas.width=Math.max(1,Math.round((img.naturalWidth||maxDim)*scale));
+     canvas.height=Math.max(1,Math.round((img.naturalHeight||maxDim)*scale));
+     const ctx=canvas.getContext("2d");
+     ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+     ctx.drawImage(img,0,0,canvas.width,canvas.height);
+     for(const q of [0.82,0.72,0.6]){
+      const out=canvas.toDataURL("image/jpeg",q);
+      if(out.length<=maxChars)return resolve(out);
+     }
+    }
+    reject(new Error("That image is too large even after resizing. Please choose a smaller photo. / الصورة كبيرة جدًا حتى بعد تصغيرها. اختر صورة أصغر."));
+   }catch(e){reject(new Error("That image could not be resized. Please choose another photo. / تعذّر تصغير الصورة. اختر صورة أخرى."))}
+  };
+  img.onerror=()=>reject(new Error("That image could not be read. Please choose another photo. / تعذّر قراءة الصورة. اختر صورة أخرى."));
+  img.src=dataUrl;
+ });
+};
 </script>
 
 <script>
@@ -14140,11 +14172,24 @@ function mapSettings(s,currency){
   ordering:s.ordering_enabled!==false,tableOrdering:s.table_ordering!==false,
   pickupPayFirst:!!s.pickup_pay_first,whatsapp:s.whatsapp||""};
 }
+function publicImageUrl(value){
+ if(!value)return "";
+ const v=String(value);
+ if(/^(https?:|data:|blob:|assets\/)/.test(v))return v;
+ return SB_URL+"/storage/v1/object/public/restaurant-public/"+v.replace(/^\//,"");
+}
+function imagePathOnly(value){
+ if(!value)return null;
+ const v=String(value),marker="/restaurant-public/",i=v.indexOf(marker);
+ if(i>=0)return v.slice(i+marker.length);
+ if(/^(https?:|data:|blob:|assets\/)/.test(v))return null;
+ return v;
+}
 function mapMenu(menu,currency){
  const cats=(menu.categories||[]).map(c=>({id:c.id,name:{en:c.name_en,ar:c.name_ar||c.name_en},
-   active:c.is_active!==false,sort:c.sort_order??0,image:c.image_url||""}));
+   active:c.is_active!==false,sort:c.sort_order??0,image:publicImageUrl(c.image_url)}));
  const items=(menu.items||[]).map(i=>({id:i.id,cat:i.category_id,
-   img:i.image_url||"assets/crispy-fried-chicken.jpg",price:Number(i.price||0),
+   img:publicImageUrl(i.image_url)||"assets/crispy-fried-chicken.jpg",price:Number(i.price||0),
    available:i.is_available!==false,featured:!!i.is_featured,
    name:{en:i.name_en,ar:i.name_ar||i.name_en},
    desc:{en:i.desc_en||"",ar:i.desc_ar||i.desc_en||""},
@@ -14184,20 +14229,23 @@ function snapshotMenu(){
 }
 function menuPayload(){
  const r=R(),catIndex={};
+ const bad=[...r.categories.map(c=>c.image),...r.items.map(i=>i.img)]
+  .find(v=>v&&String(v).startsWith("data:"));
+ if(bad)throw new Error("A menu photo has not finished uploading to storage yet. Press Save again. / صورة في القائمة لم يكتمل رفعها بعد. اضغط حفظ مرة أخرى.");
  r.categories.forEach((c,i)=>{catIndex[c.id]=i});
  return{settings:{currency:r.settings.currency,vat_rate:r.settings.vatRate,
     vat_inclusive:r.settings.vatInclusive,service_rate:r.settings.serviceRate,
     ordering_enabled:r.settings.ordering,table_ordering:r.settings.tableOrdering,
     pickup_pay_first:r.settings.pickupPayFirst,whatsapp:r.settings.whatsapp||null},
   categories:r.categories.map((c,i)=>({id:c.id,name_en:c.name.en,name_ar:c.name.ar,
-    image_url:c.image&&String(c.image).length<2000000?c.image:null,
+    image_url:imagePathOnly(c.image),
     is_active:c.active!==false,sort_order:c.sort??i})),
   items:r.items.map((it,i)=>({id:it.id,category_id:it.cat,
     category_index:catIndex[it.cat]??0,name_en:it.name.en,name_ar:it.name.ar,
     desc_en:it.desc.en,desc_ar:it.desc.ar,
     recipe_en:(it.recipe&&it.recipe.en)||"",recipe_ar:(it.recipe&&it.recipe.ar)||"",
     price:Number(it.price||0),
-    image_url:it.img&&!String(it.img).startsWith("assets/")&&String(it.img).length<2000000?it.img:null,
+    image_url:imagePathOnly(it.img),
     is_available:it.available!==false,is_featured:!!it.featured,
     allergens:it.allergens||[],spice_level:it.spice??0,prep_minutes:it.prep??15,
     recipe_ingredients:(it.recipeIngredients||[]).filter(x=>x.stockId&&Number(x.qty)>0)
@@ -14208,27 +14256,78 @@ function menuPayload(){
 }
 
 /* ---------------------------------------------------------- menu sync */
-async function syncMenuNow(){
- if(!isReal()||syncing){syncQueued=true;return}
- const snap=snapshotMenu();
- if(snap===menuSnapshot)return;
- syncing=true;
- try{
-  const menu=await rpc("sync_menu",{p_restaurant_id:realRestaurantId,p_payload:menuPayload()});
-  const modalOpen=document.querySelector("#modalWrap.show");
-  applyMenu(menu);
-  if(!modalOpen&&(view==="menu"||view==="publicMenu"))render();
- }catch(e){
-  if(typeof toast==="function")toast(L("Menu could not be saved to the server. Check your connection and try again.",
-    "تعذّر حفظ القائمة على الخادم. تحقق من الاتصال وحاول مرة أخرى."));
- }finally{
-  syncing=false;
-  if(syncQueued){syncQueued=false;scheduleSync()}
+async function menuStorageUpload(path,dataUrl,retried){
+ const shrunk=await window.FC_SHRINK_IMAGE(dataUrl);
+ const match=String(shrunk).match(/^data:([^;]+);base64,(.*)$/);
+ if(!match)throw new Error("That photo could not be uploaded. Choose another photo. / تعذّر رفع الصورة. اختر صورة أخرى.");
+ const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));
+ if(window.FC_AUTH&&FC_AUTH.ensureFresh)await FC_AUTH.ensureFresh();
+ const session=window.FC_AUTH&&FC_AUTH.session;
+ const res=await fetch(SB_URL+"/storage/v1/object/restaurant-public/"+
+   path.split("/").map(encodeURIComponent).join("/"),
+  {method:"POST",headers:{"apikey":SB_KEY,
+   "Authorization":"Bearer "+(session&&session.access_token),
+   "Content-Type":match[1],"x-upsert":"true"},body:bytes});
+ if(res.status===401&&!retried&&window.FC_AUTH&&FC_AUTH.refreshSession&&
+    await FC_AUTH.refreshSession())
+  return menuStorageUpload(path,dataUrl,true);
+ if(!res.ok){let msg="";try{const d=await res.json();
+   msg=d.message||d.error||""}catch(e){}
+  throw new Error("Photo upload failed ("+res.status+")"+(msg?": "+msg:""))}
+ return path;
+}
+/* Dish/category photos live in Storage; DB keeps the path only.
+   Legacy data-URLs are migrated here on save (and on first sync). */
+async function migrateMenuImages(){
+ const r=R();let changed=false;
+ for(const c of r.categories){
+  if(c.image&&String(c.image).startsWith("data:image/")){
+   const ext=c.image.includes("image/png")?"png":"jpg";
+   const path=await menuStorageUpload(
+    realRestaurantId+"/menu/category-"+String(c.id).replace(/[^\w-]/g,"")+
+    "-"+Date.now()+"."+ext,c.image);
+   c.image=publicImageUrl(path);changed=true;
+  }
  }
+ for(const it of r.items){
+  if(it.img&&String(it.img).startsWith("data:image/")){
+   const ext=it.img.includes("image/png")?"png":"jpg";
+   const path=await menuStorageUpload(
+    realRestaurantId+"/menu/item-"+String(it.id).replace(/[^\w-]/g,"")+
+    "-"+Date.now()+"."+ext,it.img);
+   it.img=publicImageUrl(path);changed=true;
+  }
+ }
+ return changed;
+}
+let menuSyncPromise=null;
+function syncMenuNow(){
+ if(!isReal())return Promise.resolve();
+ if(syncing)return menuSyncPromise||Promise.resolve();
+ const hasDataImages=[...R().categories.map(c=>c.image),
+  ...R().items.map(i=>i.img)].some(v=>v&&String(v).startsWith("data:"));
+ if(!hasDataImages&&snapshotMenu()===menuSnapshot)return Promise.resolve();
+ syncing=true;
+ menuSyncPromise=(async()=>{
+  try{
+   await migrateMenuImages();
+   const menu=await rpc("sync_menu",{p_restaurant_id:realRestaurantId,p_payload:menuPayload()});
+   const modalOpen=document.querySelector("#modalWrap.show");
+   applyMenu(menu);
+   if(!modalOpen&&(view==="menu"||view==="publicMenu"))render();
+  }finally{
+   syncing=false;menuSyncPromise=null;
+   if(syncQueued){syncQueued=false;scheduleSync()}
+  }
+ })();
+ return menuSyncPromise;
 }
 function scheduleSync(){
  if(!isReal())return;
- clearTimeout(syncTimer);syncTimer=setTimeout(syncMenuNow,700);
+ clearTimeout(syncTimer);
+ syncTimer=setTimeout(()=>{syncMenuNow().catch(e=>{
+  if(typeof toast==="function")toast(L("Menu could not be saved to the server: ",
+   "تعذّر حفظ القائمة على الخادم: ")+String(e&&e.message||e));})},700);
 }
 
 /* --------------------------------------------------------- real load */
@@ -14321,7 +14420,7 @@ async function loadGuest(slug){
   const dp=data.daily_post;
   NEXT.guest={dailyPost:dp?{itemId:dp.item_id,headline:dp.headline||"item",
     caption:{en:dp.caption_en||"",ar:dp.caption_ar||dp.caption_en||""},
-    image:dp.image_url||"",date:dp.date||"",published:true}
+    image:publicImageUrl(dp.image_url),date:dp.date||"",published:true}
    :{itemId:null,headline:"item",caption:{en:"",ar:""},image:"",date:"",published:false},
    profile:{nameEn:rest.name,nameAr:rest.name_ar||rest.name,slug:rest.slug,
     tagline:{en:rest.slogan||"",ar:rest.slogan_ar||rest.slogan||""},
@@ -14714,12 +14813,19 @@ async function loadOpsReal(m){
 const byId=list=>{const m={};(list||[]).forEach(x=>{if(x&&x.id!=null)m[x.id]=x});return m};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const pick=(obj,keys)=>{const out={};keys.forEach(k=>{out[k]=obj?obj[k]:undefined});return out};
-async function diffSync(){
- if(!isRealOps()||!baseline)return;
- if(syncing){syncQueued=true;return}
+let opsSyncPromise=null;
+function diffSync(){
+ if(!isRealOps()||!baseline)return Promise.resolve();
+ if(syncing)return opsSyncPromise||Promise.resolve();
  const cur=snapshotOps(),base=baseline;
- if(same(cur,base))return;
+ if(same(cur,base))return Promise.resolve();
  syncing=true;
+ opsSyncPromise=(async()=>{try{await diffSyncInner(cur,base)}finally{
+  syncing=false;opsSyncPromise=null;
+  if(syncQueued){syncQueued=false;scheduleDiffSync()}}})();
+ return opsSyncPromise;
+}
+async function diffSyncInner(cur,base){
  const rid=realRestaurantId;
  const call=(name,args)=>rpc(name,{p_restaurant_id:rid,...args});
  try{
@@ -14917,19 +15023,18 @@ async function diffSync(){
      document.getElementById("app").style.display==="block")render();
   setFoot();
  }catch(e){
-  if(typeof toast==="function")toast(L(
-   "Could not save to the server: ","تعذّر الحفظ على الخادم: ")+
-   String(e&&e.message||e));
-  try{const data=await rpc("get_inventory_accounting",
-    {p_restaurant_id:rid});applyServer(data);render();setFoot()}catch(_){}
- }finally{
-  syncing=false;
-  if(syncQueued){syncQueued=false;scheduleDiffSync()}
+  /* Never reload over unsaved edits: baseline stays, Save retries. */
+  throw e;
  }
 }
 function scheduleDiffSync(){
  if(!isRealOps())return;
- clearTimeout(syncTimer);syncTimer=setTimeout(diffSync,600);
+ clearTimeout(syncTimer);
+ syncTimer=setTimeout(()=>{diffSync().catch(e=>{
+  if(typeof toast==="function")toast(L(
+   "Could not save to the server: ","تعذّر الحفظ على الخادم: ")+
+   String(e&&e.message||e)+L(" — your changes are kept here; press Save again.",
+   " — تغييراتك محفوظة هنا؛ اضغط حفظ مرة أخرى."));})},600);
 }
 
 /* saveOps: real sessions sync to the server and never write ops (salary,
@@ -15106,6 +15211,8 @@ async function rpc(name,args,retried){
  return data;
 }
 async function storageUpload(bucket,path,dataUrl,retried){
+ if(String(dataUrl).startsWith("data:image/")&&window.FC_SHRINK_IMAGE)
+  dataUrl=await window.FC_SHRINK_IMAGE(dataUrl);
  const match=String(dataUrl).match(/^data:([^;]+);base64,(.*)$/);
  if(!match)throw new Error("unsupported file");
  const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));
@@ -15178,7 +15285,7 @@ function applyHr(data){
  (O().employees||[]).forEach(e=>(e.documents||[]).forEach(d=>{
    if(d.dataUrl)docUrls[d.id]=d.dataUrl}));
  O().employees=(data.employees||[]).map(e=>({
-  ...e,
+  ...e,photo:e.photo?(String(e.photo).startsWith("data:")||String(e.photo).startsWith("http")?e.photo:publicUrl(e.photo)):"",
   dob:e.dob||"",expectedLeaving:e.expectedLeaving||"",
   contractStart:e.contractStart||"",contractEnd:e.contractEnd||"",
   joining:e.joining||"",passportExpiry:e.passportExpiry||"",
@@ -15204,7 +15311,10 @@ function applyWorkspace(data){
  n.paymentMethods=[]; /* no payment provider: no card data is stored */
  n.dailyPost=data.dailyPost||n.dailyPost;
  if(n.dailyPost&&!n.dailyPost.date)n.dailyPost.date="";
- n.posts=data.posts||[];
+ if(n.dailyPost&&n.dailyPost.image&&!String(n.dailyPost.image).startsWith("data:")&&!String(n.dailyPost.image).startsWith("http")&&!String(n.dailyPost.image).startsWith("assets/"))
+  n.dailyPost.image=publicUrl(n.dailyPost.image);
+ n.posts=(data.posts||[]).map(post=>({...post,
+  image:post.image&&!String(post.image).startsWith("data:")&&!String(post.image).startsWith("http")&&!String(post.image).startsWith("assets/")?publicUrl(post.image):post.image}));
  n.ai={used:Number((data.ai||{}).used||0),
    limit:Number((data.ai||{}).limit||0),
    settings:(data.ai||{}).settings||{},messages};
@@ -15291,9 +15401,9 @@ async function syncHr(rid){
   if(b&&b.status==="archived"&&e.status!=="archived"){
    await call("restore_employee",{p_ref:e.id});
    if(e.status!=="left")
-    await call("upsert_employee",{p_payload:pick(e,["id",...EMP_FIELDS])});
+    await call("upsert_employee",{p_payload:{...pick(e,["id",...EMP_FIELDS]),photo:pathFromUrl(e.photo)||(e.photo&&!String(e.photo).startsWith("data:")&&!String(e.photo).startsWith("http")?e.photo:null)}});
   }else if(!b||!same(pick(b,EMP_FIELDS),pick(e,EMP_FIELDS))){
-   await call("upsert_employee",{p_payload:pick(e,["id",...EMP_FIELDS])});
+   await call("upsert_employee",{p_payload:{...pick(e,["id",...EMP_FIELDS]),photo:pathFromUrl(e.photo)||(e.photo&&!String(e.photo).startsWith("data:")&&!String(e.photo).startsWith("http")?e.photo:null)}});
   }
   /* Documents for this employee. */
   const bDocs=byId(b?b.documents:[]),cDocs=byId(e.documents);
@@ -15390,9 +15500,15 @@ async function syncNext(rid){
     planId:cur.subscription.planId,cycle:cur.subscription.cycle,
     cancelAtPeriodEnd:!!cur.subscription.cancelAtPeriodEnd}});
 
- if(!same(cur.dailyPost,base.dailyPost)||!same(cur.posts,base.posts))
+ if(!same(cur.dailyPost,base.dailyPost)||!same(cur.posts,base.posts)){
+  const pathOnly=h=>{if(!h)return h;const out={...h};
+   out.image=pathFromUrl(h.image)||(h.image&&!String(h.image).startsWith("data:")&&!String(h.image).startsWith("http")&&!String(h.image).startsWith("assets/")?h.image:null);
+   if(h.image&&String(h.image).startsWith("data:"))
+    throw new Error("The Daily Post photo has not finished uploading yet. Press Save again. / صورة منشور اليوم لم يكتمل رفعها بعد. اضغط حفظ مرة أخرى.");
+   return out};
   await call("save_daily_post",{p_payload:{
-    dailyPost:cur.dailyPost,posts:cur.posts}});
+    dailyPost:pathOnly(cur.dailyPost),posts:(cur.posts||[]).map(pathOnly)}});
+ }
 
  /* AI metering: the UI already incremented used (assistant +1, image +5);
     the server re-checks plan/switches/limit and is the source of truth. */
@@ -15426,25 +15542,48 @@ async function syncNext(rid){
  }
 }
 
+/* Employee + Daily Post photos live in restaurant-public Storage;
+   DB keeps the path only. Legacy data-URLs migrate on save. */
+async function migrateWorkspaceImages(rid){
+ for(const e of O().employees||[]){
+  if(e.photo&&String(e.photo).startsWith("data:image/")){
+   const ext=e.photo.includes("image/png")?"png":"jpg";
+   const up=await storageUpload("restaurant-public",
+    rid+"/employees/"+String(e.id).replace(/[^\w-]/g,"")+"-"+Date.now()+"."+ext,e.photo);
+   e.photo=publicUrl(up.path);
+  }
+ }
+ const n=N(),holders=[n.dailyPost,...(n.posts||[])].filter(Boolean);
+ for(const h of holders){
+  if(h.image&&String(h.image).startsWith("data:image/")){
+   const ext=h.image.includes("image/png")?"png":"jpg";
+   const up=await storageUpload("restaurant-public",
+    rid+"/daily-post/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext,h.image);
+   h.image=publicUrl(up.path);
+  }
+ }
+}
 function diffSync(){
  if(!isRealWs())return Promise.resolve();
  if(syncing){syncQueued=true;return window.__fcWsSyncPromise||Promise.resolve()}
  syncing=true;
  window.__fcWsSyncPromise=(async()=>{try{
+  await migrateWorkspaceImages(realRestaurantId);
   await syncHr(realRestaurantId);
   await syncNext(realRestaurantId);
   await reload();
   window.__fcProfileSaveClose=false;
  }catch(e){
-  if(typeof toast==="function")toast(L(
-   "Could not save to the server: ","تعذّر الحفظ على الخادم: ")+
-   String(e&&e.message||e)+L(" — your changes are kept here; press Save again.",
-   " — تغييراتك محفوظة هنا؛ اضغط حفظ مرة أخرى."));
   /* Profile save failed on server: reopen edit step so owner can retry. */
   if(window.__fcProfileSaveClose){window.__fcProfileSaveClose=false;
    if(typeof profileOpenStep!=="undefined")profileOpenStep="details";
-   if(typeof view!=="undefined"&&view==="profile")render();}
+   if(typeof view!=="undefined"&&view==="profile")render();
+   if(typeof toast==="function")toast(L(
+    "Could not save to the server: ","تعذّر الحفظ على الخادم: ")+
+    String(e&&e.message||e)+L(" — your changes are kept here; press Save again.",
+    " — تغييراتك محفوظة هنا؛ اضغط حفظ مرة أخرى."));}
   /* Never reload over unsaved edits: baseline stays, next Save retries. */
+  throw e;
  }finally{
   syncing=false;
   if(syncQueued){syncQueued=false;scheduleSync()}
@@ -15453,7 +15592,12 @@ function diffSync(){
 }
 function scheduleSync(){
  if(!isRealWs())return;
- clearTimeout(syncTimer);syncTimer=setTimeout(diffSync,600);
+ clearTimeout(syncTimer);
+ syncTimer=setTimeout(()=>{diffSync().catch(e=>{
+  if(typeof toast==="function")toast(L(
+   "Could not save to the server: ","تعذّر الحفظ على الخادم: ")+
+   String(e&&e.message||e)+L(" — your changes are kept here; press Save again.",
+   " — تغييراتك محفوظة هنا؛ اضغط حفظ مرة أخرى."));})},600);
 }
 
 /* saveOps/saveNext: real sessions sync to the server and never write
@@ -15623,6 +15767,90 @@ if(bootTimer&&bootTimer.unref)bootTimer.unref();
 window.FC_WORKSPACE={get loaded(){return hrLoaded&&wsLoaded},
  get hrLoaded(){return hrLoaded},get wsLoaded(){return wsLoaded},
  loadReal,syncNow:diffSync,isRealWs};
+})();
+</script>
+<script>
+/* ===== Save gate (2026-12-23): every section Save waits for the server.
+   Form handler runs (mutation), but close + Saved toast are held until
+   menu/ops/workspace syncs confirm. On failure the form stays open with
+   a clear error and the edits are kept for retry. Demo is untouched. */
+(function(){
+"use strict";
+const FORMS=new Set(["catForm","itemForm","recordForm","sourceForm",
+ "supplierForm","attachDocForm","empNoteForm","employeeForm",
+ "stockCategoryForm","purchaseForm","payPurchaseForm","thresholdForm",
+ "stockForm","movementForm","docForm","memberForm","supportForm",
+ "cmsForm","portfolioForm","promptForm","artUploadForm","dailyPostForm",
+ "brandForm","generalSettingsForm","purchaseNotesForm",
+ "purchaseCorrectionForm","repayAdvanceForm","settleSupplierForm",
+ "closeDayForm","correctionEntryForm","reopenDayForm","archiveEmpForm",
+ "archiveStockForm","stockCountForm"]);
+const isReal=()=>!!(window.FC_AUTH&&FC_AUTH.session&&FC_AUTH.membership);
+async function syncAll(){
+ const jobs=[];
+ if(window.FC_MENU_ORDERS&&FC_MENU_ORDERS.syncMenuNow)jobs.push(FC_MENU_ORDERS.syncMenuNow());
+ if(window.FC_OPS&&FC_OPS.syncNow)jobs.push(FC_OPS.syncNow());
+ if(window.FC_WORKSPACE&&FC_WORKSPACE.syncNow)jobs.push(FC_WORKSPACE.syncNow());
+ await Promise.all(jobs);
+}
+window.FC_SAVE={syncAll};
+let busy=false;
+document.addEventListener("submit",async e=>{
+ const form=e.target;
+ if(!form||!FORMS.has(form.id)||!isReal()||busy)return;
+ if(typeof form.onsubmit!=="function")return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ busy=true;
+ const modalBox=document.getElementById("modalBox");
+ const modalWrap=document.getElementById("modalWrap");
+ const wasModal=!!(modalWrap&&modalWrap.classList.contains("show")&&modalBox&&modalBox.contains(form));
+ const savedChildren=wasModal?[...modalBox.childNodes]:null;
+ const toasts=[];const realToast=window.toast,realClose=window.closeModal;
+ let closeRequested=false;
+ window.toast=function(msg){toasts.push(msg)};
+ window.closeModal=function(){closeRequested=true};
+ const btn=form.querySelector('button:not([type="button"]),button[type="submit"]');
+ const btnHtml=btn?btn.innerHTML:"";
+ if(btn){btn.disabled=true;btn.textContent=(typeof lang!=="undefined"&&lang==="ar")?"جارٍ الحفظ…":"Saving…"}
+ let handlerError=null;
+ try{
+  const out=form.onsubmit({preventDefault(){},target:form,currentTarget:form});
+  if(out&&out.then)await out;
+ }catch(err){handlerError=err}
+ try{
+  if(handlerError)throw handlerError;
+  await syncAll();
+  window.toast=realToast;window.closeModal=realClose;
+  if(closeRequested&&wasModal){
+   /* Handler may have opened a next step (e.g. category -> add dish):
+      only close if the original form is still showing. */
+   if(modalBox.contains(form))realClose();
+  }
+  if(typeof render==="function"&&!(modalWrap&&modalWrap.classList.contains("show")))render();
+  else if(typeof render==="function"&&closeRequested)render();
+  toasts.forEach(m=>realToast(m));
+  if(!toasts.length)realToast((typeof lang!=="undefined"&&lang==="ar")?"تم الحفظ ✓":"Saved ✓");
+ }catch(err){
+  window.toast=realToast;window.closeModal=realClose;
+  /* Restore the exact form (values + handler) if a next modal replaced it. */
+  if(wasModal&&savedChildren&&!modalBox.contains(form)){
+   modalBox.replaceChildren(...savedChildren);
+   modalWrap.classList.add("show");document.body.classList.add("modal-open");
+  }
+  if(btn){btn.disabled=false;btn.innerHTML=btnHtml}
+  let box=form.querySelector(".fc-save-error");
+  if(!box){box=document.createElement("div");box.className="fc-save-error full";
+   box.style.cssText="background:#fdecec;color:#8a1f1f;border:1px solid #f3b8b8;border-radius:10px;padding:10px 12px;font-weight:600";
+   form.prepend(box)}
+  box.textContent=((typeof lang!=="undefined"&&lang==="ar")
+   ?"لم يُحفظ على الخادم: ":"Not saved on the server: ")+
+   String(err&&err.message||err)+
+   ((typeof lang!=="undefined"&&lang==="ar")
+   ?" — تعديلاتك موجودة هنا، حاول مرة أخرى.":" — your edits are kept here, please try again.");
+  realToast(box.textContent);
+ }finally{busy=false}
+},true);
+/* AI settings already awaited the server; keep its button honest too. */
 })();
 </script>
 </body></html>
