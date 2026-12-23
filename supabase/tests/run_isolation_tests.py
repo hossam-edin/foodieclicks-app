@@ -19,6 +19,7 @@ nothing back on a staging database (use a disposable staging project).
 import glob
 import json
 import os
+import re
 import sys
 import uuid
 
@@ -486,6 +487,39 @@ def main():
         return not extra, f"non-whitelisted executable: {extra}"
     check("only whitelisted functions executable by authenticated",
           function_whitelist)
+
+    # Reverse check (2026-12-24 reviewer follow-up): every RPC the app
+    # actually calls must be whitelisted AND still executable by
+    # authenticated, so an over-broad revoke cannot silently break a
+    # feature. The app calls RPCs two ways in index.html: rpc('name', ...)
+    # directly and call('name', ...) via the per-restaurant wrapper that
+    # forwards to rpc(name, {p_restaurant_id, ...}). Both literal forms
+    # are extracted; the only non-literal rpc(...) sites are the wrapper
+    # definitions themselves.
+    def app_rpcs_whitelisted_and_executable():
+        index_html = os.path.join(HERE, "..", "..", "index.html")
+        html = open(index_html, encoding="utf-8", errors="ignore").read()
+        called = set(re.findall(
+            r"""\b(?:rpc|call)\(\s*['"]([a-z_][a-z0-9_]*)['"]""", html))
+        if not called:
+            return False, "no rpc()/call() literals found in index.html"
+        not_whitelisted = sorted(called - AUTHENTICATED_WHITELIST)
+        db.as_admin()
+        rows = db.sql(
+            "select p.proname from pg_proc p "
+            "join pg_namespace n on n.oid = p.pronamespace "
+            "where n.nspname = 'public' "
+            "and has_function_privilege('authenticated', p.oid, 'execute')")
+        executable = {r[0] for r in rows}
+        not_executable = sorted(called - executable)
+        ok = not not_whitelisted and not not_executable
+        detail = (f"{len(called)} app RPCs; not whitelisted: "
+                  f"{not_whitelisted}; not executable by authenticated: "
+                  f"{not_executable}")
+        return ok, detail
+    check("every index.html rpc()/call() is whitelisted and executable "
+          "by authenticated (reverse check)",
+          app_rpcs_whitelisted_and_executable)
 
     failed = [r for r in results if not r[1]]
     print(f"\n{len(results) - len(failed)}/{len(results)} passed"

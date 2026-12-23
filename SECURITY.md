@@ -212,3 +212,42 @@ spend, SMTP or backup change was made (separate approvals below).
   Still open before paying clients: Pro backups + restore drill, lawyer
   review, OWASP ZAP / external scan, header layer, guest-order CAPTCHA /
   per-device rate limit, MFA for app owner/HR accounts.
+
+## Addendum 2026-12-24: helper-function execute privileges (migration 012)
+
+- Attacker-style review of the migrations found internal helper functions
+  (`employee_by_ref`, `record_by_ref`, `stock_item_by_ref`,
+  `supplier_by_ref`, `purchase_by_ref`, `source_by_ref`, `default_source`,
+  `employee_entitlements`, `hr_document_alert_count`, `restaurant_today`,
+  `is_locked_date`, `require_locked_open`, …) revoked only
+  `from public, anon`. Supabase default privileges grant EXECUTE directly
+  to `authenticated`, so any signed-in user who knew a restaurant UUID
+  (exposed by `get_public_menu`) plus a record ref could call helpers
+  that do no membership check. Fixed in
+  `202612240012_revoke_helper_execute.sql` (applied to production
+  2026-12-24; verification query: 32 listed helpers,
+  `authenticated_executable = 0`, `anon_executable = 0`).
+- **Rule for every future migration:** run migrations as the `postgres`
+  role (Supabase SQL editor), because migration 012's
+  `alter default privileges in schema public revoke execute on functions
+  from public, anon, authenticated` only binds functions created later
+  by that same role. New functions therefore start closed: any new
+  function the app must call needs an explicit
+  `grant execute on function public.<name>(<args>) to authenticated;`
+  (or `to anon, authenticated` for a deliberate guest RPC) in its
+  migration, **and** its name added to `AUTHENTICATED_WHITELIST` in
+  `supabase/tests/run_isolation_tests.py` after confirming it checks
+  membership/role itself. Internal helpers get no grant.
+- The isolation test now enforces both directions and simulates
+  Supabase's default privileges locally
+  (`isolation_bootstrap_local.sql`), which is why the old suite never
+  caught this class of leak: (1) no security-definer function executable
+  by `authenticated` outside the whitelist; (2) reverse check — every
+  `rpc('…')`/`call('…')` literal in `index.html` is whitelisted and
+  still executable by `authenticated`, so an over-broad revoke cannot
+  silently break an app feature.
+- Still open before first paying client (unchanged): Supabase Pro
+  backups + actual restore drill, CAPTCHA on signup and guest orders
+  with per-device limits, MFA for owner/HR app accounts, external scan
+  (after notifying security@supabase.com), lawyer review, and alerting
+  on permission errors in Supabase logs.
