@@ -11269,7 +11269,7 @@ function renderProfileView(){
  const detailsBits=[esc(lang==="ar"?p.nameAr:p.nameEn),p.phone?`<span class="ltr">${esc(p.phone)}</span>`:esc(upText("addPhone")),esc(loc(p.city))].filter(Boolean).join(" · ");
  const detailsSummary=profileHasUnsaved()?`<span><b>${upText("unsavedChanges")}</b></span><span>${upText("detailsSummary")}</span>`:(p.savedAt?`<span><b>${upText("photoSaved")}</b> · ${fmtSavedAt(p.savedAt)}</span><span>${detailsBits}</span>`:`<span><b>${detailsBits}</b></span><span>${upText("detailsSummary")}</span>`);
  const d=PROFILE_DETAILS_DRAFT||{};const pv=(k,fb)=>esc(d[k]!==undefined&&d[k]!==null?d[k]:fb);const detailsForm=`<article class="card profile-details-card"><form id="profileForm" class="pinned-form" oninput="profileDetailsDirty()" onchange="profileDetailsDirty()"><div class="form-grid">
-  <label>${usernameLabel}<input class="input slug-input" name="slug" dir="ltr" autocomplete="off" spellcheck="false" required pattern="[a-z0-9-]+" value="${pv("slug",p.slug)}"></label>
+  <label>${usernameLabel}<input class="input slug-input" name="slug" dir="ltr" autocomplete="off" spellcheck="false" required pattern="[a-z0-9-]+" value="${pv("slug",String(p.slug||"").replace(/^@+/,""))}"></label>
   <label>${xx("name")} EN<input class="input" name="nameEn" required value="${pv("nameEn",p.nameEn)}"></label>
   <label>${xx("name")} AR<input class="input" name="nameAr" required value="${pv("nameAr",p.nameAr)}"></label>
   <label>${xx("tagline")}<input class="input" name="tagline" value="${pv("tagline",loc(p.tagline))}"></label>
@@ -11292,7 +11292,7 @@ render=function(){
   $("#content").innerHTML=`<section class="view active">${h}</section>`;
   const bf=$("#brandForm");if(bf)bf.onsubmit=e=>{e.preventDefault();const f=new FormData(bf);const up=takePendingUpload("branding",N().branding.logo,N().branding.logoMeta);const snapshot=JSON.stringify(N().branding);N().branding={brandName:f.get("brandName"),font:f.get("font"),primary:f.get("primary"),accent:f.get("accent"),logo:up.value||"assets/wordmark.png",logoMeta:up.meta};if(!saveNext()){N().branding=JSON.parse(snapshot);restorePendingUpload("branding",up);return}render();photoSavedToast(up)};
   const af=$("#aiForm");if(af)af.onsubmit=e=>{e.preventDefault();askAi(new FormData(af).get("q"))};
-  const pf=$("#profileForm");if(pf)pf.onsubmit=e=>{e.preventDefault();const f=new FormData(pf);const prof=N().profile;const beforeProfile=JSON.stringify(prof);const beforeR={slug:R().slug,name:JSON.stringify(R().name),hero:R().hero,whatsapp:R().settings.whatsapp};const beforeNext=FC_STORE.getItem(nextKey(tenantId));const beforeTenant=FC_STORE.getItem(storageKey(tenantId));const now=new Date().toISOString();Object.assign(prof,{nameEn:f.get("nameEn"),nameAr:f.get("nameAr"),slug:f.get("slug"),phone:f.get("phone"),whatsapp:f.get("whatsapp"),email:f.get("email"),opening:f.get("opening"),closing:f.get("closing"),publicVisible:!!f.get("publicVisible"),savedAt:now});setLoc(prof,"tagline",f.get("tagline"));setLoc(prof,"description",f.get("description"));setLoc(prof,"city",f.get("city"));setLoc(prof,"address",f.get("address"));setLoc(prof,"openDays",f.get("openDays"));if(PROFILE_PENDING.logo){if(PROFILE_PENDING.logo.removed){prof.logo="assets/wordmark.png";delete prof.logoName;delete prof.logoSize;delete prof.logoSavedAt}else{prof.logo=PROFILE_PENDING.logo.dataUrl;prof.logoName=PROFILE_PENDING.logo.name;prof.logoSize=PROFILE_PENDING.logo.size;prof.logoSavedAt=now}}if(PROFILE_PENDING.cover){if(PROFILE_PENDING.cover.removed){prof.cover=profileDefaultCover();delete prof.coverName;delete prof.coverSize;delete prof.coverSavedAt}else{prof.cover=PROFILE_PENDING.cover.dataUrl;prof.coverName=PROFILE_PENDING.cover.name;prof.coverSize=PROFILE_PENDING.cover.size;prof.coverSavedAt=now}}R().slug=prof.slug;R().name={en:prof.nameEn,ar:prof.nameAr};R().hero=prof.cover;R().settings.whatsapp=prof.whatsapp;const okNext=saveNext();const okTenant=okNext?saveTenant():false;if(!okNext||!okTenant){N().profile=JSON.parse(beforeProfile);R().slug=beforeR.slug;R().name=JSON.parse(beforeR.name);R().hero=beforeR.hero;R().settings.whatsapp=beforeR.whatsapp;try{if(beforeNext===null)FC_STORE.removeItem(nextKey(tenantId));else FC_STORE.setItem(nextKey(tenantId),beforeNext);if(beforeTenant===null)FC_STORE.removeItem(storageKey(tenantId));else FC_STORE.setItem(storageKey(tenantId),beforeTenant)}catch(err){}return}delete PROFILE_PENDING.logo;delete PROFILE_PENDING.cover;PROFILE_DETAILS_DIRTY=false;PROFILE_DETAILS_DRAFT=null;if(window.FC_AUTH&&FC_AUTH.session&&FC_AUTH.membership){window.__fcProfileSavedAt=now;return}profileOpenStep=null;view="profile";render();toast(upText("finalSaved")+" · "+fmtSavedAt(now))};
+  const pf=$("#profileForm");if(pf)pf.onsubmit=e=>{e.preventDefault();const f=new FormData(pf);const prof=N().profile;const beforeProfile=JSON.stringify(prof);const beforeR={slug:R().slug,name:JSON.stringify(R().name),hero:R().hero,whatsapp:R().settings.whatsapp};const beforeNext=FC_STORE.getItem(nextKey(tenantId));const beforeTenant=FC_STORE.getItem(storageKey(tenantId));const now=new Date().toISOString();Object.assign(prof,{nameEn:f.get("nameEn"),nameAr:f.get("nameAr"),slug:String(f.get("slug")||"").trim().toLowerCase().replace(/^@+/,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""),phone:f.get("phone"),whatsapp:f.get("whatsapp"),email:f.get("email"),opening:f.get("opening"),closing:f.get("closing"),publicVisible:!!f.get("publicVisible"),savedAt:now});setLoc(prof,"tagline",f.get("tagline"));setLoc(prof,"description",f.get("description"));setLoc(prof,"city",f.get("city"));setLoc(prof,"address",f.get("address"));setLoc(prof,"openDays",f.get("openDays"));if(PROFILE_PENDING.logo){if(PROFILE_PENDING.logo.removed){prof.logo="assets/wordmark.png";delete prof.logoName;delete prof.logoSize;delete prof.logoSavedAt}else{prof.logo=PROFILE_PENDING.logo.dataUrl;prof.logoName=PROFILE_PENDING.logo.name;prof.logoSize=PROFILE_PENDING.logo.size;prof.logoSavedAt=now}}if(PROFILE_PENDING.cover){if(PROFILE_PENDING.cover.removed){prof.cover=profileDefaultCover();delete prof.coverName;delete prof.coverSize;delete prof.coverSavedAt}else{prof.cover=PROFILE_PENDING.cover.dataUrl;prof.coverName=PROFILE_PENDING.cover.name;prof.coverSize=PROFILE_PENDING.cover.size;prof.coverSavedAt=now}}R().slug=prof.slug;R().name={en:prof.nameEn,ar:prof.nameAr};R().hero=prof.cover;R().settings.whatsapp=prof.whatsapp;const okNext=saveNext();const okTenant=okNext?saveTenant():false;if(!okNext||!okTenant){N().profile=JSON.parse(beforeProfile);R().slug=beforeR.slug;R().name=JSON.parse(beforeR.name);R().hero=beforeR.hero;R().settings.whatsapp=beforeR.whatsapp;try{if(beforeNext===null)FC_STORE.removeItem(nextKey(tenantId));else FC_STORE.setItem(nextKey(tenantId),beforeNext);if(beforeTenant===null)FC_STORE.removeItem(storageKey(tenantId));else FC_STORE.setItem(storageKey(tenantId),beforeTenant)}catch(err){}return}delete PROFILE_PENDING.logo;delete PROFILE_PENDING.cover;PROFILE_DETAILS_DIRTY=false;PROFILE_DETAILS_DRAFT=null;if(window.FC_AUTH&&FC_AUTH.session&&FC_AUTH.membership){window.__fcProfileSavedAt=now;return}profileOpenStep=null;view="profile";render();toast(upText("finalSaved")+" · "+fmtSavedAt(now))};
   const gf=$("#generalSettingsForm");if(gf)gf.onsubmit=e=>{e.preventDefault();const f=new FormData(gf);N().profile.timezone=f.get("timezone");N().profile.language=f.get("language");N().profile.notifications=!!f.get("notifications");saveNext();render();toast(xx("saved"))};
   const chat=$("#aiChat");if(chat)chat.scrollTop=chat.scrollHeight;
   if(view==="dailyPost"&&typeof bindDailyPostForm==="function")bindDailyPostForm();__renderScroll(tenantId+":"+view+":"+(view==="plans"?plansTab:view==="ai"?(aiOpenSection||"closed"):profileTab),__y);return;
@@ -14064,7 +14064,7 @@ document.addEventListener("change",e=>{
   if(m){activeMembership=m;applyRealIdentity();if(typeof render==="function")render()}
  }
 },true);
-window.FC_BUILD="2026-12-23-reviewer-fixes-1";
+window.FC_BUILD="2026-12-23-profile-slug-save-1";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -14122,6 +14122,14 @@ window.FC_FRIENDLY_ERROR=function(err){
   reason=pick("Your session has ended or you do not have permission. Please sign in again, then retry.","انتهت الجلسة أو لا توجد صلاحية. سجّل الدخول من جديد ثم حاول مرة أخرى.");
  else if(err instanceof TypeError||/failed to fetch|network|load failed|offline|timeout/i.test(raw))
   reason=pick("The connection looks weak. Check your internet, then retry.","الاتصال ضعيف. تحقق من الإنترنت ثم حاول مرة أخرى.");
+ else if(/slug.*already taken|already taken/i.test(raw))
+  reason=pick("That restaurant link (username) is already taken. Please choose another one, then retry.","معرّف الرابط (اسم المستخدم) مستخدم بالفعل. اختر معرّفًا آخر ثم حاول مرة أخرى.");
+ else if(/slug|restaurant link/i.test(raw))
+  reason=pick("The restaurant link (username) must be lowercase letters, numbers and dashes only, without @. Fix it, then retry.","معرّف الرابط (اسم المستخدم) يجب أن يكون حروفًا صغيرة وأرقامًا وشرطات فقط، دون @. صحّحه ثم حاول مرة أخرى.");
+ else if(/only the owner/i.test(raw))
+  reason=pick("Only the restaurant owner can save the profile. Sign in with the owner account, then retry.","المالك فقط يمكنه حفظ ملف المطعم. سجّل الدخول بحساب المالك ثم حاول مرة أخرى.");
+ else if(/name is required/i.test(raw))
+  reason=pick("The restaurant name is required. Add it, then retry.","اسم المطعم مطلوب. أضفه ثم حاول مرة أخرى.");
  else reason=pick("Something went wrong while saving. Please retry.","حدث خطأ أثناء الحفظ. حاول مرة أخرى.");
  return pick("The photo was not uploaded and your other changes are not saved yet. ","لم تُرفع الصورة ولم تُحفظ تغييراتك الأخرى بعد. ")+reason;
 };
@@ -15809,11 +15817,15 @@ const FORMS=new Set(["catForm","itemForm","recordForm","sourceForm",
  "closeDayForm","correctionEntryForm","reopenDayForm","archiveEmpForm","profileForm",
  "archiveStockForm","stockCountForm"]);
 const isReal=()=>!!(window.FC_AUTH&&FC_AUTH.session&&FC_AUTH.membership);
-async function syncAll(){
+async function syncAll(formId){
+ /* Scope syncs to the section being saved: an unrelated menu/ops
+    failure must never block a profile (or other) save. */
+ const MENU=new Set(["catForm","itemForm"]);
+ const OPS=new Set(["recordForm","sourceForm","supplierForm","stockCategoryForm","purchaseForm","payPurchaseForm","thresholdForm","stockForm","movementForm","purchaseNotesForm","purchaseCorrectionForm","repayAdvanceForm","settleSupplierForm","closeDayForm","correctionEntryForm","reopenDayForm","archiveStockForm","stockCountForm"]);
  const jobs=[];
- if(window.FC_MENU_ORDERS&&FC_MENU_ORDERS.syncMenuNow)jobs.push(FC_MENU_ORDERS.syncMenuNow());
- if(window.FC_OPS&&FC_OPS.syncNow)jobs.push(FC_OPS.syncNow());
- if(window.FC_WORKSPACE&&FC_WORKSPACE.syncNow)jobs.push(FC_WORKSPACE.syncNow());
+ if((!formId||MENU.has(formId))&&window.FC_MENU_ORDERS&&FC_MENU_ORDERS.syncMenuNow)jobs.push(FC_MENU_ORDERS.syncMenuNow());
+ if((!formId||OPS.has(formId))&&window.FC_OPS&&FC_OPS.syncNow)jobs.push(FC_OPS.syncNow());
+ if((!formId||(!MENU.has(formId)&&!OPS.has(formId)))&&window.FC_WORKSPACE&&FC_WORKSPACE.syncNow)jobs.push(FC_WORKSPACE.syncNow());
  await Promise.all(jobs);
 }
 window.FC_SAVE={syncAll};
@@ -15842,7 +15854,7 @@ document.addEventListener("submit",async e=>{
  }catch(err){handlerError=err}
  try{
   if(handlerError)throw handlerError;
-  await syncAll();
+  await syncAll(form.id);
   window.toast=realToast;window.closeModal=realClose;
   if(closeRequested&&wasModal){
    /* Handler may have opened a next step (e.g. category -> add dish):
