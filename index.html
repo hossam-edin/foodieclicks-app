@@ -27,7 +27,22 @@ html.fc-guest-route .content{padding:0;max-width:none}
 .guest-clean .guest-logo-inner{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#262d3d;border:3px solid #fff;display:flex;align-items:center;justify-content:center;color:#f5a600;font-size:26px;font-weight:900}
 .guest-clean .guest-logo-inner img{width:100%;height:100%;object-fit:cover;display:block}
 .guest-clean .guest-hero h3{font-size:34px;margin:44px 0 4px}
-.guest-clean .guest-cat{background:transparent;box-shadow:none;padding:10px 2px}
+/* Guest category chips (2026-12-23): single-row horizontal scroll,
+   solid background, sticky at the very top of the guest route (no topbar
+   there) so dishes never show through or slide under a transparent,
+   wrapped bar. Full-bleed to the safe-zone edges. */
+.guest-clean .guest-cat{position:sticky;top:0;z-index:25;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:8px;margin:6px -16px 4px;padding:12px 16px;background:#f3f6fa;box-shadow:0 10px 22px rgba(10,17,28,.08);scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.guest-clean .guest-cat::-webkit-scrollbar{display:none}
+.guest-clean .guest-cat .chip{flex:0 0 auto;white-space:nowrap}
+/* Orders keys audit (2026-12-23): keys fit their grid column, never
+   min-width:max-content clipping the label; 2x2 below wide desktop. */
+.order-card .order-actions>.btn,.order-card .order-actions>.icon-btn{min-width:0;width:100%;max-width:100%}
+@media(max-width:1500px){.order-card .order-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.guest-clean .guest-cat-head{scroll-margin-top:78px}
+html[data-theme="dark"] .guest-clean .guest-cat{background:#0a1424}
+.guest-cat{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.guest-cat::-webkit-scrollbar{display:none}
+.guest-cat .chip{flex:0 0 auto;white-space:nowrap}
 .guest-clean .guest-cat .chip{background:#262d3d;color:#fff;border:1px solid rgba(245,166,0,.35);box-shadow:none}
 .guest-clean .guest-cat .chip.active{background:#f5a600!important;color:#262d3d!important;border-color:#f5a600}
 @media(max-width:560px){.guest-clean .guest-logo-halo{width:76px;height:76px}.guest-clean .guest-identity{margin-top:-30px}.guest-clean .guest-hero h3{font-size:28px;margin-top:36px}}
@@ -1680,8 +1695,8 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
  /* Tab/filter chip rows: wrap, never scroll off the edge */
  .subnav{flex-wrap:wrap;overflow-x:visible;margin-inline:0;padding-inline:0}
  .subnav .chip{flex:0 1 auto;max-width:100%}
- .guest-cat{flex-wrap:wrap;overflow-x:visible}
- .guest-cat .chip{flex:0 1 auto;max-width:100%}
+ .guest-cat{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
+ .guest-cat .chip{flex:0 0 auto;max-width:none;white-space:nowrap}
  .toolbar .chip,.toolbar .btn,.toolbar .icon-btn{max-width:100%}
  /* Safety net: no key wider than its container */
  .btn,.icon-btn,.chip,.lang,.add,button.pill{max-width:100%;box-sizing:border-box}
@@ -1736,6 +1751,10 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
 }
 /* dashboard numbers: no divider line under the four cards above Close day */
 .dash-numbers-panel>.row-actions{border-top:0!important;padding-top:14px!important;margin-top:2px}
+
+/* Orders keys audit fix (2026-12-23) — final override */
+.order-card .order-actions>.btn,.order-card .order-actions>.icon-btn{min-width:0!important;width:100%;max-width:100%}
+@media(max-width:1500px){.order-card .order-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 </head>
 <body>
@@ -14082,7 +14101,7 @@ document.addEventListener("change",e=>{
  }
 },true);
 window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
-window.FC_BUILD="2026-12-23-guest-cart-center-1";
+window.FC_BUILD="2026-12-23-guest-chips-audit-1";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
