@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head>
-<meta charset="utf-8"><script>try{if(localStorage.getItem("foodieclicks-supabase-session-v1")&&!new URLSearchParams(location.search).get("menu"))document.documentElement.classList.add("fc-has-session")}catch(e){}</script>
-<style>html.fc-has-session #login{display:none!important}</style>
+<meta charset="utf-8"><script>try{var __fcMenu=new URLSearchParams(location.search).get("menu");if(__fcMenu){window.__FC_GUEST_SLUG=__fcMenu;document.documentElement.classList.add("fc-guest-route")}else if(localStorage.getItem("foodieclicks-supabase-session-v1"))document.documentElement.classList.add("fc-has-session")}catch(e){}</script>
+<style>html.fc-has-session #login,html.fc-guest-route #login{display:none!important}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://tipjdwrkxhmbydqtpyeu.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Foodieclicks App</title><meta name="fc-build" content="2026-12-22-full-backend-1">
 <script>
@@ -13992,6 +13992,7 @@ function parseAuthHash(){
 }
 async function init(){
  const params=new URLSearchParams(location.search);
+ if(params.get("menu"))return; /* guest QR: public menu only, never sign-in */
  if(params.get("invite")){sessionStorage.setItem(INVITE_KEY,params.get("invite"));params.delete("invite");history.replaceState(null,"",location.pathname+(params.toString()?"?"+params.toString():""))}
  parseAuthHash();loadSession();renderAuth();
  new MutationObserver(()=>{renderAuth();if(session&&activeMembership)applyRealIdentity()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
@@ -14031,7 +14032,7 @@ document.addEventListener("change",e=>{
   if(m){activeMembership=m;applyRealIdentity();if(typeof render==="function")render()}
  }
 },true);
-window.FC_BUILD="2026-12-23-real-qr-fix-1";
+window.FC_BUILD="2026-12-23-guest-qr-fix-1";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -14079,7 +14080,8 @@ const isGuestOrReal=()=>guestMode||isReal();
 async function rest(path,options){
  const opts=options||{},headers={"apikey":SB_KEY,"Content-Type":"application/json",...(opts.headers||{})};
  const session=window.FC_AUTH&&FC_AUTH.session;
- if(session&&session.access_token)headers.Authorization="Bearer "+session.access_token;
+ const isPublic=/get_public_menu|place_guest_order/.test(path);
+ if(session&&session.access_token&&!isPublic)headers.Authorization="Bearer "+session.access_token;
  const res=await fetch(SB_URL+path,{...opts,headers});
  const text=await res.text();let data=null;
  try{data=text?JSON.parse(text):null}catch(e){data=text}
@@ -14242,11 +14244,20 @@ async function loadGuest(slug){
   /* Demo slugs keep working as the labelled demo public menu. */
   const demo=Object.values(DATA).find(r=>r.slug===slug);
   if(demo){tenantId=demo.id;enterGuestShell();return}
-  const login=document.getElementById("login");
-  if(login)login.style.display="";
-  if(typeof toast==="function")setTimeout(()=>toast(L(
-    "This menu link is not published yet. Ask the restaurant to publish its menu.",
-    "رابط القائمة هذا غير منشور بعد. اطلب من المطعم نشر قائمته.")),400);
+  guestMode=true;guestSlug=slug;
+  DATA.guest={id:"guest",name:{en:"Menu",ar:"القائمة"},slug,
+   hero:"assets/crispy-fried-chicken.jpg",stats:{revenue:0,orders:0,avg:0,low:0},
+   mix:[],categories:[],items:[],orders:[],settings:{currency:"AED",vatRate:5,vatInclusive:true,serviceRate:0,ordering:true,tableOrdering:true,whatsapp:""},
+   accounting:{income:0,suppliers:0,salaries:0,net:0,records:[]},employees:[],stock:[]};
+  tenantId="guest";
+  if(typeof CARTS!=="undefined")CARTS.guest=CARTS.guest||[];
+  enterGuestShell();
+  const content=document.getElementById("content");
+  if(content)content.innerHTML=`<section class="card" style="max-width:560px;margin:8vh auto;text-align:center">
+   <div class="eyebrow">Foodieclicks</div>
+   <h2>${L("This menu is not published yet","هذه القائمة غير منشورة بعد")}</h2>
+   <p class="muted">${L("Ask the restaurant to publish its menu, then scan the QR code again.",
+     "اطلب من المطعم نشر قائمته، ثم امسح رمز QR مرة أخرى.")}</p></section>`;
   return;
  }
  guestMode=true;guestSlug=slug;
