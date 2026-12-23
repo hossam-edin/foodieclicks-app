@@ -1,8 +1,21 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head>
-<meta charset="utf-8"><script>try{var __fcMenu=new URLSearchParams(location.search).get("menu");if(__fcMenu){window.__FC_GUEST_SLUG=__fcMenu;document.documentElement.classList.add("fc-guest-route")}else if(localStorage.getItem("foodieclicks-supabase-session-v1"))document.documentElement.classList.add("fc-has-session")}catch(e){}</script>
-<style>html.fc-has-session #login,html.fc-guest-route #login{display:none!important}</style>
+<meta charset="utf-8"><script>try{var __fcMenu=new URLSearchParams(location.search).get("menu");if(__fcMenu){window.__FC_GUEST_SLUG=__fcMenu;document.documentElement.classList.add("fc-guest-route")}else if(localStorage.getItem("foodieclicks-supabase-session-v1"))document.documentElement.classList.add("fc-has-session","fc-booting")}catch(e){}</script>
+<style>html.fc-has-session #login,html.fc-guest-route #login{display:none!important}
+html.fc-booting #app{visibility:hidden}
+html.fc-booting body::after{content:"Foodieclicks";position:fixed;inset:0;display:grid;place-items:center;background:#101f36;color:#f5a600;font:800 28px Inter,system-ui,sans-serif;letter-spacing:.02em;z-index:200}
+html.fc-booting .view.active{animation:none}
+html.fc-guest-route #appSidebar,html.fc-guest-route .topbar,html.fc-guest-route #mobileTaskbar,html.fc-guest-route #mobileHamburger{display:none!important}
+html.fc-guest-route .shell{display:block}
+html.fc-guest-route .content{padding:0;max-width:none}
+.guest-clean{max-width:880px;margin:0 auto;padding:0 16px 110px}
+.guest-clean .guest-hero{margin:0 -16px 18px}
+.guest-clean .guest-hero img{width:100%;height:min(42vh,360px);object-fit:cover;display:block}
+.guest-clean .guest-hero h3{font-size:34px;margin:16px 16px 4px}
+.guest-clean .cartbar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(848px,calc(100% - 24px));z-index:30;box-shadow:0 18px 40px rgba(16,31,54,.28)}
+.guest-unavailable{max-width:560px;margin:12vh auto;text-align:center;padding:0 16px}
+</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://tipjdwrkxhmbydqtpyeu.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Foodieclicks App</title><meta name="fc-build" content="2026-12-22-full-backend-1">
 <script>
@@ -9936,7 +9949,13 @@ function renderMenuOnly(){const el=$("#menuItemsGrid");if(el)el.innerHTML=filter
 function cartLines(){return CARTS[tenantId]}
 function cartCount(){return cartLines().reduce((s,l)=>s+l.qty,0)}
 function guestItem(it){return `<div class="mini-dish clickable-meal" role="button" tabindex="0" aria-label="${esc(it.name[lang])} — ${tt("seeMore")}" onclick="itemDetail('${it.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();itemDetail('${it.id}')}"><img src="${assetSrc(it.img)}" alt="${esc(it.name[lang])}"><div><h4>${esc(it.name[lang])} ${it.featured?`<span class="pill amber">${tt("featured")}</span>`:""}</h4><p>${esc(it.desc[lang])}<br><b style="color:var(--ink)">${cur(it.price)}</b> · ⏱ ${it.prep} ${tt("minutes")}</p><span class="see-more">${tt("seeMore")}</span></div><button type="button" class="add" aria-label="${tt("addToCart")}: ${esc(it.name[lang])}" onclick="event.stopPropagation();itemDetail('${it.id}')">+</button></div>`}
-function renderPublicView(){const r=R(),cats=sortedCats().filter(c=>c.active),tot=totalsFor(cartLines());return `<div class="section-head"><div><div class="eyebrow">${t("qr")} · ?menu=${r.slug}</div><h3>${t("publicTitle")}</h3><p>${t("publicCopy")} ${r.settings.whatsapp?`WhatsApp: ${esc(r.settings.whatsapp)}`:""}</p></div></div>
+function renderPublicView(){const r=R(),cats=sortedCats().filter(c=>c.active),tot=totalsFor(cartLines());
+ if(window.__FC_GUEST_MODE)return `<div class="guest-clean"><div class="guest-hero"><img src="${assetSrc(r.hero)}" alt="${esc(r.name[lang])}"><h3>${esc(r.name[lang])}</h3></div>
+${typeof dailyPostHero==="function"?dailyPostHero():""}
+<div class="guest-cat"><button class="chip ${publicCat==="all"?"active":""}" onclick="publicCat='all';render()">${t("all")}</button>${cats.map(c=>`<button class="chip ${publicCat===c.id?"active":""}" onclick="publicCat='${c.id}';render()">${esc(c.name[lang])}</button>`).join("")}</div>
+${cats.filter(c=>publicCat==="all"||c.id===publicCat).map(c=>`<div class="guest-cat-head">${c.image?`<img src="${esc(assetSrc(c.image))}" alt="">`:""}<span class="eyebrow">${esc(c.name[lang])}</span></div>${r.items.filter(i=>i.cat===c.id).map(it=>it.available?guestItem(it):`<div class="mini-dish" style="opacity:.72"><img src="${assetSrc(it.img)}" alt="${esc(it.name[lang])}"><div><h4>${esc(it.name[lang])}</h4><p>${esc(it.desc[lang])}<br><span class="pill red">${tt("soldOut")}</span></p></div></div>`).join("")}`).join("")}
+<div class="cartbar"><span><b>${t("cart")}</b><br><small>${cartCount()} ${t("items")}</small></span><b>${cur(tot.total)}</b><button class="btn amber small" onclick="openCart()">${tt("viewCart")}</button></div></div>`;
+ return `<div class="section-head"><div><div class="eyebrow">${t("qr")} · ?menu=${r.slug}</div><h3>${t("publicTitle")}</h3><p>${t("publicCopy")} ${r.settings.whatsapp?`WhatsApp: ${esc(r.settings.whatsapp)}`:""}</p></div></div>
 ${!r.settings.ordering?`<article class="card" style="margin-bottom:18px"><b>${tt("orderingOff")}</b></article>`:""}
 <div class="public-layout"><article class="card"><div class="eyebrow">${tt("guestMenu")}</div><h3>${esc(r.name[lang])}</h3>${typeof dailyPostHero==="function"?dailyPostHero():""}
 <div class="guest-cat"><button class="chip ${publicCat==="all"?"active":""}" onclick="publicCat='all';render()">${t("all")}</button>${cats.map(c=>`<button class="chip ${publicCat===c.id?"active":""}" onclick="publicCat='${c.id}';render()">${esc(c.name[lang])}</button>`).join("")}</div>
@@ -13848,14 +13867,14 @@ function startRealOnboarding(){
   store().setItem("foodieclicks-prototype-onboarding-done:"+tenantId,"0");
   if(!store().getItem("foodieclicks-prototype-onboarding-draft:"+tenantId))store().setItem("foodieclicks-prototype-onboarding-draft:"+tenantId,JSON.stringify(blankDraft()));
  }catch(e){}
- document.documentElement.classList.remove("fc-has-session");const login=$id("login");if(login)login.style.display="";
+ document.documentElement.classList.remove("fc-has-session","fc-booting");const login=$id("login");if(login)login.style.display="";
  if(typeof window.enterDemo==="function")window.enterDemo();
 }
 async function uploadProfileImage(restaurantId,kind,dataUrl){
  if(!dataUrl||!String(dataUrl).startsWith("data:image/"))return null;
  const match=String(dataUrl).match(/^data:([^;]+);base64,(.*)$/);if(!match)return null;
  const ext=match[1].includes("png")?"png":match[1].includes("webp")?"webp":"jpg";
- const path=restaurantId+"/"+kind+"."+ext;
+ const path=restaurantId+"/"+kind+"-"+Date.now()+"."+ext;
  const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));
  await ensureFresh();
  const res=await fetch(SB_URL+"/storage/v1/object/restaurant-public/"+path,{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+session.access_token,"Content-Type":match[1],"x-upsert":"true"},body:bytes});
@@ -13956,7 +13975,7 @@ window.fcLogout=async function(){
     !confirm(L("Log out of Foodieclicks?","تسجيل الخروج من فودي كليكس؟")))return false;
  try{if(session)await api("/auth/v1/logout",{method:"POST",body:"{}"})}catch(e){}
  saveSession(null);context=null;activeMembership=null;enteredRestaurantId=null;realPendingOnboarding=false;createdRestaurantId=null;leaveRealWorkspace();
- document.documentElement.classList.remove("fc-has-session");const app=$id("app"),login=$id("login");if(app)app.style.display="none";if(login)login.style.display="";
+ document.documentElement.classList.remove("fc-has-session","fc-booting");const app=$id("app"),login=$id("login");if(app)app.style.display="none";if(login)login.style.display="";
  const video=$id("loginPizzaVideo");if(video&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))(video.play()||Promise.resolve()).catch(()=>{});
  mode="signin";setStatus("");renderAuth();window.scrollTo(0,0);
  return true;
@@ -14003,16 +14022,16 @@ async function init(){
   else setStatus(ar()?"جارٍ استعادة جلستك…":"Restoring your session…");
   try{await bootContext()}
   catch(e){
-   if(!session){document.documentElement.classList.remove("fc-has-session");renderAuth()} /* dead refresh token already cleared it */
+   if(!session){document.documentElement.classList.remove("fc-has-session","fc-booting");renderAuth()} /* dead refresh token already cleared it */
    else if(!activeMembership){
     /* Signed in but context unreachable (offline/server): stay signed in,
        keep the stored session, and let them retry — never bounce to a
        logged-out state or a demo tenant. */
-    document.documentElement.classList.remove("fc-has-session");setStatus(tx("network"),"error");renderAuth();
+    document.documentElement.classList.remove("fc-has-session","fc-booting");setStatus(tx("network"),"error");renderAuth();
    }
    /* else: already inside their real workspace from cache; stay there. */
   }
- }else if(recovery){document.documentElement.classList.remove("fc-has-session");mode="signin";renderAuth()}
+ }else if(recovery){document.documentElement.classList.remove("fc-has-session","fc-booting");mode="signin";renderAuth()}
 }
 
 /* Keep real identity after every shell re-render (demo tenant list must not
@@ -14032,7 +14051,7 @@ document.addEventListener("change",e=>{
   if(m){activeMembership=m;applyRealIdentity();if(typeof render==="function")render()}
  }
 },true);
-window.FC_BUILD="2026-12-23-guest-qr-fix-1";
+window.FC_BUILD="2026-12-23-profile-guest-boot-fix-1";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -14050,7 +14069,15 @@ window.FC_BUILD="2026-12-23-guest-qr-fix-1";
   const u=new URL(location.href);u.searchParams.set("v",v.build);location.replace(u.toString());
  }).catch(()=>{});
 }catch(e){}})();
-window.FC_AUTH={get session(){return session},get context(){return context},get membership(){return activeMembership},rpc,logout:window.fcLogout,realWorkspaceId,ensureRealWorkspace};
+window.FC_AUTH={get session(){return session},get context(){return context},get membership(){return activeMembership},rpc,logout:window.fcLogout,realWorkspaceId,ensureRealWorkspace,ensureFresh,refreshSession};
+/* Boot gate: dashboard stays behind one stable screen until menu+ops+
+   workspace have loaded, so refresh shows it once, not 3-4 fades. */
+(function(){let n=0;const t=setInterval(()=>{n++;
+ const ready=window.FC_MENU_ORDERS&&FC_MENU_ORDERS.realLoaded&&
+  window.FC_OPS&&FC_OPS.loaded&&window.FC_WORKSPACE&&FC_WORKSPACE.loaded;
+ if(ready||n>=40||!session||!activeMembership){
+  document.documentElement.classList.remove("fc-booting");clearInterval(t)}
+ },200);if(t&&t.unref)t.unref()})();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
@@ -14077,12 +14104,16 @@ let checkoutKey=null,pendingFirstDish=null,lastOrderPoll=0,demoBackup=null;
 const isReal=()=>!!(window.FC_AUTH&&FC_AUTH.session&&FC_AUTH.membership&&realLoaded);
 const isGuestOrReal=()=>guestMode||isReal();
 
-async function rest(path,options){
+async function rest(path,options,retried){
  const opts=options||{},headers={"apikey":SB_KEY,"Content-Type":"application/json",...(opts.headers||{})};
- const session=window.FC_AUTH&&FC_AUTH.session;
  const isPublic=/get_public_menu|place_guest_order/.test(path);
+ if(!isPublic&&window.FC_AUTH&&FC_AUTH.ensureFresh)await FC_AUTH.ensureFresh();
+ const session=window.FC_AUTH&&FC_AUTH.session;
  if(session&&session.access_token&&!isPublic)headers.Authorization="Bearer "+session.access_token;
  const res=await fetch(SB_URL+path,{...opts,headers});
+ if(res.status===401&&!isPublic&&!retried&&window.FC_AUTH&&
+    FC_AUTH.refreshSession&&await FC_AUTH.refreshSession())
+  return rest(path,options,true);
  const text=await res.text();let data=null;
  try{data=text?JSON.parse(text):null}catch(e){data=text}
  if(!res.ok){const err=new Error((data&&(data.message||data.msg||data.hint))||("HTTP "+res.status));err.status=res.status;throw err}
@@ -14237,28 +14268,33 @@ async function refreshOrders(){
 }
 
 /* ------------------------------------------------------------- guest */
+window.fcGuestRetry=function(){loadGuest(guestSlug)};
+function guestMessage(kind){
+ guestMode=true;window.__FC_GUEST_MODE=true;
+ const login=document.getElementById("login"),app=document.getElementById("app");
+ if(login)login.style.display="none";if(app)app.style.display="block";
+ const content=document.getElementById("content");if(!content)return;
+ content.innerHTML=kind==="network"
+  ?`<section class="card guest-unavailable"><h2>Connection problem</h2>
+    <p class="muted">We could not load this menu. Check your connection and try again.</p>
+    <h2 dir="rtl">مشكلة في الاتصال</h2>
+    <p class="muted" dir="rtl">تعذّر تحميل هذه القائمة. تحقق من الاتصال وحاول مرة أخرى.</p>
+    <button class="btn amber" onclick="fcGuestRetry()">Retry · إعادة المحاولة</button></section>`
+  :`<section class="card guest-unavailable"><h2>This menu is not available yet</h2>
+    <p class="muted">Ask the restaurant to publish its menu, then scan the QR code again.</p>
+    <h2 dir="rtl">هذه القائمة غير متاحة بعد</h2>
+    <p class="muted" dir="rtl">اطلب من المطعم نشر قائمته، ثم امسح رمز QR مرة أخرى.</p></section>`;
+}
 async function loadGuest(slug){
+ guestSlug=slug;
  let data=null;
- try{data=await rpc("get_public_menu",{p_slug:slug})}catch(e){}
+ try{data=await rpc("get_public_menu",{p_slug:slug})}
+ catch(e){guestMessage("network");return}
  if(!data||!data.restaurant){
   /* Demo slugs keep working as the labelled demo public menu. */
   const demo=Object.values(DATA).find(r=>r.slug===slug);
   if(demo){tenantId=demo.id;enterGuestShell();return}
-  guestMode=true;guestSlug=slug;
-  DATA.guest={id:"guest",name:{en:"Menu",ar:"القائمة"},slug,
-   hero:"assets/crispy-fried-chicken.jpg",stats:{revenue:0,orders:0,avg:0,low:0},
-   mix:[],categories:[],items:[],orders:[],settings:{currency:"AED",vatRate:5,vatInclusive:true,serviceRate:0,ordering:true,tableOrdering:true,whatsapp:""},
-   accounting:{income:0,suppliers:0,salaries:0,net:0,records:[]},employees:[],stock:[]};
-  tenantId="guest";
-  if(typeof CARTS!=="undefined")CARTS.guest=CARTS.guest||[];
-  enterGuestShell();
-  const content=document.getElementById("content");
-  if(content)content.innerHTML=`<section class="card" style="max-width:560px;margin:8vh auto;text-align:center">
-   <div class="eyebrow">Foodieclicks</div>
-   <h2>${L("This menu is not published yet","هذه القائمة غير منشورة بعد")}</h2>
-   <p class="muted">${L("Ask the restaurant to publish its menu, then scan the QR code again.",
-     "اطلب من المطعم نشر قائمته، ثم امسح رمز QR مرة أخرى.")}</p></section>`;
-  return;
+  guestMessage("unavailable");return;
  }
  guestMode=true;guestSlug=slug;
  const rest=data.restaurant;
@@ -14284,7 +14320,7 @@ async function loadGuest(slug){
  }
  enterGuestShell();
 }
-function enterGuestShell(){
+function enterGuestShell(){window.__FC_GUEST_MODE=true;
  const login=document.getElementById("login"),app=document.getElementById("app");
  const video=document.getElementById("loginPizzaVideo");
  if(video)video.pause();
@@ -14547,12 +14583,15 @@ const isRealOps=()=>!!(opsLoaded&&membership()&&
   typeof tenantId!=="undefined"&&
   tenantId===FC_AUTH.realWorkspaceId(membership()));
 
-async function rpc(name,args){
+async function rpc(name,args,retried){
+ if(window.FC_AUTH&&FC_AUTH.ensureFresh)await FC_AUTH.ensureFresh();
  const headers={"apikey":SB_KEY,"Content-Type":"application/json"};
  const session=window.FC_AUTH&&FC_AUTH.session;
  if(session&&session.access_token)headers.Authorization="Bearer "+session.access_token;
  const res=await fetch(SB_URL+"/rest/v1/rpc/"+name,
    {method:"POST",headers,body:JSON.stringify(args||{})});
+ if(res.status===401&&!retried&&window.FC_AUTH&&FC_AUTH.refreshSession&&
+    await FC_AUTH.refreshSession())return rpc(name,args,true);
  const text=await res.text();let data=null;
  try{data=text?JSON.parse(text):null}catch(e){data=text}
  if(!res.ok){const err=new Error((data&&(data.message||data.msg||data.hint))||
@@ -15040,32 +15079,42 @@ const isRealWs=()=>!!((hrLoaded||wsLoaded)&&membership()&&
   tenantId===FC_AUTH.realWorkspaceId(membership()));
 const role=()=>membership()?membership().role:null;
 
-async function rpc(name,args){
+async function rpc(name,args,retried){
+ if(window.FC_AUTH&&FC_AUTH.ensureFresh)await FC_AUTH.ensureFresh();
  const headers={"apikey":SB_KEY,"Content-Type":"application/json"};
  const session=window.FC_AUTH&&FC_AUTH.session;
  if(session&&session.access_token)headers.Authorization="Bearer "+session.access_token;
  const res=await fetch(SB_URL+"/rest/v1/rpc/"+name,
    {method:"POST",headers,body:JSON.stringify(args||{})});
+ if(res.status===401&&!retried&&window.FC_AUTH&&FC_AUTH.refreshSession&&
+    await FC_AUTH.refreshSession())return rpc(name,args,true);
  const text=await res.text();let data=null;
  try{data=text?JSON.parse(text):null}catch(e){data=text}
  if(!res.ok){const err=new Error((data&&(data.message||data.msg||data.hint))||
    ("HTTP "+res.status));err.status=res.status;throw err}
  return data;
 }
-async function storageUpload(bucket,path,dataUrl){
+async function storageUpload(bucket,path,dataUrl,retried){
  const match=String(dataUrl).match(/^data:([^;]+);base64,(.*)$/);
  if(!match)throw new Error("unsupported file");
  const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));
+ if(window.FC_AUTH&&FC_AUTH.ensureFresh)await FC_AUTH.ensureFresh();
  const session=window.FC_AUTH&&FC_AUTH.session;
  const res=await fetch(SB_URL+"/storage/v1/object/"+bucket+"/"+
    path.split("/").map(encodeURIComponent).join("/"),
   {method:"POST",headers:{"apikey":SB_KEY,
    "Authorization":"Bearer "+(session&&session.access_token),
    "Content-Type":match[1],"x-upsert":"true"},body:bytes});
- if(!res.ok)throw new Error("upload failed ("+res.status+")");
+ if(res.status===401&&!retried&&window.FC_AUTH&&FC_AUTH.refreshSession&&
+    await FC_AUTH.refreshSession())
+  return storageUpload(bucket,path,dataUrl,true);
+ if(!res.ok){let msg="";try{const d=await res.json();
+   msg=d.message||d.error||""}catch(e){}
+  throw new Error("upload failed ("+res.status+")"+(msg?": "+msg:""))}
  return{path,mime:match[1],size:bytes.length};
 }
 async function storageRemove(bucket,path){
+ if(window.FC_AUTH&&FC_AUTH.ensureFresh)await FC_AUTH.ensureFresh();
  const session=window.FC_AUTH&&FC_AUTH.session;
  try{await fetch(SB_URL+"/storage/v1/object/"+bucket,
   {method:"DELETE",headers:{"apikey":SB_KEY,
@@ -15074,6 +15123,7 @@ async function storageRemove(bucket,path){
    body:JSON.stringify({prefixes:[path]})})}catch(e){}
 }
 async function signedDocUrl(path){
+ if(window.FC_AUTH&&FC_AUTH.ensureFresh)await FC_AUTH.ensureFresh();
  const session=window.FC_AUTH&&FC_AUTH.session;
  const res=await fetch(SB_URL+"/storage/v1/object/sign/employee-documents/"+
    path.split("/").map(encodeURIComponent).join("/"),
@@ -15308,14 +15358,19 @@ async function syncNext(rid){
      const ext=value.includes("image/png")?"png":
        value.includes("image/webp")?"webp":"jpg";
      const up=await storageUpload("restaurant-public",
-       rid+"/"+kind+"."+ext,value);
+       rid+"/"+kind+"-"+Date.now()+"."+ext,value);
      p[kind+"Path"]=up.path;
     }else p[kind+"Path"]=pathFromUrl(value);
     delete p[kind];delete p[kind+"Name"];delete p[kind+"Size"];
     delete p[kind+"SavedAt"];
    }
    delete p.savedAt;
+   const oldPaths=["logo","cover"].map(k=>pathFromUrl(
+     base.profile&&base.profile[k])).filter(Boolean);
    await call("save_profile",{p_payload:p});
+   for(const old of oldPaths)
+    if(old!==p.logoPath&&old!==p.coverPath)
+     storageRemove("restaurant-public",old);
   }
  }
 
@@ -15371,8 +15426,9 @@ async function diffSync(){
  }catch(e){
   if(typeof toast==="function")toast(L(
    "Could not save to the server: ","تعذّر الحفظ على الخادم: ")+
-   String(e&&e.message||e));
-  try{await reload()}catch(_){}
+   String(e&&e.message||e)+L(" — your changes are kept here; press Save again.",
+   " — تغييراتك محفوظة هنا؛ اضغط حفظ مرة أخرى."));
+  /* Never reload over unsaved edits: baseline stays, next Save retries. */
  }finally{
   syncing=false;
   if(syncQueued){syncQueued=false;scheduleSync()}
