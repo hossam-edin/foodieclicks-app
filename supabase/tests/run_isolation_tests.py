@@ -436,6 +436,57 @@ def main():
         return total == 110.0, f"total={total} (client-sent price 1 ignored)"
     check("guest order total recomputed on server", guest_published_priced_by_server)
 
+    # ---- function execute whitelist (2026-12-24 attacker review) --------
+    # Supabase default privileges grant EXECUTE to anon/authenticated on
+    # every new public function; revoking "from public, anon" leaves the
+    # authenticated grant. Internal helpers must not be callable. Any
+    # security-definer function executable by authenticated that is not
+    # on this whitelist fails the suite. Add new client RPCs here only
+    # after confirming they check membership/role themselves.
+    AUTHENTICATED_WHITELIST = {
+        "accept_staff_invite", "accounting_summary", "adjust_stock",
+        "archive_employee", "archive_stock_item", "can_edit_menu",
+        "can_identity_details", "can_manage_stock", "can_salary_details",
+        "can_supplier_costs", "can_view_accounting", "can_view_hr",
+        "can_view_inventory", "can_work_orders", "close_day",
+        "correct_accounting_record", "correct_purchase",
+        "create_restaurant", "create_staff_invite", "decide_adjustment",
+        "delete_employee_document", "delete_employee_note",
+        "delete_money_source", "delete_stock_category", "delete_supplier",
+        "delete_trashed_record", "get_hr", "get_inventory",
+        "get_inventory_accounting", "get_menu_orders", "get_my_context",
+        "get_public_menu", "get_workspace", "has_grant", "is_member",
+        "is_owner", "is_platform_admin", "list_restaurant_members",
+        "log_hr_access", "member_role", "pay_purchase_remaining",
+        "place_guest_order", "receive_purchase", "record_ai_usage",
+        "record_consumption", "remove_order_accounting", "reopen_day",
+        "repay_advance", "restore_accounting_record", "restore_employee",
+        "restore_stock_item", "reveal_employee_identity",
+        "revoke_staff_invite", "save_ai_library", "save_ai_settings",
+        "save_daily_post", "save_ops_settings", "save_profile",
+        "save_restaurant_settings", "set_membership_access",
+        "set_subscription", "settle_supplier_record",
+        "shares_restaurant_with", "storage_restaurant_id", "sync_menu",
+        "trash_accounting_record", "update_purchase_notes",
+        "upsert_accounting_record", "upsert_employee",
+        "upsert_employee_document", "upsert_employee_note",
+        "upsert_money_source", "upsert_order_accounting",
+        "upsert_stock_category", "upsert_stock_item", "upsert_supplier",
+    }
+
+    def function_whitelist():
+        db.as_admin()
+        rows = db.sql(
+            "select p.proname from pg_proc p "
+            "join pg_namespace n on n.oid = p.pronamespace "
+            "where n.nspname = 'public' and p.prosecdef "
+            "and has_function_privilege('authenticated', p.oid, 'execute') "
+            "order by 1")
+        extra = sorted({r[0] for r in rows} - AUTHENTICATED_WHITELIST)
+        return not extra, f"non-whitelisted executable: {extra}"
+    check("only whitelisted functions executable by authenticated",
+          function_whitelist)
+
     failed = [r for r in results if not r[1]]
     print(f"\n{len(results) - len(failed)}/{len(results)} passed"
           + (f"; FAILED: {[f[0] for f in failed]}" if failed else ""))

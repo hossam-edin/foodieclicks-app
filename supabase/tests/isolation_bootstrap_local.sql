@@ -58,6 +58,12 @@ language sql volatile as $$
   from generate_series(1, greatest(1, ($1 + 15) / 16)) i limit 1
 $$;
 
+-- Simulate Supabase default privileges: new public functions get EXECUTE
+-- granted directly to anon/authenticated. Without this the local test
+-- cannot catch helpers revoked only "from public, anon" (2026-12-24).
+alter default privileges in schema public
+  grant execute on functions to anon, authenticated, service_role;
+
 grant usage on schema public, extensions, auth, storage to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 grant select, insert, update, delete on storage.objects to anon, authenticated;
