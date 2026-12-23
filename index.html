@@ -7293,7 +7293,7 @@ const ASSET_DATA={
 function assetSrc(path,fallback='assets/crispy-fried-chicken.jpg'){
   if(!path)return ASSET_DATA[fallback];
   const raw=String(path).trim();
-  if(raw.startsWith('data:'))return raw;
+  if(raw.startsWith('data:')||/^https?:\/\//i.test(raw)||raw.startsWith('blob:'))return raw;
   const clean=raw.replace(/\\/g,'/').replace(/^\.\//,'').replace(/^\//,'');
   const match=clean.match(/(?:^|\/)(assets\/[^?#]+)/);
   const key=ASSET_DATA[clean]?clean:(match&&match[1]);
@@ -10982,7 +10982,7 @@ en:{logoTitle:"Upload logo",logoGuide:"Your own logo. Square image recommended, 
 ar:{logoTitle:"رفع الشعار",logoGuide:"شعار مطعمك أنت. يُفضّل صورة مربعة، وملف PNG بخلفية شفافة هو الأفضل. يظهر داخل الإطار الدائري بالهالة.",coverTitle:"رفع الغلاف",coverGuide:"صورة غلاف مطعمك أنت. المقاس الموصى به 820×312 (نسبة غلاف فيسبوك).",choose:"اختيار صورة",replace:"استبدال الصورة",remove:"إزالة",restore:"استعادة الافتراضي",drop:"أو اسحب الصورة وأفلتها هنا",currentDemo:"لم تُرفع صورة غلاف بعد — اختر صورتك من معرضك.",uploaded:"الصورة التي رفعتها",initials:"الأحرف الأولى من الاسم ظاهرة الآن — ارفع شعارك لاستبدالها.",badFile:"من فضلك اختر ملف صورة.",tooBig:"الصورة كبيرة جدًا لحفظها في هذا النموذج. جرّب ملفًا أصغر.",step:"الخطوة",show:"عرض",hide:"إخفاء",detailsSummary:"الاسم والعبارة التعريفية وبيانات التواصل والموقع",addPhone:"أضف رقم الهاتف",savedLogo:"تم تحديث الشعار لهذا المطعم فقط.",savedCover:"تم تحديث الغلاف لهذا المطعم فقط.",removedLogo:"تمت إزالة الشعار — تظهر الأحرف الأولى.",removedCover:"تمت استعادة الغلاف التجريبي الافتراضي.",choosePhoto:"اختيار صورة",savePhoto:"حفظ الصورة",photoReady:"الصورة جاهزة — اضغط حفظ للاحتفاظ بها. لم تُحفظ بعد.",photoSaved:"تم الحفظ ✓",demoPhoto:"الصورة التجريبية ظاهرة — اختر صورتك من معرضك.",noPhoto:"لا توجد صورة بعد — اختر واحدة من معرضك.",removePhoto:"إزالة الصورة",cancelPhoto:"إلغاء",savedToast:"تم حفظ الصورة ✓ — ستظل موجودة بعد تحديث الصفحة.",docSavedToast:"تم حفظ المستند ✓ — سيظل موجودًا بعد تحديث الصفحة.",chooseFile:"من فضلك اختر ملفًا أولًا.",docTooBig:"المستند كبير جدًا لحفظه في هذا النموذج (الحد الأقصى نحو 1.5 ميغابايت).",viewDoc:"عرض / تنزيل",uploadOwn:"رفع صورة",photoLabel:"الصورة",dishGuide:"صورة طبقك من معرضك. مربعة 1:1 والطبق كامل داخل الإطار.",catGuide:"صورة اختيارية للتصنيف من معرضك. مربعة 1:1.",empGuide:"صورة الموظف من معرضك. مربعة والوجه في المنتصف.",wideGuide:"صورتك الخاصة من معرضك.",postGuide:"صورة منشورك من معرضك. العمودية 4:5 هي الأفضل.",brandGuide:"شعارك من معرضك. ملف PNG بخلفية شفافة هو الأفضل.",saveProfile:"حفظ الملف",finalPending:"لم يُحفظ بعد — أكمل الخطوة ٣ واضغط حفظ الملف لحفظ الشعار والغلاف والتفاصيل معًا.",finalSaved:"تم الحفظ ✓ — حُفظ الشعار والغلاف والتفاصيل معًا",finalReady:"جاهز للحفظ — اضغط حفظ الملف لتأكيد الشعار والغلاف والتفاصيل معًا.",unsavedChanges:"تغييرات غير محفوظة في الملف",leaveWarn:"لديك تغييرات غير محفوظة في الملف. هل تريد المغادرة دون حفظ؟ ستُحذف تعديلات الشعار والغلاف والتفاصيل المعلّقة.",pendingRemoval:"الإزالة جاهزة — اضغط حفظ الملف في الخطوة ٣ للتأكيد. لم تُحفظ بعد."}};
 function upText(k){return (PROFILE_UPLOAD_TEXT[lang]||PROFILE_UPLOAD_TEXT.en)[k]||k}
 function profileDefaultCover(){return tenantId==="golden"?"assets/classic-burger.jpg":"assets/crispy-fried-chicken.jpg"}
-function isUploadedImage(v){return typeof v==="string"&&v.startsWith("data:image/")}
+function isUploadedImage(v){return typeof v==="string"&&(v.startsWith("data:image/")||/\/storage\/v1\/object\/public\/restaurant-public\//.test(v))}
 function fmtBytes(n){if(!n&&n!==0)return"";if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(2)+" MB"}
 function downscaleImage(file,maxW,maxH,keepPng,cropSquare){
  return new Promise((resolve,reject)=>{
@@ -11292,7 +11292,7 @@ render=function(){
   $("#content").innerHTML=`<section class="view active">${h}</section>`;
   const bf=$("#brandForm");if(bf)bf.onsubmit=e=>{e.preventDefault();const f=new FormData(bf);const up=takePendingUpload("branding",N().branding.logo,N().branding.logoMeta);const snapshot=JSON.stringify(N().branding);N().branding={brandName:f.get("brandName"),font:f.get("font"),primary:f.get("primary"),accent:f.get("accent"),logo:up.value||"assets/wordmark.png",logoMeta:up.meta};if(!saveNext()){N().branding=JSON.parse(snapshot);restorePendingUpload("branding",up);return}render();photoSavedToast(up)};
   const af=$("#aiForm");if(af)af.onsubmit=e=>{e.preventDefault();askAi(new FormData(af).get("q"))};
-  const pf=$("#profileForm");if(pf)pf.onsubmit=e=>{e.preventDefault();const f=new FormData(pf);const prof=N().profile;const beforeProfile=JSON.stringify(prof);const beforeR={slug:R().slug,name:JSON.stringify(R().name),hero:R().hero,whatsapp:R().settings.whatsapp};const beforeNext=FC_STORE.getItem(nextKey(tenantId));const beforeTenant=FC_STORE.getItem(storageKey(tenantId));const now=new Date().toISOString();Object.assign(prof,{nameEn:f.get("nameEn"),nameAr:f.get("nameAr"),slug:f.get("slug"),phone:f.get("phone"),whatsapp:f.get("whatsapp"),email:f.get("email"),opening:f.get("opening"),closing:f.get("closing"),publicVisible:!!f.get("publicVisible"),savedAt:now});setLoc(prof,"tagline",f.get("tagline"));setLoc(prof,"description",f.get("description"));setLoc(prof,"city",f.get("city"));setLoc(prof,"address",f.get("address"));setLoc(prof,"openDays",f.get("openDays"));if(PROFILE_PENDING.logo){if(PROFILE_PENDING.logo.removed){prof.logo="assets/wordmark.png";delete prof.logoName;delete prof.logoSize;delete prof.logoSavedAt}else{prof.logo=PROFILE_PENDING.logo.dataUrl;prof.logoName=PROFILE_PENDING.logo.name;prof.logoSize=PROFILE_PENDING.logo.size;prof.logoSavedAt=now}}if(PROFILE_PENDING.cover){if(PROFILE_PENDING.cover.removed){prof.cover=profileDefaultCover();delete prof.coverName;delete prof.coverSize;delete prof.coverSavedAt}else{prof.cover=PROFILE_PENDING.cover.dataUrl;prof.coverName=PROFILE_PENDING.cover.name;prof.coverSize=PROFILE_PENDING.cover.size;prof.coverSavedAt=now}}R().slug=prof.slug;R().name={en:prof.nameEn,ar:prof.nameAr};R().hero=prof.cover;R().settings.whatsapp=prof.whatsapp;const okNext=saveNext();const okTenant=okNext?saveTenant():false;if(!okNext||!okTenant){N().profile=JSON.parse(beforeProfile);R().slug=beforeR.slug;R().name=JSON.parse(beforeR.name);R().hero=beforeR.hero;R().settings.whatsapp=beforeR.whatsapp;try{if(beforeNext===null)FC_STORE.removeItem(nextKey(tenantId));else FC_STORE.setItem(nextKey(tenantId),beforeNext);if(beforeTenant===null)FC_STORE.removeItem(storageKey(tenantId));else FC_STORE.setItem(storageKey(tenantId),beforeTenant)}catch(err){}return}delete PROFILE_PENDING.logo;delete PROFILE_PENDING.cover;PROFILE_DETAILS_DIRTY=false;PROFILE_DETAILS_DRAFT=null;profileOpenStep="details";render();toast(upText("finalSaved")+" · "+fmtSavedAt(now))};
+  const pf=$("#profileForm");if(pf)pf.onsubmit=e=>{e.preventDefault();const f=new FormData(pf);const prof=N().profile;const beforeProfile=JSON.stringify(prof);const beforeR={slug:R().slug,name:JSON.stringify(R().name),hero:R().hero,whatsapp:R().settings.whatsapp};const beforeNext=FC_STORE.getItem(nextKey(tenantId));const beforeTenant=FC_STORE.getItem(storageKey(tenantId));const now=new Date().toISOString();Object.assign(prof,{nameEn:f.get("nameEn"),nameAr:f.get("nameAr"),slug:f.get("slug"),phone:f.get("phone"),whatsapp:f.get("whatsapp"),email:f.get("email"),opening:f.get("opening"),closing:f.get("closing"),publicVisible:!!f.get("publicVisible"),savedAt:now});setLoc(prof,"tagline",f.get("tagline"));setLoc(prof,"description",f.get("description"));setLoc(prof,"city",f.get("city"));setLoc(prof,"address",f.get("address"));setLoc(prof,"openDays",f.get("openDays"));if(PROFILE_PENDING.logo){if(PROFILE_PENDING.logo.removed){prof.logo="assets/wordmark.png";delete prof.logoName;delete prof.logoSize;delete prof.logoSavedAt}else{prof.logo=PROFILE_PENDING.logo.dataUrl;prof.logoName=PROFILE_PENDING.logo.name;prof.logoSize=PROFILE_PENDING.logo.size;prof.logoSavedAt=now}}if(PROFILE_PENDING.cover){if(PROFILE_PENDING.cover.removed){prof.cover=profileDefaultCover();delete prof.coverName;delete prof.coverSize;delete prof.coverSavedAt}else{prof.cover=PROFILE_PENDING.cover.dataUrl;prof.coverName=PROFILE_PENDING.cover.name;prof.coverSize=PROFILE_PENDING.cover.size;prof.coverSavedAt=now}}R().slug=prof.slug;R().name={en:prof.nameEn,ar:prof.nameAr};R().hero=prof.cover;R().settings.whatsapp=prof.whatsapp;const okNext=saveNext();const okTenant=okNext?saveTenant():false;if(!okNext||!okTenant){N().profile=JSON.parse(beforeProfile);R().slug=beforeR.slug;R().name=JSON.parse(beforeR.name);R().hero=beforeR.hero;R().settings.whatsapp=beforeR.whatsapp;try{if(beforeNext===null)FC_STORE.removeItem(nextKey(tenantId));else FC_STORE.setItem(nextKey(tenantId),beforeNext);if(beforeTenant===null)FC_STORE.removeItem(storageKey(tenantId));else FC_STORE.setItem(storageKey(tenantId),beforeTenant)}catch(err){}return}delete PROFILE_PENDING.logo;delete PROFILE_PENDING.cover;PROFILE_DETAILS_DIRTY=false;PROFILE_DETAILS_DRAFT=null;profileOpenStep=null;window.__fcProfileSaveClose=!!(window.FC_AUTH&&FC_AUTH.session);view="profile";render();toast(upText("finalSaved")+" · "+fmtSavedAt(now));if(window.FC_WORKSPACE&&FC_WORKSPACE.syncNow)FC_WORKSPACE.syncNow()};
   const gf=$("#generalSettingsForm");if(gf)gf.onsubmit=e=>{e.preventDefault();const f=new FormData(gf);N().profile.timezone=f.get("timezone");N().profile.language=f.get("language");N().profile.notifications=!!f.get("notifications");saveNext();render();toast(xx("saved"))};
   const chat=$("#aiChat");if(chat)chat.scrollTop=chat.scrollHeight;
   if(view==="dailyPost"&&typeof bindDailyPostForm==="function")bindDailyPostForm();__renderScroll(tenantId+":"+view+":"+(view==="plans"?plansTab:view==="ai"?(aiOpenSection||"closed"):profileTab),__y);return;
@@ -15426,24 +15426,30 @@ async function syncNext(rid){
  }
 }
 
-async function diffSync(){
- if(!isRealWs())return;
- if(syncing){syncQueued=true;return}
+function diffSync(){
+ if(!isRealWs())return Promise.resolve();
+ if(syncing){syncQueued=true;return window.__fcWsSyncPromise||Promise.resolve()}
  syncing=true;
- try{
+ window.__fcWsSyncPromise=(async()=>{try{
   await syncHr(realRestaurantId);
   await syncNext(realRestaurantId);
   await reload();
+  window.__fcProfileSaveClose=false;
  }catch(e){
   if(typeof toast==="function")toast(L(
    "Could not save to the server: ","تعذّر الحفظ على الخادم: ")+
    String(e&&e.message||e)+L(" — your changes are kept here; press Save again.",
    " — تغييراتك محفوظة هنا؛ اضغط حفظ مرة أخرى."));
+  /* Profile save failed on server: reopen edit step so owner can retry. */
+  if(window.__fcProfileSaveClose){window.__fcProfileSaveClose=false;
+   if(typeof profileOpenStep!=="undefined")profileOpenStep="details";
+   if(typeof view!=="undefined"&&view==="profile")render();}
   /* Never reload over unsaved edits: baseline stays, next Save retries. */
  }finally{
   syncing=false;
   if(syncQueued){syncQueued=false;scheduleSync()}
- }
+ }})();
+ return window.__fcWsSyncPromise;
 }
 function scheduleSync(){
  if(!isRealWs())return;
