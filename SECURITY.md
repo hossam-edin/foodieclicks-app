@@ -251,3 +251,13 @@ spend, SMTP or backup change was made (separate approvals below).
   with per-device limits, MFA for owner/HR app accounts, external scan
   (after notifying security@supabase.com), lawyer review, and alerting
   on permission errors in Supabase logs.
+- `rls_auto_enable` (migration 013, 2026-12-24): Supabase-created
+  event-trigger function ("Automatically enable RLS"), not app code.
+  It returns `event_trigger`, so it cannot be called as an RPC, but it
+  carried the default EXECUTE grant to anon/authenticated and showed
+  in the privilege audit / Security Advisor. Migration
+  `202612240013_revoke_rls_auto_enable.sql` revokes EXECUTE from
+  public/anon/authenticated (guarded, so it is a no-op where the
+  function does not exist; revoking EXECUTE does not stop the event
+  trigger firing). Do not delete the function and do not whitelist it;
+  the isolation test asserts it is not executable by anon/authenticated.

@@ -488,6 +488,27 @@ def main():
     check("only whitelisted functions executable by authenticated",
           function_whitelist)
 
+    # rls_auto_enable (migration 013): Supabase-created event-trigger
+    # function, not app code. It must never be executable by anon or
+    # authenticated (it is deliberately NOT whitelisted above; this
+    # explicit check also covers anon, which the whitelist check does
+    # not). Absent on a fresh/local database = pass.
+    def rls_auto_enable_not_executable():
+        db.as_admin()
+        rows = db.sql(
+            "select has_function_privilege('anon', p.oid, 'execute'), "
+            "has_function_privilege('authenticated', p.oid, 'execute') "
+            "from pg_proc p "
+            "join pg_namespace n on n.oid = p.pronamespace "
+            "where n.nspname = 'public' "
+            "and p.proname = 'rls_auto_enable'")
+        if not rows:
+            return True, "absent (local/fresh database)"
+        bad = [r for r in rows if r[0] or r[1]]
+        return not bad, f"anon/authenticated executable rows: {bad}"
+    check("rls_auto_enable not executable by anon/authenticated",
+          rls_auto_enable_not_executable)
+
     # Reverse check (2026-12-24 reviewer follow-up): every RPC the app
     # actually calls must be whitelisted AND still executable by
     # authenticated, so an over-broad revoke cannot silently break a
