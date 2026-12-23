@@ -14101,7 +14101,7 @@ document.addEventListener("change",e=>{
  }
 },true);
 window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
-window.FC_BUILD="2026-12-23-guest-chips-audit-1";
+window.FC_BUILD="2026-12-23-order-flow-1";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -14417,6 +14417,8 @@ async function loadReal(membership){
   realPublished=!!data.is_published;
   applyMenu(data.menu,restaurant.currency);
   R().orders=(data.orders||[]).map(mapOrder);
+  knownOrderIds=new Set(R().orders.map(o=>o._uuid));
+  startOrderPolling();
   if(typeof CARTS!=="undefined"&&!CARTS[tenantId])CARTS[tenantId]=[];
   realLoaded=true;
   const foot=document.querySelector(".side-foot");
@@ -14440,6 +14442,19 @@ async function loadReal(membership){
   realLoaded=false;
  }
 }
+let knownOrderIds=null;
+function notifyNewOrders(orders){
+ const fresh=orders.filter(o=>o.state==="pending"&&knownOrderIds&&!knownOrderIds.has(o._uuid));
+ knownOrderIds=new Set(orders.map(o=>o._uuid));
+ const pending=orders.filter(o=>o.state==="pending").length;
+ document.title=(pending?"("+pending+") ":"")+"Foodieclicks";
+ if(!fresh.length)return;
+ if(typeof beep==="function"){beep();setTimeout(beep,350)}
+ if(typeof toast==="function")toast(L(
+  "New order #"+fresh[0].id+" received — open Live Orders.",
+  "وصل طلب جديد رقم #"+fresh[0].id+" — افتح الطلبات المباشرة."));
+ if(navigator.vibrate)navigator.vibrate([200,100,200]);
+}
 async function refreshOrders(){
  if(!isReal())return;
  try{
@@ -14447,8 +14462,9 @@ async function refreshOrders(){
   realPublished=!!data.is_published;
   const before=JSON.stringify(R().orders.map(o=>o.id+o.state+o.payment));
   R().orders=(data.orders||[]).map(mapOrder);
+  notifyNewOrders(R().orders);
   const after=JSON.stringify(R().orders.map(o=>o.id+o.state+o.payment));
-  if(before!==after&&(view==="orders"||view==="dashboard"))render();
+  if(before!==after)render();
  }catch(e){}
 }
 
@@ -14502,7 +14518,8 @@ async function loadGuest(slug){
     tagline:{en:rest.slogan||"",ar:rest.slogan_ar||rest.slogan||""},
     phone:rest.phone||"",whatsapp:rest.whatsapp||rest.phone||"",
     opening:rest.opening||"",closing:rest.closing||""}};
-  if(rest.whatsapp&&DATA.guest.settings)DATA.guest.settings.whatsapp=rest.whatsapp;
+  if(DATA.guest.settings&&!DATA.guest.settings.whatsapp)
+   DATA.guest.settings.whatsapp=rest.whatsapp||rest.phone||"";
  }
  enterGuestShell();
 }
@@ -14599,6 +14616,18 @@ window.submitGuestOrder=async function(f){
    p_customer_phone:f.get("phone")||null,
    p_idempotency_key:checkoutKey});
   checkoutKey=null;
+  const waDigits=String((R().settings&&R().settings.whatsapp)||
+   (typeof NEXT!=="undefined"&&NEXT[tenantId]&&NEXT[tenantId].profile&&
+    (NEXT[tenantId].profile.whatsapp||NEXT[tenantId].profile.phone))||"")
+   .replace(/\D/g,"");
+  const waMsg=L("Hello "+R().name.en+", I just placed order #"+result.order_number+":\n",
+    "مرحبًا "+R().name.ar+"، لقد أرسلت الطلب رقم #"+result.order_number+":\n")+
+   lines.map(x=>x.qty+"× "+x.name[lang]+(x.notes?" ("+x.notes+")":"")).join("\n")+
+   "\n"+(f.get("type")==="pickup"?tt("pickup"):tt("dineIn")+
+    (f.get("table")?" · "+tt("tableNo")+" "+f.get("table"):""))+
+   (f.get("customer")?"\n"+f.get("customer"):"")+
+   "\n"+tt("total")+": "+cur(Number(result.total||0));
+  const waLink=waDigits?"https://wa.me/"+waDigits+"?text="+encodeURIComponent(waMsg):"";
   CARTS[tenantId]=[];
   closeDrawer();
   if(typeof beep==="function")beep();
@@ -14609,7 +14638,10 @@ window.submitGuestOrder=async function(f){
    <p class="muted">${tt("orderNo")}: <b style="color:var(--ink)">#${result.order_number}</b><br>
    ${tt("status")}: <span class="pill amber">${tt("pending")}</span><br>
    ${tt("total")}: <b style="color:var(--ink)">${cur(Number(result.total||0))}</b></p>
-   <div class="modal-actions" style="justify-content:center">
+   ${waLink?`<p class="muted">${L("The restaurant has your order in Live Orders. Tap below to also send it on WhatsApp.",
+     "وصل طلبك إلى المطعم في الطلبات المباشرة. اضغط بالأسفل لإرساله أيضًا عبر واتساب.")}</p>`:""}
+   <div class="modal-actions" style="justify-content:center;flex-wrap:wrap">
+   ${waLink?`<a class="btn amber" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink}">${L("Send on WhatsApp","إرسال عبر واتساب")}</a>`:""}
    <button class="btn ghost" onclick="closeModal()">${tt("close")}</button>
    ${isReal()?`<button class="btn amber" onclick="closeModal();go('orders')">${t("orders")}</button>`:""}
    </div></div>`);
@@ -14682,6 +14714,7 @@ function restoreDemo(){
  realLoaded=false;realRestaurantId=null;realSlug=null;menuSnapshot="";
  if(typeof orderPollTimer!=="undefined"&&orderPollTimer){
   clearInterval(orderPollTimer);orderPollTimer=null}
+ knownOrderIds=null;document.title="Foodieclicks";
 }
 const previousEnterDemo=window.fcEnterDemo;
 window.fcEnterDemo=function(event){restoreDemo();
@@ -14694,17 +14727,18 @@ window.fcLogout=async function(){
 
 /* --------------------------------------------------------------- boot */
 let orderPollTimer=null;
+function startOrderPolling(){
+ if(orderPollTimer)return;
+ orderPollTimer=setInterval(()=>{if(isReal())refreshOrders()},10000);
+ if(orderPollTimer&&orderPollTimer.unref)orderPollTimer.unref();
+}
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden&&isReal())refreshOrders()});
+window.addEventListener("focus",()=>{if(isReal())refreshOrders()});
 function checkRealSession(){
  const membership=window.FC_AUTH&&FC_AUTH.session&&FC_AUTH.membership;
  if(membership&&membership.restaurant&&membership.restaurant.id!==realRestaurantId){
-  loadReal(membership).then(()=>{
-   if(isReal()&&!orderPollTimer){
-    orderPollTimer=setInterval(()=>{
-     if(isReal()&&view==="orders")refreshOrders();
-    },15000);
-    if(orderPollTimer&&orderPollTimer.unref)orderPollTimer.unref();
-   }
-  });
+  loadReal(membership);
  }
 }
 const previousAuthSubmit=window.fcAuthSubmit;

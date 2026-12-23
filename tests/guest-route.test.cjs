@@ -38,7 +38,7 @@ async function run(slug,published,networkFail){
  const gcover=gc.querySelector('.guest-cover');assert(gcover&&gcover.getAttribute('width')==='820'&&gcover.getAttribute('height')==='312','cover 820x312');
  assert(html.includes('aspect-ratio:820/312'),'cover aspect css');
  assert(!html.includes('height:min(42vh,360px)'),'no tall cropped cover');
- assert(html.includes('.guest-clean .guest-cat{background:transparent'),'no white All card');
+ assert(html.includes('background:#f3f6fa'),'chips bar solid, single row (chips audit)');
  assert(html.includes('.guest-clean .cartbar{position:fixed;left:16px;right:16px;margin:0 auto'),'guest cart centered safe margins');
  assert(calls.some(c=>c.url.includes('get_public_menu')),'public rpc called');
  assert(!calls.some(c=>c.headers.Authorization),'no stale Authorization sent');
