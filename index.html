@@ -40,7 +40,13 @@ html.fc-guest-route .content{padding:0;max-width:none}
 @media(max-width:1500px){.order-card .order-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .guest-clean .guest-cat-head{scroll-margin-top:78px}
 html[data-theme="dark"] .guest-clean .guest-cat{background:#0a1424}
-.guest-cat{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+/* Touch swipe (2026-12-23): global button/html touch-action:pan-y blocked
+   horizontal swiping on the chips themselves. Chips + bar must allow pan-x
+   (and pan-y so vertical page scroll starting on a chip still works). */
+.guest-cat{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.guest-cat .chip,.guest-clean .guest-cat .chip{touch-action:pan-x pan-y}
+.toolbar,.subnav{touch-action:pan-x pan-y}
+.toolbar .chip,.subnav .chip{touch-action:pan-x pan-y}
 .guest-cat::-webkit-scrollbar{display:none}
 .guest-cat .chip{flex:0 0 auto;white-space:nowrap}
 .guest-clean .guest-cat .chip{background:#262d3d;color:#fff;border:1px solid rgba(245,166,0,.35);box-shadow:none}
@@ -1262,6 +1268,7 @@ html[data-theme="dark"] .shell>main::-webkit-scrollbar-thumb{background:#2a4566}
 .daily-hero{margin:16px 0 20px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:linear-gradient(180deg,rgba(245,166,0,.10),transparent 55%),var(--card,#fff);box-shadow:0 14px 34px rgba(10,17,28,.10)}
 .daily-hero-img{position:relative;aspect-ratio:16/9;max-height:340px;overflow:hidden;background:var(--navy)}
 .daily-hero-img img{width:100%;height:100%;object-fit:cover;display:block}
+.daily-hero-empty{display:flex;align-items:center;justify-content:center;min-height:180px;padding:28px;text-align:center;color:var(--mut);background:repeating-linear-gradient(45deg,transparent,transparent 12px,rgba(127,140,160,.06) 12px,rgba(127,140,160,.06) 24px);border-bottom:1px dashed var(--line)}
 .daily-hero-img:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,17,28,.55),transparent 55%)}
 .daily-hero-badge{position:absolute;z-index:2;top:14px;inset-inline-start:14px;background:linear-gradient(180deg,#ffc233,#f5a600);color:#14263f;font-weight:700;font-size:13px;padding:7px 14px;border-radius:999px;box-shadow:0 8px 20px rgba(10,17,28,.25)}
 .daily-hero-body{padding:16px 18px 18px}
@@ -10977,15 +10984,25 @@ function deleteArt(id){N().art=N().art.filter(x=>x.id!==id);saveNext();render();
    records are preserved as previous posts and migrated into dailyPost on load. */
 const DAILY_HEADLINES={item:"itemOfDay",popular:"mostPopular",offer:"todaysOffer",favourite:"favourite"};
 function dailyPostData(){if(!N().dailyPost)N().dailyPost=seedNext(tenantId).dailyPost;return N().dailyPost}
-function dailyPostItem(dp){return R().items.find(i=>String(i.id)===String(dp.itemId))||R().items.find(i=>i.available)||R().items[0]}
+function dailyPostItem(dp){if(!dp||dp.itemId===null||dp.itemId===undefined||dp.itemId==="")return null;return R().items.find(i=>String(i.id)===String(dp.itemId))||null}
 function dailyPostVisible(dp){const today=(typeof tenantId!=="undefined"&&(String(tenantId).startsWith("real-")||tenantId==="guest"))?new Date().toISOString().slice(0,10):(typeof DEMO_TODAY!=="undefined"?DEMO_TODAY:new Date().toISOString().slice(0,10));return !!(dp&&dp.published&&(!dp.date||dp.date<=today))}
 function dailyPostHero(force=false){
  const dp=(typeof N==="function"&&NEXT[tenantId])?dailyPostData():null;if(!dp)return "";
  if(!force&&!dailyPostVisible(dp))return "";
- const it=dailyPostItem(dp);if(!it)return "";
- const img=dp.image||it.img;
+ const it=dailyPostItem(dp);
+ const img=typeof dp.image==="string"?dp.image.trim():"";
+ /* Only the photo the owner uploaded for Daily Post may appear. A deleted/empty
+    image must stay empty — never fall back to the dish photo, coffee, or any
+    other automatic image (Hossam, 2026-12-23). */
+ if(!img){
+  if(!force)return "";
+  return `<section class="daily-hero daily-hero-no-photo" aria-label="${esc(xx(DAILY_HEADLINES[dp.headline]||"itemOfDay"))}">
+   <div class="daily-hero-empty"><span>${esc(upText("noPhoto"))}</span></div>
+   <div class="daily-hero-body"><h4>${esc(it?it.name[lang]:xx("posts"))}</h4>${loc(dp.caption)?`<p>${esc(loc(dp.caption))}</p>`:""}</div></section>`;
+ }
+ if(!it)return force?`<section class="daily-hero daily-hero-no-photo"><div class="daily-hero-empty"><span>${esc(upText("noPhoto"))}</span></div></section>`:"";
  return `<section class="daily-hero" aria-label="${esc(xx(DAILY_HEADLINES[dp.headline]||"itemOfDay"))}">
-  <div class="daily-hero-img"><img src="${esc(assetSrc(img))}" alt="${esc(it.name[lang])}"><span class="daily-hero-badge">★ ${esc(xx(DAILY_HEADLINES[dp.headline]||"itemOfDay"))}</span></div>
+  <div class="daily-hero-img"><img src="${esc(assetSrc(img,""))}" alt="${esc(it.name[lang])}"><span class="daily-hero-badge">★ ${esc(xx(DAILY_HEADLINES[dp.headline]||"itemOfDay"))}</span></div>
   <div class="daily-hero-body"><h4>${esc(it.name[lang])}</h4>${loc(dp.caption)?`<p>${esc(loc(dp.caption))}</p>`:`<p>${esc(it.desc[lang])}</p>`}
   <div class="daily-hero-meta"><span class="daily-hero-price">${cur(it.price)}</span>${it.available?"":`<span class="pill red">${tt("soldOut")}</span>`}</div>
   <div class="row-actions"><button class="btn ghost" onclick="itemDetail('${it.id}')">${xx("viewDish")}</button><button class="btn" ${it.available?"":"disabled style='opacity:.5'"} onclick="itemDetail('${it.id}')">${xx("addDish")}</button></div></div></section>`;
@@ -11010,7 +11027,7 @@ function renderDailyPostView(){
   <article class="card"><h3>${xx("guestPreview")}</h3><p class="muted">${xx("dailyCopy")}</p>${dailyPostHero(true)}
    <p class="muted daily-preview-note">${status} · ${fmtDate(dp.date||"2026-12-20")}${it?" · "+esc(it.name[lang]):""}</p></article>
  </div>
- ${history.length?`<article class="card" style="margin-top:18px"><h3>${xx("previousPosts")}</h3><div class="grid media-portrait-grid">${history.map(post=>`<article class="card media-card media-portrait"><img src="${esc(assetSrc(post.image))}" alt=""><div class="media-body"><span class="pill ${post.status==="posted"?"green":"amber"}">${xx(post.status)} · ${esc(post.channel||"")}</span><h4>${fmtDate(post.date)} · ${esc(post.time||"")}</h4><p class="muted">${esc(loc(post.caption))}</p><div class="row-actions"><button class="btn small" onclick="usePostToday('${post.id}')">${xx("useToday")}</button><button class="icon-btn danger" onclick="deletePost('${post.id}')">${xx("del")}</button></div></div></article>`).join("")}</div></article>`:""}`;
+ ${history.length?`<article class="card" style="margin-top:18px"><h3>${xx("previousPosts")}</h3><div class="grid media-portrait-grid">${history.map(post=>`<article class="card media-card media-portrait">${post.image?`<img src="${esc(assetSrc(post.image,""))}" alt="">`:`<div class="daily-hero-empty"><span>${esc(upText("noPhoto"))}</span></div>`}<div class="media-body"><span class="pill ${post.status==="posted"?"green":"amber"}">${xx(post.status)} · ${esc(post.channel||"")}</span><h4>${fmtDate(post.date)} · ${esc(post.time||"")}</h4><p class="muted">${esc(loc(post.caption))}</p><div class="row-actions"><button class="btn small" onclick="usePostToday('${post.id}')">${xx("useToday")}</button><button class="icon-btn danger" onclick="deletePost('${post.id}')">${xx("del")}</button></div></div></article>`).join("")}</div></article>`:""}`;
 }
 function bindDailyPostForm(){
  const f=$("#dailyPostForm");if(!f||f.dataset.bound)return;f.dataset.bound="1";
@@ -14131,7 +14148,7 @@ document.addEventListener("change",e=>{
  }
 },true);
 window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
-window.FC_BUILD="2026-12-23-order-keys-fix-1";
+window.FC_BUILD="2026-12-23-daily-post-empty-1";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
