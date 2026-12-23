@@ -1755,6 +1755,15 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
 /* Orders keys audit fix (2026-12-23) — final override */
 .order-card .order-actions>.btn,.order-card .order-actions>.icon-btn{min-width:0!important;width:100%;max-width:100%}
 @media(max-width:1500px){.order-card .order-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* Dish modal X fix (2026-12-23): generic .icon-btn position:relative was
+   overriding .meal-window-close absolute, dropping X to clipped corner. */
+.meal-window .meal-window-close{position:absolute!important;top:14px;inset-inline-end:14px;z-index:5;width:42px;height:42px;min-width:42px;min-height:42px;max-height:42px;padding:0;display:grid;place-items:center;border-radius:50%}
+.meal-window .meal-window-close::after{display:none}
+.overlay .modal{max-width:100%}
+.modal img,.drawer img{max-width:100%}
+.meal-window-media img{height:100%;min-height:100%;display:block}
+.sidebar-toggle{overflow:hidden}
+.sidebar-toggle::after{inset:0}
 </style>
 </head>
 <body>
