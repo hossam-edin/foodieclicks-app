@@ -12,7 +12,7 @@ const tick=()=>new Promise(r=>setTimeout(r,60));
 (async()=>{
   // non-admin on E-Menu stays locked
   T.tenantId='crispy';T.NEXT.crispy.subscription.planId='emenu';
-  assert.strictEqual(T.planAllows('orders'),false,'emenu orders locked for owner');
+  assert.strictEqual(T.planAllows('orders'),true,'live orders always open (2026-12-23)');assert.strictEqual(T.planAllows('accounting'),false,'emenu accounting locked for owner');
   assert.strictEqual(T.canAccessPlatformAdmin(),false,'owner is not platform admin');
   // sign in as platform admin with no restaurant
   w.fcAuthMode('signin');
