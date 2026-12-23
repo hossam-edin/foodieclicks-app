@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta charset="utf-8"><script>try{if(localStorage.getItem("foodieclicks-supabase-session-v1")&&!new URLSearchParams(location.search).get("menu"))document.documentElement.classList.add("fc-has-session")}catch(e){}</script>
+<style>html.fc-has-session #login{display:none!important}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://tipjdwrkxhmbydqtpyeu.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Foodieclicks App</title><meta name="fc-build" content="2026-12-22-full-backend-1">
 <script>
 /* Safe storage: in opaque-origin frames (srcdoc / sandboxed panel previews)
@@ -11484,14 +11486,20 @@ function applyRealIdentity(){
  const mobileLabel=$id("mobileTenantLabel");if(mobileLabel)mobileLabel.textContent=tx("restaurant");
  const logoutBtn=$id("fcLogoutBtn");if(logoutBtn)logoutBtn.textContent=tx("logout");
 }
+let enteredRestaurantId=null;
 function enterApp(){
  if(activeMembership)activateRealWorkspace(activeMembership);
  const login=$id("login"),app=$id("app"),video=$id("loginPizzaVideo");
  if(video)video.pause();if(login)login.style.display="none";if(app)app.style.display="block";
+ const rid=activeMembership&&activeMembership.restaurant&&activeMembership.restaurant.id;
+ /* Cached context enters first, fresh context seconds later: entering the
+    same restaurant again must not re-render/fade the dashboard. */
+ if(rid&&enteredRestaurantId===rid){applyRealIdentity();return}
+ enteredRestaurantId=rid||null;
  if(typeof view!=="undefined")view="dashboard";
+ applyRealIdentity();
  if(typeof render==="function")render();
  applyRealIdentity();
- if(typeof render==="function")render();applyRealIdentity();
  window.scrollTo(0,0);
 }
 async function acceptPendingInvite(){
@@ -11533,7 +11541,7 @@ function startRealOnboarding(){
   store().setItem("foodieclicks-prototype-onboarding-done:"+tenantId,"0");
   if(!store().getItem("foodieclicks-prototype-onboarding-draft:"+tenantId))store().setItem("foodieclicks-prototype-onboarding-draft:"+tenantId,JSON.stringify(blankDraft()));
  }catch(e){}
- const login=$id("login");if(login)login.style.display="";
+ document.documentElement.classList.remove("fc-has-session");const login=$id("login");if(login)login.style.display="";
  if(typeof window.enterDemo==="function")window.enterDemo();
 }
 async function uploadProfileImage(restaurantId,kind,dataUrl){
@@ -11629,7 +11637,7 @@ window.fcAuthSubmit=async function(event){
 };
 window.fcEnterDemo=function(event){
  if(event)event.preventDefault();
- saveSession(null);context=null;activeMembership=null;realPendingOnboarding=false;leaveRealWorkspace();
+ saveSession(null);context=null;activeMembership=null;enteredRestaurantId=null;realPendingOnboarding=false;leaveRealWorkspace();
  const label=document.querySelector('[data-i18n="activeRestaurant"]');if(label)label.textContent=tx("demoRestaurant");
  const foot=document.querySelector(".side-foot");if(foot)foot.textContent=tx("demoFoot");
  const sel=$id("tenantSelect");if(sel)sel.disabled=false;
@@ -11640,8 +11648,8 @@ window.fcLogout=async function(){
  if(session&&typeof confirm==="function"&&
     !confirm(L("Log out of Foodieclicks?","تسجيل الخروج من فودي كليكس؟")))return false;
  try{if(session)await api("/auth/v1/logout",{method:"POST",body:"{}"})}catch(e){}
- saveSession(null);context=null;activeMembership=null;realPendingOnboarding=false;createdRestaurantId=null;leaveRealWorkspace();
- const app=$id("app"),login=$id("login");if(app)app.style.display="none";if(login)login.style.display="";
+ saveSession(null);context=null;activeMembership=null;enteredRestaurantId=null;realPendingOnboarding=false;createdRestaurantId=null;leaveRealWorkspace();
+ document.documentElement.classList.remove("fc-has-session");const app=$id("app"),login=$id("login");if(app)app.style.display="none";if(login)login.style.display="";
  const video=$id("loginPizzaVideo");if(video&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))(video.play()||Promise.resolve()).catch(()=>{});
  mode="signin";setStatus("");renderAuth();window.scrollTo(0,0);
  return true;
@@ -11687,16 +11695,16 @@ async function init(){
   else setStatus(ar()?"جارٍ استعادة جلستك…":"Restoring your session…");
   try{await bootContext()}
   catch(e){
-   if(!session){renderAuth()} /* dead refresh token already cleared it */
+   if(!session){document.documentElement.classList.remove("fc-has-session");renderAuth()} /* dead refresh token already cleared it */
    else if(!activeMembership){
     /* Signed in but context unreachable (offline/server): stay signed in,
        keep the stored session, and let them retry — never bounce to a
        logged-out state or a demo tenant. */
-    setStatus(tx("network"),"error");renderAuth();
+    document.documentElement.classList.remove("fc-has-session");setStatus(tx("network"),"error");renderAuth();
    }
    /* else: already inside their real workspace from cache; stay there. */
   }
- }else if(recovery){mode="signin";renderAuth()}
+ }else if(recovery){document.documentElement.classList.remove("fc-has-session");mode="signin";renderAuth()}
 }
 
 /* Keep real identity after every shell re-render (demo tenant list must not
@@ -11716,7 +11724,7 @@ document.addEventListener("change",e=>{
   if(m){activeMembership=m;applyRealIdentity();if(typeof render==="function")render()}
  }
 },true);
-window.FC_BUILD="2026-12-22-full-backend-1";
+window.FC_BUILD="2026-12-23-session-loop-fix-1";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -11724,8 +11732,13 @@ window.FC_BUILD="2026-12-22-full-backend-1";
  if(new URLSearchParams(location.search).get("menu"))return;
  fetch("version.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{
   if(!v||!v.build||v.build===window.FC_BUILD)return;
-  if(sessionStorage.getItem("fc-build-reload")===v.build)return;
-  sessionStorage.setItem("fc-build-reload",v.build);
+  /* Loop-proof: never reload twice for the same build, even if
+     sessionStorage was cleared or the CDN still serves the old copy. */
+  if(new URLSearchParams(location.search).get("v")===v.build)return;
+  try{
+   if(localStorage.getItem("fc-build-reload")===v.build)return;
+   localStorage.setItem("fc-build-reload",v.build);
+  }catch(e){return}
   const u=new URL(location.href);u.searchParams.set("v",v.build);location.replace(u.toString());
  }).catch(()=>{});
 }catch(e){}})();
@@ -12204,7 +12217,7 @@ const L=(en,arText)=>ar()?arText:en;
 const clone=v=>JSON.parse(JSON.stringify(v==null?null:v));
 const todayLocal=()=>{const d=new Date();return d.getFullYear()+"-"+
   String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-let realRestaurantId=null,opsLoaded=false,opsLoading=false;
+let realRestaurantId=null,opsLoaded=false,opsLoading=false,opsAttemptAt=0;
 let baseline=null,syncTimer=null,syncing=false,syncQueued=false;
 let summary=null,permissions=null,pendingCorrection=null;
 
@@ -12307,6 +12320,8 @@ function setFoot(){
 async function loadOpsReal(m){
  if(!m||!m.restaurant||opsLoading)return;
  if(opsLoaded&&realRestaurantId===m.restaurant.id)return;
+ if(Date.now()-opsAttemptAt<10000)return; /* no 1s retry/render hammering */
+ opsAttemptAt=Date.now();
  opsLoading=true;realRestaurantId=m.restaurant.id;
  try{
   const data=await rpc("get_inventory_accounting",
@@ -12695,7 +12710,7 @@ const SB_KEY="sb_publishable_Ts9iepcbjL-AYdkrCyBw5A_zgTLf90u";
 const ar=()=>typeof lang!=="undefined"&&lang==="ar";
 const L=(en,arText)=>ar()?arText:en;
 const clone=v=>JSON.parse(JSON.stringify(v==null?null:v));
-let realRestaurantId=null,hrLoaded=false,wsLoaded=false,loading=false;
+let realRestaurantId=null,hrLoaded=false,wsLoaded=false,loading=false,wsAttemptAt=0;
 let hrBaseline=null,nextBaseline=null,syncTimer=null,syncing=false,syncQueued=false;
 
 const membership=()=>window.FC_AUTH&&FC_AUTH.session&&FC_AUTH.membership;
@@ -12843,7 +12858,9 @@ function setFoot(){
 }
 async function loadReal(m){
  if(!m||!m.restaurant||loading)return;
- if((hrLoaded||wsLoaded)&&realRestaurantId===m.restaurant.id)return;
+ if((hrLoaded&&wsLoaded)&&realRestaurantId===m.restaurant.id)return;
+ if(Date.now()-wsAttemptAt<10000)return;
+ wsAttemptAt=Date.now();
  loading=true;realRestaurantId=m.restaurant.id;
  const rid=realRestaurantId;
  try{
@@ -12852,11 +12869,12 @@ async function loadReal(m){
     rpc("get_workspace",{p_restaurant_id:rid})]);
   if(typeof FC_AUTH.ensureRealWorkspace==="function")
     tenantId=FC_AUTH.ensureRealWorkspace(m);
+  const wasLoaded=hrLoaded&&wsLoaded;
   if(hr.status==="fulfilled"){applyHr(hr.value);hrLoaded=true}
   else hrLoaded=false;
   if(ws.status==="fulfilled"){applyWorkspace(ws.value);wsLoaded=true}
   else wsLoaded=false;
-  if((hrLoaded||wsLoaded)&&document.getElementById("app")&&
+  if(!wasLoaded&&(hrLoaded||wsLoaded)&&document.getElementById("app")&&
      document.getElementById("app").style.display==="block")render();
   setFoot();
  }finally{loading=false}
