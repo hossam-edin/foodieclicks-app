@@ -233,6 +233,7 @@ aside{padding:22px 16px}
 .tenant-box{padding:14px;border-radius:16px}
 .tenant-box label{font-weight:700;letter-spacing:.12em}
 .tenant-box select{min-height:42px;border-radius:12px;padding:10px 12px;font-weight:650}
+.tenant-box select.tenant-single{appearance:none;-webkit-appearance:none;background-image:none;pointer-events:none;cursor:default;opacity:1}
 .isolation{font-size:12px;line-height:1.65}
 .isolation b{font-weight:650}
 nav{gap:4px}
@@ -7792,7 +7793,7 @@ function fcSeenOrdersKey(){try{return "fc-seen-orders:"+(typeof realRestaurantId
 function fcSeenOrderIds(){try{return new Set(JSON.parse(localStorage.getItem(fcSeenOrdersKey())||"[]"))}catch(e){return new Set()}}
 function fcUnseenOrderCount(){try{const seen=fcSeenOrderIds();return (R().orders||[]).filter(o=>(o.state==="pending"||(o.state===undefined&&o.status===0))&&!seen.has(String(o._uuid||o.id))).length}catch(e){return 0}}
 function fcMarkOrdersSeen(){try{const seen=fcSeenOrderIds();(R().orders||[]).forEach(o=>seen.add(String(o._uuid||o.id)));localStorage.setItem(fcSeenOrdersKey(),JSON.stringify([...seen].slice(-500)))}catch(e){}document.title="Foodieclicks"}
-function renderShell(){if(view==="orders")fcMarkOrdersSeen();const __unseen=fcUnseenOrderCount();if(view!=="orders")document.title=(__unseen?"("+__unseen+") ":"")+"Foodieclicks";const sel=$("#tenantSelect");sel.innerHTML=Object.values(DATA).map(r=>`<option value="${r.id}" ${r.id===tenantId?"selected":""}>${r.name[lang]}</option>`).join("");
+function renderShell(){if(view==="orders")fcMarkOrdersSeen();const __unseen=fcUnseenOrderCount();if(view!=="orders")document.title=(__unseen?"("+__unseen+") ":"")+"Foodieclicks";const sel=$("#tenantSelect");const __tenants=Object.values(DATA);sel.innerHTML=__tenants.map(r=>`<option value="${r.id}" ${r.id===tenantId?"selected":""}>${r.name[lang]}</option>`).join("");sel.classList.toggle("tenant-single",__tenants.length<2);sel.disabled=__tenants.length<2;sel.setAttribute("aria-disabled",__tenants.length<2?"true":"false");
 $("#isolationText").innerHTML=`<b>${t("isolated")}:</b> ${R().slug}<br>${t("onlyData")}`;
 $("#mainNav").innerHTML=NAV.map(([id,ico])=>{const locked=typeof planAllows==="function"&&!planAllows(id);return `<button class="${view===id?"active":""}${id==="qrCode"?" nav-qr":""}" data-view="${id}" title="${t(id)}${locked?(lang==="ar"?" (مقفل)":" (locked)"):""}" aria-label="${t(id)}${locked?(lang==="ar"?" (مقفل)":" (locked)"):""}"><span class="ico" aria-hidden="true">${ico}${locked?'<span class="nav-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="10.5" width="12" height="9" rx="2"/><path d="M9 10.5V8a3 3 0 0 1 6 0v2.5"/></svg></span>':""}</span><span class="nav-label">${t(id)}</span>${id==="orders"&&__unseen?`<span class="nav-badge" aria-label="${__unseen}">${__unseen}</span>`:""}</button>`}).join("");
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{if(typeof planAllows==="function"&&!planAllows(b.dataset.view)){view="plans";if(typeof plansTab!=="undefined")plansTab="plans";render();toast(lang==="ar"?"هذه الميزة غير مشمولة في الباقة الحالية.":"This feature is not included in the current plan.");return}view=b.dataset.view;accordionResetPending=true;if(view==="ai"&&typeof aiOpenSection!=="undefined")aiOpenSection=null;if(view==="profile"&&typeof profileOpenStep!=="undefined")profileOpenStep=null;render()});
@@ -12579,7 +12580,7 @@ trashRecord=function(id){const r=O().records.find(x=>x.id===id);if(r&&r.purchase
    document.getElementById('mobileTenantLabel').textContent=t('activeRestaurant');
    const sel=document.getElementById('mobileTenantSelect');
    sel.setAttribute('aria-label',t('activeRestaurant'));
-   sel.innerHTML=Object.values(DATA).map(r=>'<option value="'+r.id+'" '+(r.id===tenantId?'selected':'')+'>'+r.name[lang]+'</option>').join('');
+   const __tenants=Object.values(DATA);sel.innerHTML=__tenants.map(r=>'<option value="'+r.id+'" '+(r.id===tenantId?'selected':'')+'>'+r.name[lang]+'</option>').join('');sel.classList.toggle('tenant-single',__tenants.length<2);sel.disabled=__tenants.length<2;
    sel.onchange=()=>{const main=document.getElementById('tenantSelect');main.value=sel.value;main.dispatchEvent(new Event('change',{bubbles:true}));renderMobileNav()};
    document.getElementById('mobileIsolation').innerHTML='<b>'+t('isolated')+':</b> '+R().slug+'<br>'+t('onlyData');
    document.getElementById('mobileDrawerNav').innerHTML=NAV.map(([id,ico])=>{
@@ -14305,7 +14306,7 @@ function applyRealIdentity(){
  [$id("tenantSelect"),$id("mobileTenantSelect")].forEach(sel=>{
   if(!sel)return;sel.innerHTML="";
   memberships.forEach(m=>{const mr=m.restaurant||{},opt=document.createElement("option");opt.value=ensureRealWorkspace(m);opt.textContent=ar()?(mr.name_ar||mr.name||nameAr):(mr.name||nameEn);opt.selected=m===activeMembership;sel.appendChild(opt)});
-  sel.disabled=memberships.length<2;
+  sel.disabled=memberships.length<2;sel.classList.toggle("tenant-single",memberships.length<2);
  });
  const mobileLabel=$id("mobileTenantLabel");if(mobileLabel)mobileLabel.textContent=tx("restaurant");
  const logoutBtn=$id("fcLogoutBtn");if(logoutBtn)logoutBtn.textContent=tx("logout");
@@ -14467,7 +14468,7 @@ window.fcEnterDemo=function(event){
  saveSession(null);context=null;activeMembership=null;enteredRestaurantId=null;realPendingOnboarding=false;leaveRealWorkspace();
  const label=document.querySelector('[data-i18n="activeRestaurant"]');if(label)label.textContent=tx("demoRestaurant");
  const foot=document.querySelector(".side-foot");if(foot)foot.textContent=tx("demoFoot");
- const sel=$id("tenantSelect");if(sel)sel.disabled=false;
+ const sel=$id("tenantSelect");if(sel){const __n=Object.keys(DATA).length;sel.disabled=__n<2;sel.classList.toggle("tenant-single",__n<2)}
  if(typeof window.enterDemo==="function")return window.enterDemo(event);
  return false;
 };
@@ -14553,7 +14554,7 @@ document.addEventListener("change",e=>{
  }
 },true);
 window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
-window.FC_BUILD="2026-12-24-navy-shade";
+window.FC_BUILD="2026-12-24-single-restaurant";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
