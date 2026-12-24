@@ -562,7 +562,7 @@ console.log(JSON.stringify({{netSales:pc.netSales,foodCost:pc.food,labourCost:pc
         "repay_advance", "restore_accounting_record", "restore_employee",
         "restore_stock_item", "reveal_employee_identity",
         "revoke_staff_invite", "save_ai_library", "save_ai_settings",
-        "save_daily_post", "save_ops_settings", "save_profile",
+        "save_daily_post", "save_menu_theme", "save_ops_settings", "save_profile",
         "save_restaurant_settings", "set_membership_access",
         "set_subscription", "settle_supplier_record",
         "shares_restaurant_with", "storage_restaurant_id", "sync_menu",
