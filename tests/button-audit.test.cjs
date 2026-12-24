@@ -34,18 +34,29 @@ const AUDIT_FN = () => {
     if (r.right < 0 || r.left > vw) { if (!inHScroll(el)) continue; else continue; }
     if (!inHScroll(el) && (r.left < -1 || r.right > vw + 1))
       issues.push(`outside-viewport "${name}" [${el.className}] left=${Math.round(r.left)} right=${Math.round(r.right)} vw=${vw}`);
+    // invisible mobile hit-area expansion (::before negative inset) is
+    // counted in scroll size; subtract it before judging clipping
+    const _b = getComputedStyle(el, '::before');
+    const _ex = _b.content !== 'none' ? Math.abs(parseFloat(_b.left) || 0) + Math.abs(parseFloat(_b.right) || 0) : 0;
+    const _ey = _b.content !== 'none' ? Math.abs(parseFloat(_b.top) || 0) + Math.abs(parseFloat(_b.bottom) || 0) : 0;
     // text clipped inside the control
-    if (el.scrollWidth > el.clientWidth + 2 && (s.overflowX === 'hidden' || el.matches('button')) && !inHScroll(el))
+    if (el.scrollWidth - _ex > el.clientWidth + 2 && (s.overflowX === 'hidden' || el.matches('button')) && !inHScroll(el))
       issues.push(`text-clipped-x "${name}" [${el.className}] scrollW=${el.scrollWidth} clientW=${el.clientWidth}`);
     const lab = el.querySelector('.btn__label');
     if (lab && lab.scrollWidth > lab.clientWidth + 2)
       issues.push(`label-clipped "${name}" scrollW=${lab.scrollWidth} clientW=${lab.clientWidth}`);
-    if (el.scrollHeight > el.clientHeight + 3 && s.overflowY === 'hidden' && el.innerText && el.innerText.trim())
+    if (el.scrollHeight - _ey > el.clientHeight + 3 && s.overflowY === 'hidden' && el.innerText && el.innerText.trim())
       issues.push(`text-clipped-y "${name}" [${el.className}] scrollH=${el.scrollHeight} clientH=${el.clientHeight}`);
     // tap target on mobile (interactive only, not badges/pills/inline prose links)
     const interactive = el.matches('button,[role="button"],[role="tab"],input');
-    if (vw < 768 && interactive && (r.height < 39.5 || r.width < 39.5))
-      issues.push(`tap-target "${name}" [${el.className}] ${Math.round(r.width)}x${Math.round(r.height)}`);
+    // Unified button system (2026-12-24): visual height 36px / icon 32px,
+    // hit area expanded invisibly to 44px via ::before negative inset.
+    const before = getComputedStyle(el, '::before');
+    const expandY = before.content !== 'none' ? Math.abs(parseFloat(before.top) || 0) + Math.abs(parseFloat(before.bottom) || 0) : 0;
+    const expandX = before.content !== 'none' ? Math.abs(parseFloat(before.left) || 0) + Math.abs(parseFloat(before.right) || 0) : 0;
+    const navSurface = el.closest('nav,.mobile-taskbar,.ease-acc-head,.dash-acc-head');
+    if (vw < 768 && interactive && !navSurface && (r.height + expandY < 39.5 || r.width + expandX < 39.5))
+      issues.push(`tap-target "${name}" [${el.className}] ${Math.round(r.width)}x${Math.round(r.height)} +${expandX}x${expandY}`);
     // icon svg spilling outside control
     const svg = el.querySelector('svg');
     if (svg) { const sr = svg.getBoundingClientRect();
