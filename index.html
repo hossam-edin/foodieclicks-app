@@ -2059,6 +2059,57 @@ html[data-theme] .fc-menu-theme .pill.green{background:#e5f6ec;color:#14653c}
 html[data-theme] .fc-menu-theme .daily-hero{background:var(--mt-surface);border-color:var(--mt-line);color:var(--mt-text)}
 html[data-theme] .fc-menu-theme .daily-hero-body p{color:var(--mt-muted)}
 html[data-theme] .fc-menu-theme .daily-hero-price{color:var(--mt-text)}
+/* Night mode is separate from the menu theme (Hossam, 2026-12-24): when
+   night mode is on, the WHOLE app is night — guest menu, public menu and
+   phone mockup included, never a white island. The chosen menu theme
+   still supplies the brand colours, rendered as its dark variant
+   (--mtd-*, derived in FC_MENU_THEMES.style): dark tinted ground, light
+   text, accent kept. Turning night mode off returns the theme as chosen. */
+html[data-theme="dark"] .fc-menu-theme{--ink:var(--mtd-text);--mut:var(--mtd-muted);--card:var(--mtd-surface);--line:var(--mtd-line);background:var(--mtd-bg)!important;color:var(--mtd-text)}
+html[data-theme="dark"] .fc-menu-theme .guest-cat{background:var(--mtd-bg)!important}
+html[data-theme="dark"] .fc-menu-theme .guest-cat .chip{background-color:var(--mtd-surface)!important;color:var(--mtd-text)!important;border-color:var(--mtd-line)!important}
+html[data-theme="dark"] .fc-menu-theme .guest-cat .chip.active{background-color:var(--mtd-accent)!important;color:var(--mtd-on-accent)!important;border-color:var(--mtd-accent)!important}
+html[data-theme="dark"] .fc-menu-theme .eyebrow,html[data-theme="dark"] .fc-menu-theme .see-more{color:var(--mtd-accent-ink)!important}
+html[data-theme="dark"] .fc-menu-theme .mini-dish h4,html[data-theme="dark"] .fc-menu-theme h3{color:var(--mtd-text)}
+html[data-theme="dark"] .fc-menu-theme .mini-dish p{color:var(--mtd-muted)}
+html[data-theme="dark"] .fc-menu-theme .mini-dish{border-bottom-color:var(--mtd-line)}
+html[data-theme="dark"] .fc-menu-theme .add{background:var(--mtd-accent)!important;color:var(--mtd-on-accent)!important}
+html[data-theme="dark"] .fc-menu-theme .cartbar{background:var(--mtd-primary)!important;color:var(--mtd-on-primary)!important}
+html[data-theme="dark"] .fc-menu-theme .cartbar .btn{background:var(--mtd-accent)!important;color:var(--mtd-on-accent)!important}
+html[data-theme="dark"] .fc-menu-theme .guest-logo-inner{background:var(--mtd-primary)!important;color:var(--mtd-on-primary)!important}
+html[data-theme="dark"] .fc-menu-theme .guest-logo-halo{background:var(--mtd-accent)!important}
+html[data-theme="dark"] .fc-menu-theme .daily-hero{background:var(--mtd-surface);border-color:var(--mtd-line);color:var(--mtd-text)}
+html[data-theme="dark"] .fc-menu-theme .daily-hero-body p{color:var(--mtd-muted)}
+html[data-theme="dark"] .fc-menu-theme .daily-hero-price{color:var(--mtd-text)}
+html[data-theme="dark"] .fc-menu-theme .pill.amber{background:rgba(245,166,0,.20);color:#ffd98a}
+html[data-theme="dark"] .fc-menu-theme .pill.red{background:rgba(214,69,69,.22);color:#ffb1b1}
+html[data-theme="dark"] .fc-menu-theme .pill.green{background:rgba(47,158,99,.22);color:#7fe3ae}
+html[data-theme="dark"] .theme-preview .tp-chip{background:var(--mtd-surface)!important;color:var(--mtd-text)!important;border:1px solid var(--mtd-line)}
+html[data-theme="dark"] .theme-preview .tp-chip:first-of-type{background:var(--mtd-accent)!important;color:var(--mtd-on-accent)!important}
+html[data-theme="dark"] .theme-preview .tp-btn{background:var(--mtd-accent)!important;color:var(--mtd-on-accent)!important}
+html[data-theme="dark"] .theme-swatch{background:#101e31;color:#f2f6fb;border-color:rgba(169,186,202,.25)}
+/* Mockup category header stays pinned while scrolling inside the phone
+   (Hossam, 2026-12-24), like the guest route. top:0 of the phone's own
+   scroll area; solid themed ground so dishes never show through. */
+.phone .guest-cat{position:sticky;top:0;z-index:6;box-shadow:0 10px 22px rgba(10,17,28,.10)}
+@media(max-width:760px){.phone .guest-cat{top:64px}}
+/* late, after button system: cartbar key keeps accent fill in both modes */
+.fc-menu-theme .cartbar .btn{background:var(--mt-accent)!important;color:var(--mt-on-accent)!important}
+html[data-theme="dark"] .fc-menu-theme .cartbar .btn{background:var(--mtd-accent)!important;color:var(--mtd-on-accent)!important}
+html[data-theme="dark"] .theme-preview p{color:var(--mtd-muted)!important}
+/* Category strip swipe + solid sticky header (Hossam, 2026-12-24):
+   ancestors up to the scroll container must also allow pan-x, or the
+   browser intersects touch-action down to pan-y and the finger cannot
+   drag the chips sideways. Header ground is always solid (theme /
+   night variants above) so dishes slide under a plain bar, never
+   through a transparent strip. */
+.content,.phone-scroll,.phone-body,.public-layout,.guest-clean{touch-action:pan-x pan-y}
+.guest-cat{cursor:grab}
+.guest-cat.fc-dragging{cursor:grabbing;scroll-behavior:auto}
+.guest-cat.fc-dragging .chip{pointer-events:none}
+.phone .guest-cat,.guest-clean .guest-cat{isolation:isolate}
+/* pinned header covers the mockup island, never chips under it */
+.phone .guest-cat{z-index:9}
 </style>
 </head>
 <body>
@@ -10304,7 +10355,10 @@ function cartLines(){return CARTS[tenantId]}
 function cartCount(){return cartLines().reduce((s,l)=>s+l.qty,0)}
 function guestItem(it){return `<div class="mini-dish clickable-meal" role="button" tabindex="0" aria-label="${esc(it.name[lang])} — ${tt("seeMore")}" onclick="itemDetail('${it.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();itemDetail('${it.id}')}"><img src="${assetSrc(it.img)}" alt="${esc(it.name[lang])}"><div><h4>${esc(it.name[lang])} ${it.featured?`<span class="pill amber">${tt("featured")}</span>`:""}</h4><p>${esc(it.desc[lang])}<br><b style="color:var(--ink)">${cur(it.price)}</b> · ⏱ ${it.prep} ${tt("minutes")}</p><span class="see-more">${tt("seeMore")}</span></div><button type="button" class="add" aria-label="${tt("addToCart")}: ${esc(it.name[lang])}" onclick="event.stopPropagation();itemDetail('${it.id}')">+</button></div>`}
 function renderPublicView(){const r=R(),cats=sortedCats().filter(c=>c.active),tot=totalsFor(cartLines());
- if(window.__FC_GUEST_MODE){const guestLogo=r.logo||"";const guestInitials=String(r.name[lang]||"F").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();return `<div class="guest-clean fc-menu-theme" style="${window.FC_MENU_THEMES?FC_MENU_THEMES.style(r.settings.theme):""}"><div class="guest-hero"><img class="guest-cover" width="820" height="312" src="${assetSrc(r.hero)}" alt="${esc(r.name[lang])}"><div class="guest-identity"><div class="guest-logo-halo" aria-label="${esc(r.name[lang])} logo"><div class="guest-logo-inner">${guestLogo?`<img src="${esc(assetSrc(guestLogo))}" alt="${esc(r.name[lang])} logo">`:`<span aria-hidden="true">${esc(guestInitials)}</span>`}</div></div><h3>${esc(r.name[lang])}</h3></div></div>
+ const prof=(typeof NEXT!=="undefined"&&NEXT[tenantId]&&N().profile)||{};
+ const profLogo=(typeof isUploadedImage==="function"&&isUploadedImage(prof.logo))?prof.logo:(r.logo||"");
+ const profCover=prof.cover||r.hero;
+ if(window.__FC_GUEST_MODE){const guestLogo=profLogo;const guestInitials=String(r.name[lang]||"F").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();return `<div class="guest-clean fc-menu-theme" style="${window.FC_MENU_THEMES?FC_MENU_THEMES.style(r.settings.theme):""}"><div class="guest-hero"><img class="guest-cover" width="820" height="312" src="${assetSrc(profCover)}" alt="${esc(r.name[lang])}"><div class="guest-identity"><div class="guest-logo-halo" aria-label="${esc(r.name[lang])} logo"><div class="guest-logo-inner">${guestLogo?`<img src="${esc(assetSrc(guestLogo))}" alt="${esc(r.name[lang])} logo">`:`<span aria-hidden="true">${esc(guestInitials)}</span>`}</div></div><h3>${esc(r.name[lang])}</h3></div></div>
 ${typeof dailyPostHero==="function"?dailyPostHero():""}
 ${cats.length?`<div class="guest-cat"><button class="chip ${publicCat==="all"?"active":""}" onclick="publicCat='all';render()">${t("all")}</button>${cats.map(c=>`<button class="chip ${publicCat===c.id?"active":""}" onclick="publicCat='${c.id}';render()">${esc(c.name[lang])}</button>`).join("")}</div>`:""}
 ${cats.filter(c=>publicCat==="all"||c.id===publicCat).map(c=>`<div class="guest-cat-head">${c.image?`<img src="${esc(assetSrc(c.image))}" alt="">`:""}<span class="eyebrow">${esc(c.name[lang])}</span></div>${r.items.filter(i=>i.cat===c.id).map(it=>it.available?guestItem(it):`<div class="mini-dish sold-out"><img src="${assetSrc(it.img)}" alt="${esc(it.name[lang])}"><div><h4>${esc(it.name[lang])}</h4><p>${esc(it.desc[lang])}<br><span class="pill red">${tt("soldOut")}</span></p></div></div>`).join("")}`).join("")}
@@ -10314,8 +10368,8 @@ ${!r.settings.ordering?`<article class="card" style="margin-bottom:18px"><b>${tt
 <div class="public-layout"><article class="card fc-menu-theme" style="${window.FC_MENU_THEMES?FC_MENU_THEMES.style(r.settings.theme):""}"><div class="eyebrow">${tt("guestMenu")}</div><h3>${esc(r.name[lang])}</h3>${typeof dailyPostHero==="function"?dailyPostHero():""}
 <div class="guest-cat"><button class="chip ${publicCat==="all"?"active":""}" onclick="publicCat='all';render()">${t("all")}</button>${cats.map(c=>`<button class="chip ${publicCat===c.id?"active":""}" onclick="publicCat='${c.id}';render()">${esc(c.name[lang])}</button>`).join("")}</div>
 ${cats.filter(c=>publicCat==="all"||c.id===publicCat).map(c=>`<div class="guest-cat-head">${c.image?`<img src="${esc(assetSrc(c.image))}" alt="">`:""}<span class="eyebrow">${esc(c.name[lang])}</span></div>${r.items.filter(i=>i.cat===c.id).map(it=>it.available?guestItem(it):`<div class="mini-dish clickable-meal sold-out" role="button" tabindex="0" aria-label="${esc(it.name[lang])} — ${tt("seeMore")}" onclick="itemDetail('${it.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();itemDetail('${it.id}')}"><img src="${assetSrc(it.img)}" alt="${esc(it.name[lang])}"><div><h4>${esc(it.name[lang])}</h4><p>${esc(it.desc[lang])}<br><span class="pill red">${tt("soldOut")}</span></p><span class="see-more">${tt("seeMore")}</span></div></div>`).join("")}`).join("")}</article>
-<div class="phone-slot"><div class="phone phone-fixed" id="publicPhone"><span class="phone-island" aria-hidden="true"></span><span class="phone-glass" aria-hidden="true"></span><div class="phone-screen"><div class="phone-scroll"><div class="phone-hero"><img width="820" height="312" src="${assetSrc(r.hero)}" alt="${esc(r.name[lang])}"></div><div class="guest-identity"><div class="guest-logo-halo" aria-label="${esc(r.name[lang])} logo"><div class="guest-logo-inner">${r.logo?`<img src="${esc(assetSrc(r.logo))}" alt="${esc(r.name[lang])} logo">`:`<span aria-hidden="true">${esc(String(r.name[lang]||"F").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase())}</span>`}</div></div><h3>${esc(r.name[lang])}</h3></div><div class="phone-body">${typeof dailyPostHero==="function"?dailyPostHero():""}
-${cats.length?`<div class="guest-cat"><button class="chip ${publicCat==="all"?"active":""}" onclick="publicCat='all';render()">${t("all")}</button>${cats.map(c=>`<button class="chip ${publicCat===c.id?"active":""}" onclick="publicCat='${c.id}';render()">${esc(c.name[lang])}</button>`).join("")}</div>`:""}
+<div class="phone-slot"><div class="phone phone-fixed" id="publicPhone"><span class="phone-island" aria-hidden="true"></span><span class="phone-glass" aria-hidden="true"></span><div class="phone-screen fc-menu-theme" style="${window.FC_MENU_THEMES?FC_MENU_THEMES.style(r.settings.theme):""}"><div class="phone-scroll"><div class="phone-hero"><img width="820" height="312" src="${assetSrc(profCover)}" alt="${esc(r.name[lang])}"></div><div class="guest-identity"><div class="guest-logo-halo" aria-label="${esc(r.name[lang])} logo"><div class="guest-logo-inner">${profLogo?`<img src="${esc(assetSrc(profLogo))}" alt="${esc(r.name[lang])} logo">`:`<span aria-hidden="true">${esc(String(r.name[lang]||"F").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase())}</span>`}</div></div><h3>${esc(r.name[lang])}</h3></div><div class="phone-body">
+${cats.length?`<div class="guest-cat"><button class="chip ${publicCat==="all"?"active":""}" onclick="publicCat='all';render()">${t("all")}</button>${cats.map(c=>`<button class="chip ${publicCat===c.id?"active":""}" onclick="publicCat='${c.id}';render()">${esc(c.name[lang])}</button>`).join("")}</div>`:""}${typeof dailyPostHero==="function"?dailyPostHero():""}
 ${cats.filter(c=>publicCat==="all"||c.id===publicCat).map(c=>`<div class="guest-cat-head">${c.image?`<img src="${esc(assetSrc(c.image))}" alt="">`:""}<span class="eyebrow">${esc(c.name[lang])}</span></div>${r.items.filter(i=>i.cat===c.id&&i.available).map(guestItem).join("")}`).join("")}
 </div></div><div class="cartbar"><span><b>${t("cart")}</b><br><small>${cartCount()} ${t("items")}</small></span><b>${cur(tot.total)}</b><button class="btn amber small" onclick="openCart()">${tt("viewCart")}</button></div></div></div></div></div>`}
 let detailQty=1,detailItemId=null;
@@ -11650,7 +11704,7 @@ render=function(){
   $("#content").innerHTML=`<section class="view active">${h}</section>`;
   const bf=$("#brandForm");if(bf)bf.onsubmit=e=>{e.preventDefault();const f=new FormData(bf);const up=takePendingUpload("branding",N().branding.logo,N().branding.logoMeta);const snapshot=JSON.stringify(N().branding);N().branding={brandName:f.get("brandName"),font:f.get("font"),primary:f.get("primary"),accent:f.get("accent"),logo:up.value||"assets/wordmark.png",logoMeta:up.meta};if(!saveNext()){N().branding=JSON.parse(snapshot);restorePendingUpload("branding",up);return}render();photoSavedToast(up)};
   const af=$("#aiForm");if(af)af.onsubmit=e=>{e.preventDefault();askAi(new FormData(af).get("q"))};
-  const pf=$("#profileForm");if(pf)pf.onsubmit=e=>{e.preventDefault();const f=new FormData(pf);const prof=N().profile;const beforeProfile=JSON.stringify(prof);const beforeR={slug:R().slug,name:JSON.stringify(R().name),hero:R().hero,whatsapp:R().settings.whatsapp};const beforeNext=FC_STORE.getItem(nextKey(tenantId));const beforeTenant=FC_STORE.getItem(storageKey(tenantId));const now=new Date().toISOString();Object.assign(prof,{nameEn:f.get("nameEn"),nameAr:f.get("nameAr"),slug:String(f.get("slug")||"").trim().toLowerCase().replace(/^@+/,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""),phone:f.get("phone"),whatsapp:f.get("whatsapp"),email:f.get("email"),opening:f.get("opening"),closing:f.get("closing"),publicVisible:!!f.get("publicVisible"),savedAt:now});setLoc(prof,"tagline",f.get("tagline"));setLoc(prof,"description",f.get("description"));setLoc(prof,"city",f.get("city"));setLoc(prof,"address",f.get("address"));setLoc(prof,"openDays",f.get("openDays"));if(PROFILE_PENDING.logo){if(PROFILE_PENDING.logo.removed){prof.logo="assets/wordmark.png";delete prof.logoName;delete prof.logoSize;delete prof.logoSavedAt}else{prof.logo=PROFILE_PENDING.logo.dataUrl;prof.logoName=PROFILE_PENDING.logo.name;prof.logoSize=PROFILE_PENDING.logo.size;prof.logoSavedAt=now}}if(PROFILE_PENDING.cover){if(PROFILE_PENDING.cover.removed){prof.cover=profileDefaultCover();delete prof.coverName;delete prof.coverSize;delete prof.coverSavedAt}else{prof.cover=PROFILE_PENDING.cover.dataUrl;prof.coverName=PROFILE_PENDING.cover.name;prof.coverSize=PROFILE_PENDING.cover.size;prof.coverSavedAt=now}}R().slug=prof.slug;R().name={en:prof.nameEn,ar:prof.nameAr};R().hero=prof.cover;R().settings.whatsapp=prof.whatsapp;const okNext=saveNext();const okTenant=okNext?saveTenant():false;if(!okNext||!okTenant){N().profile=JSON.parse(beforeProfile);R().slug=beforeR.slug;R().name=JSON.parse(beforeR.name);R().hero=beforeR.hero;R().settings.whatsapp=beforeR.whatsapp;try{if(beforeNext===null)FC_STORE.removeItem(nextKey(tenantId));else FC_STORE.setItem(nextKey(tenantId),beforeNext);if(beforeTenant===null)FC_STORE.removeItem(storageKey(tenantId));else FC_STORE.setItem(storageKey(tenantId),beforeTenant)}catch(err){}return}delete PROFILE_PENDING.logo;delete PROFILE_PENDING.cover;PROFILE_DETAILS_DIRTY=false;PROFILE_DETAILS_DRAFT=null;if(window.FC_AUTH&&FC_AUTH.session&&FC_AUTH.membership){window.__fcProfileSavedAt=now;return}profileOpenStep=null;view="profile";render();toast(upText("finalSaved")+" · "+fmtSavedAt(now))};
+  const pf=$("#profileForm");if(pf)pf.onsubmit=e=>{e.preventDefault();const f=new FormData(pf);const prof=N().profile;const beforeProfile=JSON.stringify(prof);const beforeR={slug:R().slug,name:JSON.stringify(R().name),hero:R().hero,logo:R().logo,whatsapp:R().settings.whatsapp};const beforeNext=FC_STORE.getItem(nextKey(tenantId));const beforeTenant=FC_STORE.getItem(storageKey(tenantId));const now=new Date().toISOString();Object.assign(prof,{nameEn:f.get("nameEn"),nameAr:f.get("nameAr"),slug:String(f.get("slug")||"").trim().toLowerCase().replace(/^@+/,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""),phone:f.get("phone"),whatsapp:f.get("whatsapp"),email:f.get("email"),opening:f.get("opening"),closing:f.get("closing"),publicVisible:!!f.get("publicVisible"),savedAt:now});setLoc(prof,"tagline",f.get("tagline"));setLoc(prof,"description",f.get("description"));setLoc(prof,"city",f.get("city"));setLoc(prof,"address",f.get("address"));setLoc(prof,"openDays",f.get("openDays"));if(PROFILE_PENDING.logo){if(PROFILE_PENDING.logo.removed){prof.logo="assets/wordmark.png";delete prof.logoName;delete prof.logoSize;delete prof.logoSavedAt}else{prof.logo=PROFILE_PENDING.logo.dataUrl;prof.logoName=PROFILE_PENDING.logo.name;prof.logoSize=PROFILE_PENDING.logo.size;prof.logoSavedAt=now}}if(PROFILE_PENDING.cover){if(PROFILE_PENDING.cover.removed){prof.cover=profileDefaultCover();delete prof.coverName;delete prof.coverSize;delete prof.coverSavedAt}else{prof.cover=PROFILE_PENDING.cover.dataUrl;prof.coverName=PROFILE_PENDING.cover.name;prof.coverSize=PROFILE_PENDING.cover.size;prof.coverSavedAt=now}}R().slug=prof.slug;R().name={en:prof.nameEn,ar:prof.nameAr};R().hero=prof.cover;R().logo=isUploadedImage(prof.logo)?prof.logo:"";R().settings.whatsapp=prof.whatsapp;const okNext=saveNext();const okTenant=okNext?saveTenant():false;if(!okNext||!okTenant){N().profile=JSON.parse(beforeProfile);R().slug=beforeR.slug;R().name=JSON.parse(beforeR.name);R().hero=beforeR.hero;R().logo=beforeR.logo;R().settings.whatsapp=beforeR.whatsapp;try{if(beforeNext===null)FC_STORE.removeItem(nextKey(tenantId));else FC_STORE.setItem(nextKey(tenantId),beforeNext);if(beforeTenant===null)FC_STORE.removeItem(storageKey(tenantId));else FC_STORE.setItem(storageKey(tenantId),beforeTenant)}catch(err){}return}delete PROFILE_PENDING.logo;delete PROFILE_PENDING.cover;PROFILE_DETAILS_DIRTY=false;PROFILE_DETAILS_DRAFT=null;if(window.FC_AUTH&&FC_AUTH.session&&FC_AUTH.membership){window.__fcProfileSavedAt=now;return}profileOpenStep=null;view="profile";render();toast(upText("finalSaved")+" · "+fmtSavedAt(now))};
   const gf=$("#generalSettingsForm");if(gf)gf.onsubmit=e=>{e.preventDefault();const f=new FormData(gf);N().profile.timezone=f.get("timezone");N().profile.language=f.get("language");N().profile.notifications=!!f.get("notifications");saveNext();render();toast(xx("saved"))};
   const chat=$("#aiChat");if(chat)chat.scrollTop=chat.scrollHeight;
   if(view==="dailyPost"&&typeof bindDailyPostForm==="function")bindDailyPostForm();__renderScroll(tenantId+":"+view+":"+(view==="plans"?plansTab:view==="ai"?(aiOpenSection||"closed"):profileTab),__y);return;
@@ -14499,7 +14553,7 @@ document.addEventListener("change",e=>{
  }
 },true);
 window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
-window.FC_BUILD="2026-12-24-contrast";
+window.FC_BUILD="2026-12-24-mockup-header";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -15821,6 +15875,7 @@ function applyWorkspace(data){
   cover:p.coverPath?publicUrl(p.coverPath):"",
   savedAt:(n.profile&&n.profile.savedAt)||undefined};
  delete n.profile.logoPath;delete n.profile.coverPath;
+ if(typeof DATA!=="undefined"&&DATA[tenantId]){DATA[tenantId].logo=p.logoPath?n.profile.logo:"";if(n.profile.cover)DATA[tenantId].hero=n.profile.cover}
  n.__serverProfile=true;
  n.subscription=data.subscription||n.subscription;
  n.billingHistory=data.billingHistory||[];
@@ -16504,7 +16559,24 @@ function resolve(theme){
  if(p&&theme.id!=="custom")return derive(p.primary,p.accent);
  return derive(theme.primary,theme.accent);
 }
-function style(theme){const d=resolve(theme);return `--mt-bg:${d.bg};--mt-surface:${d.surface};--mt-primary:${d.primary};--mt-accent:${d.accent};--mt-text:${d.text};--mt-muted:${d.muted};--mt-line:${d.line};--mt-on-primary:${d.onPrimary};--mt-on-accent:${d.onAccent};--mt-accent-ink:${d.accentInk}`}
+function deriveDark(primary,accent){
+ primary=/^#[0-9a-f]{6}$/i.test(primary||"")?primary:"#262d3d";
+ accent=/^#[0-9a-f]{6}$/i.test(accent||"")?accent:"#f5a600";
+ const bg=mix(primary,"#000000",.74),surface=mix(primary,"#000000",.55);
+ const text=ensureContrast(mix(primary,"#ffffff",.93),bg,7);
+ const muted=ensureContrast(mix(primary,"#ffffff",.68),bg,4.5);
+ const btn=ensureContrast(mix(primary,"#ffffff",.22),bg,3);
+ const accentInk=ensureContrast(accent,bg,4.5);
+ return{primary:btn,accent,bg,surface,text,muted,line:mix(primary,"#ffffff",.28),
+  onPrimary:onColor(btn),onAccent:onColor(accent),accentInk};
+}
+function resolveDark(theme){
+ if(!theme)return deriveDark(PRESETS[0].primary,PRESETS[0].accent);
+ const p=PRESETS.find(x=>x.id===theme.id);
+ if(p&&theme.id!=="custom")return deriveDark(p.primary,p.accent);
+ return deriveDark(theme.primary,theme.accent);
+}
+function style(theme){const d=resolve(theme),k=resolveDark(theme);return `--mt-bg:${d.bg};--mt-surface:${d.surface};--mt-primary:${d.primary};--mt-accent:${d.accent};--mt-text:${d.text};--mt-muted:${d.muted};--mt-line:${d.line};--mt-on-primary:${d.onPrimary};--mt-on-accent:${d.onAccent};--mt-accent-ink:${d.accentInk};--mtd-bg:${k.bg};--mtd-surface:${k.surface};--mtd-primary:${k.primary};--mtd-accent:${k.accent};--mtd-text:${k.text};--mtd-muted:${k.muted};--mtd-line:${k.line};--mtd-on-primary:${k.onPrimary};--mtd-on-accent:${k.onAccent};--mtd-accent-ink:${k.accentInk}`}
 let pending=null;
 function current(){try{return (R().settings&&R().settings.theme)||{id:"navy-amber"}}catch(e){return{id:"navy-amber"}}}
 function previewHtml(theme){
@@ -16566,7 +16638,36 @@ window.fcSaveTheme=async()=>{
    if(typeof toast==="function")toast(typeof lang!=="undefined"&&lang==="ar"?"حُفظت المعاينة، ونشرها للضيوف يحتاج تحديث الخادم":"Preview saved; publishing to guests needs the server update");render();return}}
  if(typeof toast==="function")toast(typeof lang!=="undefined"&&lang==="ar"?"حُفظت ألوان القائمة ✓":"Menu colors saved ✓");
  render();};
-window.FC_MENU_THEMES={PRESETS,derive,resolve,style,sectionHtml,contrast};
+window.FC_MENU_THEMES={PRESETS,derive,deriveDark,resolve,resolveDark,style,sectionHtml,contrast};
+})();
+</script>
+<script>
+/* Drag category chips sideways with the mouse too (Hossam, 2026-12-24):
+   touch swipe is native via overflow-x + pan-x; desktop had no way to
+   reach chips cut off at the edge. Drag >6px scrolls and suppresses
+   the click so a drag never also selects a category. */
+(function(){
+ let drag=null;
+ document.addEventListener("pointerdown",e=>{
+  if(e.pointerType!=="mouse")return;
+  const bar=e.target.closest&&e.target.closest(".guest-cat");
+  if(!bar||bar.scrollWidth<=bar.clientWidth)return;
+  drag={bar,x:e.clientX,left:bar.scrollLeft,moved:false};
+ });
+ document.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x;
+  if(!drag.moved&&Math.abs(dx)<6)return;
+  drag.moved=true;drag.bar.classList.add("fc-dragging");
+  drag.bar.scrollLeft=drag.left-dx;
+ });
+ const end=()=>{if(!drag)return;const d=drag;drag=null;
+  setTimeout(()=>d.bar.classList.remove("fc-dragging"),0);
+  if(d.moved){const kill=ev=>{ev.preventDefault();ev.stopPropagation()};
+   d.bar.addEventListener("click",kill,{capture:true,once:true});
+   setTimeout(()=>d.bar.removeEventListener("click",kill,{capture:true}),350)}};
+ document.addEventListener("pointerup",end);
+ document.addEventListener("pointercancel",end);
 })();
 </script>
 </body></html>
