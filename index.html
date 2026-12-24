@@ -14377,14 +14377,15 @@ document.addEventListener("change",e=>{
  }
 },true);
 window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
-window.FC_BUILD="2026-12-24-button-system";
+window.FC_BUILD="2026-12-24-update-banner";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
 (function(){try{
  if(new URLSearchParams(location.search).get("menu"))return;
  fetch("version.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{
-  if(!v||!v.build||v.build===window.FC_BUILD)return;
+  if(!v||!v.build)return;
+  if(v.build===window.FC_BUILD){try{localStorage.removeItem("fc-build-reload");localStorage.removeItem("fc-update-dismissed")}catch(e){}const old=document.getElementById("fcUpdateBanner");if(old)old.remove();return}
   /* Loop-proof: never reload twice for the same build, even if
      sessionStorage was cleared or the CDN still serves the old copy. */
   const tried=new URLSearchParams(location.search).get("v")===v.build||
@@ -14392,14 +14393,21 @@ window.FC_BUILD="2026-12-24-button-system";
   if(tried){
    /* Still on old copy after cache-bust: ask user to reload (no loop). */
    if(document.getElementById("fcUpdateBanner"))return;
+   try{if(localStorage.getItem("fc-update-dismissed")===v.build)return}catch(e){}
    const ar=typeof lang!=="undefined"&&lang==="ar";
    const b=document.createElement("div");b.id="fcUpdateBanner";
-   b.style.cssText="position:fixed;inset-inline:12px;bottom:12px;z-index:99999;background:#262D3D;color:#fff;border:1px solid #F5A600;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:600;box-shadow:0 12px 32px rgba(0,0,0,.35)";
+   b.style.cssText="position:fixed;inset-inline:12px;bottom:12px;z-index:99999;background:#262D3D;color:#fff;border:1px solid #F5A600;border-radius:12px;padding:10px 12px;display:flex;gap:8px;font-size:14px;align-items:center;justify-content:space-between;font-weight:600;box-shadow:0 12px 32px rgba(0,0,0,.35)";
    b.innerHTML="<span>"+(ar?"توجد نسخة أحدث من التطبيق. أعد التحميل للحصول عليها.":"A newer version of the app is available. Please reload to get it.")+"</span>";
    const btn=document.createElement("button");btn.textContent=ar?"إعادة التحميل":"Reload now";
-   btn.style.cssText="background:#F5A600;color:#262D3D;border:0;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer";
-   btn.onclick=()=>{const u=new URL(location.href);u.searchParams.set("v",v.build);u.searchParams.set("t",Date.now());location.replace(u.toString())};
-   b.appendChild(btn);document.body.appendChild(b);return;
+   btn.type="button";
+   btn.style.cssText="background:#F5A600;color:#262D3D;border:0;border-radius:9px;height:36px;padding:0 14px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;flex:none";
+   btn.onclick=()=>{b.remove();const u=new URL(location.href);u.searchParams.set("v",v.build);u.searchParams.set("t",Date.now());location.replace(u.toString())};
+   const x=document.createElement("button");x.type="button";
+   x.title=ar?"إغلاق":"Dismiss";x.setAttribute("aria-label",ar?"إغلاق تنبيه التحديث":"Dismiss update notice");
+   x.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+   x.style.cssText="background:transparent;color:#fff;border:0;border-radius:8px;width:32px;height:32px;padding:0;display:grid;place-items:center;cursor:pointer;flex:none";
+   x.onclick=()=>{try{localStorage.setItem("fc-update-dismissed",v.build)}catch(e){}b.remove()};
+   b.appendChild(btn);b.appendChild(x);document.body.appendChild(b);return;
   }
   try{localStorage.setItem("fc-build-reload",v.build)}catch(e){}
   const u=new URL(location.href);u.searchParams.set("v",v.build);location.replace(u.toString());
