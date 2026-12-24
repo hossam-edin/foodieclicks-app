@@ -6,7 +6,17 @@ for(const p of MT.PRESETS){const d=MT.derive(p.primary,p.accent);
  assert(MT.contrast(d.muted,d.bg)>=4.5,p.id+' muted');
  assert(MT.contrast(d.onPrimary,d.primary)>=4.5,p.id+' onPrimary');
  assert(MT.contrast(d.onAccent,d.accent)>=4.5,p.id+' onAccent');
- assert(MT.contrast(d.accentInk,d.bg)>=4.5,p.id+' accentInk');}
+ assert(MT.contrast(d.accentInk,d.bg)>=4.5,p.id+' accentInk');
+ const k=MT.deriveDark(p.primary,p.accent);
+ assert(MT.contrast(k.text,k.bg)>=7,p.id+' dark text');
+ assert(MT.contrast(k.muted,k.bg)>=4.5,p.id+' dark muted');
+ assert(MT.contrast(k.onPrimary,k.primary)>=4.5,p.id+' dark onPrimary');
+ assert(MT.contrast(k.accentInk,k.bg)>=4.5,p.id+' dark accentInk');}
+// night navy is app navy, never black (Hossam, 2026-12-24)
+const nb=MT.deriveDark('#262d3d','#f5a600');
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const[r,g,b]=rgb(nb.bg);assert(b-r>=8&&Math.max(r,g,b)>=40,'dark bg navy not black '+nb.bg);
+const[pr,pg,pb]=rgb(nb.primary);assert(pb-pr>=8,'dark primary navy not grey '+nb.primary);
 // custom light brand colors still readable
 const c=MT.derive('#ffe08a','#bfe3ff');
 assert(MT.contrast(c.text,c.bg)>=7,'custom text');assert(MT.contrast(c.onPrimary,c.primary)>=4.5,'custom btn');

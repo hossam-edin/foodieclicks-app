@@ -14553,7 +14553,7 @@ document.addEventListener("change",e=>{
  }
 },true);
 window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
-window.FC_BUILD="2026-12-24-night-mode";
+window.FC_BUILD="2026-12-24-navy-shade";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -16562,10 +16562,15 @@ function resolve(theme){
 function deriveDark(primary,accent){
  primary=/^#[0-9a-f]{6}$/i.test(primary||"")?primary:"#262d3d";
  accent=/^#[0-9a-f]{6}$/i.test(accent||"")?accent:"#f5a600";
- const bg=mix(primary,"#000000",.74),surface=mix(primary,"#000000",.55);
+ /* Night ground is the app's navy, never black (Hossam, 2026-12-24):
+    blend the brand colour toward the app dark navy card/button tones
+    (#0f1e32 / #1b3454 / #24466e) instead of toward black, so the guest
+    menu and mockup sit in the same navy family as the rest of the app
+    while keeping each theme's tint. */
+ const bg=mix(primary,"#0f1e32",.45),surface=mix(primary,"#1b3454",.45);
  const text=ensureContrast(mix(primary,"#ffffff",.93),bg,7);
  const muted=ensureContrast(mix(primary,"#ffffff",.68),bg,4.5);
- const btn=ensureContrast(mix(primary,"#ffffff",.22),bg,3);
+ const btn=mix(primary,"#24466e",.35); /* no lighten-to-white: stays navy */
  const accentInk=ensureContrast(accent,bg,4.5);
  return{primary:btn,accent,bg,surface,text,muted,line:mix(primary,"#ffffff",.28),
   onPrimary:onColor(btn),onAccent:onColor(accent),accentInk};

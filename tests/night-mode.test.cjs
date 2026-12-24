@@ -35,6 +35,12 @@ const lum=c=>{const m=c.match(/\d+(\.\d+)?/g).map(Number);const f=v=>{v/=255;ret
   if(!m.phoneThemed)issues.push(`${tag} mockup screen not menu-themed`);
   if(mode==='dark'){
    for(const k of ['article','phone'])if(!m[k]||lum(m[k].bg)>.08)issues.push(`${tag} ${k} bg not night: ${m[k]&&m[k].bg}`);
+   // night ground is app navy, never black (Hossam, 2026-12-24): blue
+   // channel clearly above red and not crushed to near-black, and the
+   // guest preview panel matches the phone mockup exactly.
+   const rgb=c=>c.match(/\d+/g).map(Number);
+   for(const k of ['article','phone']){const[r,g,b]=rgb(m[k].bg);if(b-r<8||Math.max(r,g,b)<40)issues.push(`${tag} ${k} bg black/grey not app navy: ${m[k].bg}`)}
+   if(m.article.bg!==m.phone.bg)issues.push(`${tag} preview/mockup bg mismatch: ${m.article.bg} vs ${m.phone.bg}`);
    if(m.chip&&lum(m.chip.bg)>.15)issues.push(`${tag} chip bg not night: ${m.chip.bg}`);
    if(m.chip&&lum(m.chip.color)<.4)issues.push(`${tag} chip text not light: ${m.chip.color}`);
    if(m.dish&&lum(m.dish.color)<.4)issues.push(`${tag} dish text not light: ${m.dish.color}`);
