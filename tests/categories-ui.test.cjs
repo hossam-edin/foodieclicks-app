@@ -1,0 +1,14 @@
+const assert=require('assert');const {w,T,errors}=require('./harness.cjs');
+T.go('menu');
+const html=T.renderMenuView();
+assert(html.includes('cat-create-actions'),'standalone create actions');
+assert.strictEqual((html.match(/onclick="categoryForm\(\)"/g)||[]).length,1,'one Add category');
+assert.strictEqual((html.match(/onclick="itemForm\(\)"/g)||[]).length,1,'one global Add item');
+assert(!html.includes('addItemToCategory'),'no per-row Add item');
+assert((html.match(/cat-icon-btn/g)||[]).length>=5,'small icon buttons');
+const catHtml=html.split('class="toolbar"')[0];assert(!/>Hidden<\/button>|>Edit<\/button>|>Delete<\/button>/.test(catHtml),'no large text row buttons');
+T.itemForm();
+const sel=w.document.querySelector('#itemForm select[name="cat"]');
+assert(sel&&sel.options.length===T.R().categories.length,'category dropdown lists all categories');
+assert.deepStrictEqual(errors,[]);
+console.log('categories-ui: PASS');
