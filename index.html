@@ -1403,6 +1403,10 @@ html[data-theme="dark"] .ob-card{background:rgba(4,12,23,.86)}
 .ob-eyebrow{color:var(--amber);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
 [dir=rtl] .ob-eyebrow{letter-spacing:0}
 .ob-card h2{font-size:clamp(28px,4vw,42px);line-height:1.12;margin:10px 0}
+/* Headings focused programmatically for screen readers are not controls:
+   never draw a button-like outline around them (onboarding title, meal
+   window title). Real controls keep their focus rings. */
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus,h4[tabindex="-1"]:focus,#obTitle:focus,#mealWindowTitle:focus{outline:none!important;box-shadow:none!important}
 .ob-card h2 .amber{color:var(--amber)}
 .ob-lead{color:#d7e2ef;line-height:1.75;max-width:68ch;margin:0 0 24px}
 .ob-progress{height:8px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin:8px 0 10px}
