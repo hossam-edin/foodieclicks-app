@@ -58,8 +58,8 @@ html[data-theme="dark"] .guest-clean .guest-cat{background:#0a1424}
 /* Menu themes (2026-12-24): guest menu + phone preview only */
 .fc-menu-theme{background:var(--mt-bg)!important;color:var(--mt-text)}
 .fc-menu-theme .guest-cat{background:var(--mt-bg)!important}
-.fc-menu-theme .guest-cat .chip{background:var(--mt-surface)!important;color:var(--mt-text)!important;border:1px solid var(--mt-line)!important;box-shadow:none!important}
-.fc-menu-theme .guest-cat .chip.active{background:var(--mt-primary)!important;color:var(--mt-on-primary)!important;border-color:var(--mt-primary)!important}
+html[data-theme] .fc-menu-theme .guest-cat .chip{background:var(--mt-surface)!important;color:var(--mt-text)!important;border:1px solid var(--mt-line)!important;box-shadow:none!important}
+html[data-theme] .fc-menu-theme .guest-cat .chip.active{background:var(--mt-primary)!important;color:var(--mt-on-primary)!important;border-color:var(--mt-primary)!important}
 .fc-menu-theme .eyebrow,.fc-menu-theme .see-more{color:var(--mt-accent-ink)!important}
 .fc-menu-theme .mini-dish h4,.fc-menu-theme h3{color:var(--mt-text)}
 .fc-menu-theme .mini-dish p{color:var(--mt-muted)}
@@ -2011,6 +2011,54 @@ html[data-theme="dark"] .phone .guest-cat{background:#0a1424}
  .public-layout>.phone-slot>.phone .phone-body{overflow:visible}
 }
 @media(max-width:760px){.phone-scroll{overflow:visible}}
+
+/* Contrast layer (Hossam, 2026-12-24): every text colour must stay
+   readable in BOTH themes. Root causes fixed here: button labels kept
+   a fixed navy/white colour while the button fill changed per theme
+   (navy-on-navy cancel in dark, white-on-pale-red delete in light),
+   guest category chips lost their navy fill to the button system but
+   kept white text (invisible until tapped), and the login language
+   switch inherited white text onto a forced white fill. Guarded by
+   tests/contrast-audit.test.cjs (WCAG 4.5:1 / 3:1 large). */
+:root{--mut:#55657c;--green:#1e7a45;--red:#c23333;--amber-dark:#855700}
+/* label/icon always follow the button's own theme-aware colour */
+.btn__label,.btn__icon{color:inherit!important}
+/* guest category chips: navy fill + white text in light, lifted navy
+   in dark, amber when active — text visible before AND after tap.
+   Specificity stays below .fc-menu-theme chip rules so a chosen menu
+   theme still wins. */
+.guest-cat .chip{background-color:#262d3d!important;color:#fff!important;border-color:rgba(245,166,0,.45)}
+.guest-cat .chip.active{background-color:#f5a600!important;color:#262d3d!important;border-color:#f5a600}
+:where(html[data-theme="dark"]) .guest-cat .chip{color:#eef3fa!important;border-color:rgba(245,166,0,.4)}
+/* login language switch sits on the dark login card: no white fill */
+.lang-seg .lang-opt{background-color:transparent!important;color:inherit;border-color:transparent}
+.lang-seg .lang-opt{opacity:.78}
+.lang-seg .lang-opt.on{opacity:1}
+/* ghost buttons need a dark-mode colour too */
+html[data-theme="dark"] .btn.key-ghost,html[data-theme="dark"] .icon-btn.key-ghost{color:#b9c9da}
+html[data-theme="dark"] .btn.key-ghost:hover,html[data-theme="dark"] .icon-btn.key-ghost:hover{background-color:#24334a!important;color:#fff}
+/* status pills: darker ink on their tints in light mode */
+.pill.green{color:#14653c}
+.pill.amber{color:#7d5200}
+.pill.red{color:#9c2424}
+.nav-badge{background:#c23333}
+/* sold-out dishes: fade the photo only, never the text */
+.mini-dish.sold-out{opacity:1}
+.mini-dish.sold-out img{opacity:.55;filter:grayscale(.4)}
+/* login card is dark in both themes: its eyebrow stays amber */
+.login-box .eyebrow{color:#f5a600}
+/* a chosen menu theme is what guests see, independent of the owner's
+   app theme: remap the app ink/muted/card vars inside it and keep
+   chips/pills on theme colours even in app dark mode */
+.fc-menu-theme{--ink:var(--mt-text);--mut:var(--mt-muted);--card:var(--mt-surface);--line:var(--mt-line)}
+.fc-menu-theme .guest-cat .chip{background-color:var(--mt-surface)!important;color:var(--mt-text)!important;border-color:var(--mt-line)!important}
+.fc-menu-theme .guest-cat .chip.active{background-color:var(--mt-primary)!important;color:var(--mt-on-primary)!important;border-color:var(--mt-primary)!important}
+html[data-theme] .fc-menu-theme .pill.amber{background:#fff2d6;color:#7d5200}
+html[data-theme] .fc-menu-theme .pill.red{background:#fde8e8;color:#9c2424}
+html[data-theme] .fc-menu-theme .pill.green{background:#e5f6ec;color:#14653c}
+html[data-theme] .fc-menu-theme .daily-hero{background:var(--mt-surface);border-color:var(--mt-line);color:var(--mt-text)}
+html[data-theme] .fc-menu-theme .daily-hero-body p{color:var(--mt-muted)}
+html[data-theme] .fc-menu-theme .daily-hero-price{color:var(--mt-text)}
 </style>
 </head>
 <body>
@@ -10259,13 +10307,13 @@ function renderPublicView(){const r=R(),cats=sortedCats().filter(c=>c.active),to
  if(window.__FC_GUEST_MODE){const guestLogo=r.logo||"";const guestInitials=String(r.name[lang]||"F").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();return `<div class="guest-clean fc-menu-theme" style="${window.FC_MENU_THEMES?FC_MENU_THEMES.style(r.settings.theme):""}"><div class="guest-hero"><img class="guest-cover" width="820" height="312" src="${assetSrc(r.hero)}" alt="${esc(r.name[lang])}"><div class="guest-identity"><div class="guest-logo-halo" aria-label="${esc(r.name[lang])} logo"><div class="guest-logo-inner">${guestLogo?`<img src="${esc(assetSrc(guestLogo))}" alt="${esc(r.name[lang])} logo">`:`<span aria-hidden="true">${esc(guestInitials)}</span>`}</div></div><h3>${esc(r.name[lang])}</h3></div></div>
 ${typeof dailyPostHero==="function"?dailyPostHero():""}
 ${cats.length?`<div class="guest-cat"><button class="chip ${publicCat==="all"?"active":""}" onclick="publicCat='all';render()">${t("all")}</button>${cats.map(c=>`<button class="chip ${publicCat===c.id?"active":""}" onclick="publicCat='${c.id}';render()">${esc(c.name[lang])}</button>`).join("")}</div>`:""}
-${cats.filter(c=>publicCat==="all"||c.id===publicCat).map(c=>`<div class="guest-cat-head">${c.image?`<img src="${esc(assetSrc(c.image))}" alt="">`:""}<span class="eyebrow">${esc(c.name[lang])}</span></div>${r.items.filter(i=>i.cat===c.id).map(it=>it.available?guestItem(it):`<div class="mini-dish" style="opacity:.72"><img src="${assetSrc(it.img)}" alt="${esc(it.name[lang])}"><div><h4>${esc(it.name[lang])}</h4><p>${esc(it.desc[lang])}<br><span class="pill red">${tt("soldOut")}</span></p></div></div>`).join("")}`).join("")}
+${cats.filter(c=>publicCat==="all"||c.id===publicCat).map(c=>`<div class="guest-cat-head">${c.image?`<img src="${esc(assetSrc(c.image))}" alt="">`:""}<span class="eyebrow">${esc(c.name[lang])}</span></div>${r.items.filter(i=>i.cat===c.id).map(it=>it.available?guestItem(it):`<div class="mini-dish sold-out"><img src="${assetSrc(it.img)}" alt="${esc(it.name[lang])}"><div><h4>${esc(it.name[lang])}</h4><p>${esc(it.desc[lang])}<br><span class="pill red">${tt("soldOut")}</span></p></div></div>`).join("")}`).join("")}
 <div class="cartbar"><span><b>${t("cart")}</b><br><small>${cartCount()} ${t("items")}</small></span><b>${cur(tot.total)}</b><button class="btn amber small" onclick="openCart()">${tt("viewCart")}</button></div></div>`}
  return `<div class="section-head"><div><div class="eyebrow">${t("qr")} · ?menu=${r.slug}</div><h3>${t("publicTitle")}</h3><p>${t("publicCopy")} ${r.settings.whatsapp?`WhatsApp: ${esc(r.settings.whatsapp)}`:""}</p></div></div>
 ${!r.settings.ordering?`<article class="card" style="margin-bottom:18px"><b>${tt("orderingOff")}</b></article>`:""}
 <div class="public-layout"><article class="card fc-menu-theme" style="${window.FC_MENU_THEMES?FC_MENU_THEMES.style(r.settings.theme):""}"><div class="eyebrow">${tt("guestMenu")}</div><h3>${esc(r.name[lang])}</h3>${typeof dailyPostHero==="function"?dailyPostHero():""}
 <div class="guest-cat"><button class="chip ${publicCat==="all"?"active":""}" onclick="publicCat='all';render()">${t("all")}</button>${cats.map(c=>`<button class="chip ${publicCat===c.id?"active":""}" onclick="publicCat='${c.id}';render()">${esc(c.name[lang])}</button>`).join("")}</div>
-${cats.filter(c=>publicCat==="all"||c.id===publicCat).map(c=>`<div class="guest-cat-head">${c.image?`<img src="${esc(assetSrc(c.image))}" alt="">`:""}<span class="eyebrow">${esc(c.name[lang])}</span></div>${r.items.filter(i=>i.cat===c.id).map(it=>it.available?guestItem(it):`<div class="mini-dish clickable-meal" style="opacity:.72" role="button" tabindex="0" aria-label="${esc(it.name[lang])} — ${tt("seeMore")}" onclick="itemDetail('${it.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();itemDetail('${it.id}')}"><img src="${assetSrc(it.img)}" alt="${esc(it.name[lang])}"><div><h4>${esc(it.name[lang])}</h4><p>${esc(it.desc[lang])}<br><span class="pill red">${tt("soldOut")}</span></p><span class="see-more">${tt("seeMore")}</span></div></div>`).join("")}`).join("")}</article>
+${cats.filter(c=>publicCat==="all"||c.id===publicCat).map(c=>`<div class="guest-cat-head">${c.image?`<img src="${esc(assetSrc(c.image))}" alt="">`:""}<span class="eyebrow">${esc(c.name[lang])}</span></div>${r.items.filter(i=>i.cat===c.id).map(it=>it.available?guestItem(it):`<div class="mini-dish clickable-meal sold-out" role="button" tabindex="0" aria-label="${esc(it.name[lang])} — ${tt("seeMore")}" onclick="itemDetail('${it.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();itemDetail('${it.id}')}"><img src="${assetSrc(it.img)}" alt="${esc(it.name[lang])}"><div><h4>${esc(it.name[lang])}</h4><p>${esc(it.desc[lang])}<br><span class="pill red">${tt("soldOut")}</span></p><span class="see-more">${tt("seeMore")}</span></div></div>`).join("")}`).join("")}</article>
 <div class="phone-slot"><div class="phone phone-fixed" id="publicPhone"><span class="phone-island" aria-hidden="true"></span><span class="phone-glass" aria-hidden="true"></span><div class="phone-screen"><div class="phone-scroll"><div class="phone-hero"><img width="820" height="312" src="${assetSrc(r.hero)}" alt="${esc(r.name[lang])}"></div><div class="guest-identity"><div class="guest-logo-halo" aria-label="${esc(r.name[lang])} logo"><div class="guest-logo-inner">${r.logo?`<img src="${esc(assetSrc(r.logo))}" alt="${esc(r.name[lang])} logo">`:`<span aria-hidden="true">${esc(String(r.name[lang]||"F").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase())}</span>`}</div></div><h3>${esc(r.name[lang])}</h3></div><div class="phone-body">${typeof dailyPostHero==="function"?dailyPostHero():""}
 ${cats.length?`<div class="guest-cat"><button class="chip ${publicCat==="all"?"active":""}" onclick="publicCat='all';render()">${t("all")}</button>${cats.map(c=>`<button class="chip ${publicCat===c.id?"active":""}" onclick="publicCat='${c.id}';render()">${esc(c.name[lang])}</button>`).join("")}</div>`:""}
 ${cats.filter(c=>publicCat==="all"||c.id===publicCat).map(c=>`<div class="guest-cat-head">${c.image?`<img src="${esc(assetSrc(c.image))}" alt="">`:""}<span class="eyebrow">${esc(c.name[lang])}</span></div>${r.items.filter(i=>i.cat===c.id&&i.available).map(guestItem).join("")}`).join("")}
@@ -14451,7 +14499,7 @@ document.addEventListener("change",e=>{
  }
 },true);
 window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
-window.FC_BUILD="2026-12-24-menu-themes";
+window.FC_BUILD="2026-12-24-contrast";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
