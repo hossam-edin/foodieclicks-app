@@ -437,6 +437,104 @@ def main():
         return total == 110.0, f"total={total} (client-sent price 1 ignored)"
     check("guest order total recomputed on server", guest_published_priced_by_server)
 
+
+    # ---- accounting accuracy phase 1: parity + real order -------------
+    def accounting_parity():
+        import subprocess
+        db.as_admin()
+        stock_id = str(db.one(
+            "insert into public.stock_items (restaurant_id, client_ref, name, unit, qty, avg_cost, threshold) "
+            "values (%s,'parity-stock','Parity stock','kg',10,99,20) returning id", (A,)))
+        fixture = [
+            ("revenue",3580,"paid",0,None,0), ("revenue",1050,"paid",0,"exempt",0),
+            ("revenue",1050,"paid",50,"inclusive",0), ("expense",340,"paid",0,None,16.19),
+            ("salary",1000,"paid",0,None,0), ("supplierPayment",500,"paid",0,None,23.81),
+            ("advance",200,"outstanding",0,None,0), ("advanceRepayment",100,"paid",0,None,0)]
+        for i,(typ,amt,status,vat,treat,input_vat) in enumerate(fixture):
+            db.sql("insert into public.accounting_records (restaurant_id,client_ref,record_type,record_date,title,amount,method,status,vat_amount,vat_treatment,input_vat_amount) "
+                   "values (%s,%s,%s,'2026-11-15','Parity',%s,'cash',%s,%s,%s,%s)",
+                   (A,f"parity-{i}",typ,amt,status,vat,treat,input_vat))
+        db.sql("insert into public.stock_movements (restaurant_id,client_ref,stock_item_id,movement_date,movement_type,qty,status,unit_cost_at_time) "
+               "values (%s,'parity-out',%s,'2026-11-15','out',2,'applied',3.25)", (A,stock_id))
+        conn.commit(); db.as_user("ownerA")
+        sql = db.one("select public.accounting_summary(%s,'2026-11',100)", (A,))
+        conn.commit()
+        records=[{"id":f"parity-{i}","type":t,"date":"2026-11-15","amount":a,"status":st,
+                  "method":"cash","vatAmount":v,"vatTreatment":tr,"inputVatAmount":iv}
+                 for i,(t,a,st,v,tr,iv) in enumerate(fixture)]
+        js_records=json.dumps(records)
+        script=f"""
+const {{T}}=require(process.argv[1]);
+T.tenantId='crispy'; T.O().records={js_records};
+T.O().stock=[{{id:'parity-stock',qty:10,cost:99,threshold:20}}];
+T.O().movements=[{{id:'parity-out',stockId:'parity-stock',date:'2026-11-15',type:'out',qty:2,unitCostAtTime:3.25}}];
+T.R().items=[{{id:'dish',available:true,recipeIngredients:[]}}];
+T.R().settings.vatRate=5;
+const pc=T.primeCost(T.O().records);
+console.log(JSON.stringify({{netSales:pc.netSales,foodCost:pc.food,labourCost:pc.labour,
+ outputVat:pc.vat,inputVat:pc.inputVat,vatLiability:pc.vatLiability,
+ operatingProfit:T.operatingNet(T.O().records),cashClosing:T.cashClosing(T.O().records,100),
+ dishesWithoutRecipe:pc.dishesWithoutRecipe,lowStockCount:pc.lowStockCount,soldOutCount:pc.soldOutCount}}));
+"""
+        harness=None
+        for cand in [os.path.join(HERE,"..","..","tests","harness.cjs"),
+                     os.path.join(HERE,"..","..","app-pages","tests","harness.cjs")]:
+            if os.path.exists(cand): harness=os.path.abspath(cand);break
+        env=dict(os.environ)
+        if os.path.isdir("/tmp/fc-test-deps/node_modules"):
+            env["NODE_PATH"]="/tmp/fc-test-deps/node_modules"
+        out=subprocess.run(["node","-e",script,harness],capture_output=True,text=True,env=env,timeout=120)
+        if out.returncode: return False, "node parity failed: "+out.stderr[-300:]
+        js=json.loads(out.stdout.strip().splitlines()[-1])
+        fields=["netSales","foodCost","labourCost","outputVat","inputVat","vatLiability","operatingProfit","dishesWithoutRecipe","lowStockCount","soldOutCount"]
+        diffs={f:(sql.get(f),js.get(f)) for f in fields if abs(float(sql.get(f,0))-float(js.get(f,0)))>0.004}
+        cash_sql=sql["cashClosing"]; cash_js=js["cashClosing"]
+        for f in ["moneyIn","moneyOut","netCash","expected"]:
+            if abs(float(cash_sql[f])-float(cash_js[f]))>0.004: diffs[f]=(cash_sql[f],cash_js[f])
+        return not diffs, f"diffs={diffs} sql={sql} js={js}"
+    check("demo/SQL accounting parity to the cent", accounting_parity)
+
+    def manual_vat_treatment():
+        db.as_user("ownerA")
+        denied=db.denied("select public.upsert_accounting_record(%s,%s::jsonb)",
+            (A,json.dumps({"id":"vat-missing","type":"revenue","date":"2026-11-16","title":"Missing","amount":105,"method":"cash","status":"paid"})))
+        conn.commit(); db.as_user("ownerA")
+        db.one("select public.upsert_accounting_record(%s,%s::jsonb)",
+            (A,json.dumps({"id":"vat-inclusive","type":"revenue","date":"2026-11-16","title":"Inclusive","amount":105,"method":"cash","status":"paid","vatTreatment":"inclusive"})))
+        conn.commit(); db.as_admin()
+        vat=float(db.one("select vat_amount from public.accounting_records where restaurant_id=%s and client_ref='vat-inclusive'",(A,)))
+        return denied and vat==5.0, f"missing denied={denied} computed vat={vat}"
+    check("manual revenue requires VAT treatment and defaults inclusive VAT", manual_vat_treatment)
+
+    def real_order_accounting():
+        db.as_admin()
+        stock_id=str(db.one("select id from public.stock_items where restaurant_id=%s and client_ref='parity-stock'",(A,)))
+        before_qty=float(db.one("select qty from public.stock_items where id=%s",(stock_id,)))
+        db.as_user(None)
+        order=db.one("select public.place_guest_order('iso-a',%s::jsonb,'dine_in',7)",
+                     (json.dumps([{"item_id":item_id,"qty":2}]),)); conn.commit()
+        db.as_user("ownerA")
+        before=db.one("select public.accounting_summary(%s,null,0)",(A,)); month=before["month"]; conn.commit()
+        db.as_user("ownerA")
+        db.one("select public.upsert_order_accounting(%s,%s::jsonb)",(A,json.dumps({
+            "id":f"order-{order['order_number']}","orderRef":order["id"],
+            "title":f"QR order #{order['order_number']}","amount":order["total"],
+            "vatAmount":order["vat_amount"],"serviceAmount":order["service_amount"],"method":"cash"})))
+        db.one("select public.record_consumption(%s,%s::jsonb)",(A,json.dumps({
+            "id":f"order-out-{order['order_number']}","stockId":"parity-stock","qty":1,
+            "orderId":order["id"],"kind":"deduction"})))
+        after=db.one("select public.accounting_summary(%s,%s,0)",(A,month)); conn.commit()
+        db.as_admin()
+        after_qty=float(db.one("select qty from public.stock_items where id=%s",(stock_id,)))
+        snap=float(db.one("select unit_cost_at_time from public.stock_movements where restaurant_id=%s and client_ref=%s",
+                          (A,f"order-out-{order['order_number']}")))
+        ok=(abs((after["netSales"]-before["netSales"])-(order["total"]-order["vat_amount"]))<0.01
+            and abs((after["outputVat"]-before["outputVat"])-order["vat_amount"])<0.01
+            and abs((after["foodCost"]-before["foodCost"])-snap)<0.01
+            and before_qty-after_qty==1 and snap==99)
+        return ok, f"order={order} before={before} after={after} qty {before_qty}->{after_qty} snapshot={snap}"
+    check("real order revenue/VAT/stock/accounting agree", real_order_accounting)
+
     # ---- function execute whitelist (2026-12-24 attacker review) --------
     # Supabase default privileges grant EXECUTE to anon/authenticated on
     # every new public function; revoking "from public, anon" leaves the

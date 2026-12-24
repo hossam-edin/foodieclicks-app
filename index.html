@@ -11564,7 +11564,7 @@ function renderDashboardView(){
  <div class="dash-grid dash-g2" style="margin-top:0">
   <article class="card dash-card"><div class="dash-title"><h3>${dd("moneyToday")}</h3></div><div class="dash-lines">${dashLine(dd("sales"),cur(today.sales))}${dashLine(dd("moneyOut"),cur(today.moneyOut))}${dashLine((lang==="ar"?"صافي النقد اليوم":"Net cash today"),cur(today.netCash))}</div><div class="row-actions"><button class="btn small" onclick="dashGo('accounting','daily','${DEMO_TODAY}')">${dd("openDaily")}</button></div></article>
   <article class="card dash-card"><div class="dash-title"><h3>${dd("alerts")}</h3></div>
-   <div class="dash-lines">${dashLine("<b>"+dd("stockAlerts")+"</b>",low.length+soldOut.length)}${attention.slice(0,2).map(x=>dashLine("⚠ "+esc(x.name),dd(x.kind==="out"?"severityOut":x.kind==="soldout"?"severitySoldOut":"severityLow"))).join("")}${(!low.length&&!soldOut.length)?`<div class="dash-empty">${dd("noLow")}</div>`:""}</div>
+   <div class="dash-lines">${dashLine("<b>"+dd("low")+"</b>",low.length)}${dashLine("<b>"+dd("soldOut")+"</b>",soldOut.length)}${attention.slice(0,2).map(x=>dashLine("⚠ "+esc(x.name),dd(x.kind==="out"?"severityOut":x.kind==="soldout"?"severitySoldOut":"severityLow"))).join("")}${(!low.length&&!soldOut.length)?`<div class="dash-empty">${dd("noLow")}</div>`:""}</div>
    <div class="row-actions" style="margin-top:12px;padding-top:0"><button class="btn small" onclick="dashGo('stock')">${dd("openStock")}</button></div>
    <div class="dash-lines" style="margin-top:16px">${dashLine("<b>"+dd("hrAlerts")+"</b>",docAlerts.length)}${docAlerts.slice(0,2).map(a=>dashLine("🪪 "+esc(a.name),esc(a.label))).join("")}${!docAlerts.length?`<div class="dash-empty">${dd("noAlerts")}</div>`:""}</div>
    <div class="row-actions" style="margin-top:12px;padding-top:0"><button class="btn small ghost" onclick="dashGo('employees')" title="${lang==='ar'?'فتح الموظفين والموارد البشرية':'Open Employees / HR'}" aria-label="${lang==='ar'?'فتح الموظفين والموارد البشرية':'Open Employees / HR'}">${dd("viewHr")}</button></div></article>
@@ -12072,7 +12072,7 @@ function deductRecipeStock(order,kind,reasonText){
   if(!item||!Array.isArray(item.recipeIngredients)||!item.recipeIngredients.length)return;
   item.recipeIngredients.forEach(ing=>{const s=stockById(ing.stockId);if(!s)return;const qty=Math.round(Number(ing.qty||0)*Number(line.qty||1)*1000)/1000;if(!(qty>0))return;
    s.qty=Math.round((Number(s.qty||0)-qty)*1000)/1000;deducted=true;
-   O().movements.unshift({id:uid("mv"),stockId:s.id,date:DEMO_TODAY,type:"out",qty,reason:(kind==="waste"?(lang==="ar"?"هدر إلغاء طلب":"Cancellation waste"):(lang==="ar"?"خصم وصفة طلب":"Recipe deduction"))+" #"+order.id+" — "+item.name.en+(reasonText?" · "+reasonText:""),orderId:order.id,kind});
+   O().movements.unshift({id:uid("mv"),stockId:s.id,date:DEMO_TODAY,type:"out",qty,reason:(kind==="waste"?(lang==="ar"?"هدر إلغاء طلب":"Cancellation waste"):(lang==="ar"?"خصم وصفة طلب":"Recipe deduction"))+" #"+order.id+" — "+item.name.en+(reasonText?" · "+reasonText:""),orderId:order.id,kind,unitCostAtTime:Number(s.cost||0)});
    if(s.qty<0)negative.push(s.name+" ("+s.qty+" "+s.unit+")");
   });
  });
@@ -13436,7 +13436,7 @@ renderStockView=function(){
  /* Card 1: stock & alerts (+ count, adjustments, movements) */
  const card1=invCard("stock",
   L5("Stock & alerts","المخزون والتنبيهات"),
-  `${L5("Items needing action","أصناف تحتاج إجراء")} <b>${alerts.length}</b>${canCosts()?" · "+aa("inventoryValue")+" <b>"+cur(value)+"</b>":""}`,
+  `${L5("Low stock","مخزون ناقص")} <b>${alerts.length}</b> · ${L5("Sold-out dishes","أطباق منتهية")} <b>${(R().items||[]).filter(i=>!i.available).length}</b>${canCosts()?" · "+aa("inventoryValue")+" <b>"+cur(value)+"</b>":""}`,
   `<div class="mini-grid" style="margin:6px 0 14px">
    ${miniStat(aa("stockTab"),items.length)}
    ${miniStat(aa("lowStock"),low.length,low.map(s=>s.name).join(" · "))}
@@ -14172,7 +14172,7 @@ document.addEventListener("change",e=>{
  }
 },true);
 window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
-window.FC_BUILD="2026-12-23-button-audit-1";
+window.FC_BUILD="2026-12-24-accounting-accuracy-phase1";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -15147,10 +15147,10 @@ async function diffSyncInner(cur,base){
    }else if(!r.purchaseId&&!same(
        pick(b,["type","date","title","category","sourceId","amount","method",
          "status","notes","supplierId","employeeId","vatAmount",
-         "serviceAmount","inputVatAmount","channel"]),
+         "serviceAmount","inputVatAmount","channel","vatTreatment"]),
        pick(r,["type","date","title","category","sourceId","amount","method",
          "status","notes","supplierId","employeeId","vatAmount",
-         "serviceAmount","inputVatAmount","channel"]))){
+         "serviceAmount","inputVatAmount","channel","vatTreatment"]))){
     await call("upsert_accounting_record",{p_payload:
       {...r,employeeName:employeeName(r.employeeId)}});
    }
@@ -16039,6 +16039,93 @@ document.addEventListener("submit",async e=>{
  }finally{busy=false}
 },true);
 /* AI settings already awaited the server; keep its button honest too. */
+})();
+</script>
+
+<script>
+/* Accounting accuracy phase 1 (2026-12-24): VAT treatment/default,
+   food-cost completeness warning, consumption unit-cost snapshots. */
+(function(){
+ const L=(en,ar)=>lang==="ar"?ar:en, r2=v=>Math.round(v*100)/100;
+ window.effectiveVat=function(r){
+  if(!r||r.type!=="revenue"||["exempt","zero"].includes(r.vatTreatment))return 0;
+  if(Number(r.vatAmount||0)>0)return r2(Number(r.vatAmount));
+  const rate=Number((R().settings||{}).vatRate??5);
+  return r2(Math.max(0,Number(r.amount||0)-Number(r.serviceAmount||0))*rate/(100+rate));
+ };
+ function normalize(){
+  try{(O().records||[]).forEach(r=>{
+   if(r.type==="revenue"&&!String(r.id).startsWith("order-")&&!r.vatTreatment){
+    r.vatTreatment="inclusive";r.vatAmount=effectiveVat(r)}});
+   (O().movements||[]).forEach(m=>{
+    if(m.type==="out"&&m.unitCostAtTime==null){
+     const st=(O().stock||[]).find(x=>x.id===m.stockId);
+     m.unitCostAtTime=st?Number(st.cost||0):0}});
+  }catch(e){}
+ }
+ normalize();
+ const prevSave=window.saveOps;
+ if(prevSave)window.saveOps=function(){normalize();return prevSave()};
+ window.netRevenue=r=>r2(Number(r.amount||0)-effectiveVat(r)-Number(r.serviceAmount||0));
+ const prevFood=foodCostFor;
+ foodCostFor=function(list){
+  if(O().foodCostMethod==="equation")return prevFood(list);
+  if(!list.length)return 0;
+  const dates=list.map(r=>r.date).sort(),from=dates[0],to=dates[dates.length-1];
+  return r2((O().movements||[]).filter(m=>m.type==="out"&&m.date>=from&&m.date<=to)
+   .reduce((sum,m)=>{const st=(O().stock||[]).find(x=>x.id===m.stockId);
+    const unit=m.unitCostAtTime!=null?Number(m.unitCostAtTime):(st?Number(st.cost||0):0);
+    return sum+Number(m.qty||0)*unit},0));
+ };
+ window.foodCostFor=foodCostFor;
+ const prevPrime=primeCost;
+ primeCost=function(list){
+  const pc=prevPrime(list);
+  pc.vat=r2(list.filter(r=>r.type==="revenue").reduce((s,r)=>s+effectiveVat(r),0));
+  pc.vatLiability=r2(pc.vat-Number(pc.inputVat||0));
+  pc.dishesWithoutRecipe=(R().items||[]).filter(i=>!Array.isArray(i.recipeIngredients)||!i.recipeIngredients.length).length;
+  pc.foodCostComplete=pc.dishesWithoutRecipe===0;
+  pc.lowStockCount=(O().stock||[]).filter(x=>!x.archived&&x.qty<=x.threshold).length;
+  pc.soldOutCount=(R().items||[]).filter(i=>!i.available).length;
+  return pc;
+ };
+ window.primeCost=primeCost;
+ const prevSummary=window.summaryCards;
+ if(prevSummary)window.summaryCards=function(list,scope){
+  const pc=primeCost(list);let html=prevSummary(list,scope);
+  if(!pc.foodCostComplete)html+=`<div class="formula" role="alert" style="margin-top:12px">⚠ ${L("Food cost is incomplete: "+pc.dishesWithoutRecipe+" dish(es) have no recipe, so operating profit may be overstated.","تكلفة الطعام غير مكتملة: "+pc.dishesWithoutRecipe+" طبق بلا وصفة، فقد يظهر ربح التشغيل أعلى من الحقيقي.")}</div>`;
+  return html;
+ };
+ const prevRecordForm=recordForm;
+ recordForm=function(type,id="",supplierId="",employeeId=""){
+  prevRecordForm(type,id,supplierId,employeeId);
+  if(type!=="revenue")return;
+  const form=document.querySelector("#recordForm");if(!form||form.querySelector('[name=vatTreatment]'))return;
+  const existing=id?O().records.find(x=>x.id===id):null;
+  const selected=existing?(existing.vatTreatment||(Number(existing.vatAmount||0)>0?"inclusive":"")):"";
+  const lab=document.createElement("label");
+  lab.innerHTML=`${L("VAT treatment","معالجة الضريبة")} <select class="select" name="vatTreatment" required>
+   <option value="">${L("Choose VAT treatment","اختر معالجة الضريبة")}</option>
+   <option value="inclusive" ${selected==="inclusive"?"selected":""}>${L("Amount includes VAT","المبلغ شامل الضريبة")}</option>
+   <option value="exempt" ${selected==="exempt"?"selected":""}>${L("VAT exempt","معفى من الضريبة")}</option>
+   <option value="zero" ${selected==="zero"?"selected":""}>${L("Zero-rated VAT","ضريبة صفرية")}</option></select>`;
+  const vat=form.querySelector('[name=vatAmount]');
+  if(vat)vat.closest("label").before(lab);else form.prepend(lab);
+  const prev=form.onsubmit;
+  form.onsubmit=e=>{
+   const f=new FormData(form),treatment=f.get("vatTreatment");
+   if(!treatment){e.preventDefault();toast(L("Choose VAT treatment first.","اختر معالجة الضريبة أولًا."));return}
+   const out=prev(e);
+   const rec=id?O().records.find(x=>x.id===id):O().records[0];
+   if(rec&&rec.type==="revenue"){
+    rec.vatTreatment=treatment;
+    rec.vatAmount=treatment==="inclusive"?effectiveVat(rec):0;
+    saveOps();
+   }
+   return out;
+  };
+ };
+ window.recordForm=recordForm;
 })();
 </script>
 </body></html>
