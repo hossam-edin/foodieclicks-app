@@ -2094,8 +2094,8 @@ html[data-theme="dark"] .theme-swatch{background:#101e31;color:#f2f6fb;border-co
 .phone .guest-cat{position:sticky;top:0;z-index:6;box-shadow:0 10px 22px rgba(10,17,28,.10)}
 @media(max-width:760px){.phone .guest-cat{top:64px}}
 /* late, after button system: cartbar key keeps accent fill in both modes */
-.fc-menu-theme .cartbar .btn{background:var(--mt-accent)!important;color:var(--mt-on-accent)!important}
-html[data-theme="dark"] .fc-menu-theme .cartbar .btn{background:var(--mtd-accent)!important;color:var(--mtd-on-accent)!important}
+html[data-theme] .fc-menu-theme .cartbar button.btn{background:var(--mt-accent)!important;color:var(--mt-on-accent)!important;border-color:transparent!important}
+html[data-theme="dark"] .fc-menu-theme .cartbar button.btn{background:var(--mtd-accent)!important;color:var(--mtd-on-accent)!important}
 html[data-theme="dark"] .theme-preview p{color:var(--mtd-muted)!important}
 /* Category strip swipe + solid sticky header (Hossam, 2026-12-24):
    ancestors up to the scroll container must also allow pan-x, or the
@@ -14553,7 +14553,7 @@ document.addEventListener("change",e=>{
  }
 },true);
 window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
-window.FC_BUILD="2026-12-24-mockup-header";
+window.FC_BUILD="2026-12-24-night-mode";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
