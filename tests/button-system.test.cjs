@@ -6,7 +6,7 @@
 const fs=require('fs'),path=require('path');
 let firefox;try{({firefox}=require('playwright-core'))}catch(e){console.error('playwright-core not found (set NODE_PATH)');process.exit(2)}
 const APP='file://'+path.join(__dirname,'..','index.html');
-const VIEWS=['dashboard','menu','publicMenu','orders','accounting','employees','stock','dailyPost','ai','profile','plans'];
+const VIEWS=['dashboard','profile','menu','qrCode','publicMenu','orders','accounting','employees','stock','dailyPost','ai','profile','plans'];
 const VPS=[{w:390,h:844},{w:768,h:1024},{w:1280,h:800}];
 
 const AUDIT=()=>{

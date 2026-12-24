@@ -10,7 +10,7 @@ const shotsDir = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : 
 const quick = args.includes('--quick');
 const live = args.includes('--live');
 const APP = 'file://' + path.join(__dirname, '..', 'index.html');
-const VIEWS = ['dashboard','menu','publicMenu','orders','accounting','employees','stock','dailyPost','ai','profile','plans'];
+const VIEWS = ['dashboard','profile','menu','qrCode','publicMenu','orders','accounting','employees','stock','dailyPost','ai','profile','plans'];
 const VIEWPORTS = quick ? [{w:390,h:844},{w:1280,h:800}] : [{w:360,h:740},{w:390,h:844},{w:768,h:1024},{w:1280,h:800}];
 const MODALS = ['itemForm()','categoryForm()','recordForm("expense")','stockForm()','movementForm()','employeeForm()','cardForm()','docForm()','supplierForm()','sourceForm()','memberForm()','supportForm()','cmsForm()','artForm()','promptForm()','purchaseForm()','stockCategoryForm()','portfolioForm()'];
 
@@ -90,7 +90,7 @@ const AUDIT_FN = () => {
     const s = getComputedStyle(img); if (s.display === 'none' || s.visibility === 'hidden') continue;
     if (img.closest('#login,.login-art,.login-video') || img.classList.contains('wordmark') || img.classList.contains('mobile-wordmark')) continue;
     const ratio = r.width / r.height, cls = (img.className || '') + ' ' + (img.parentElement.className || '');
-    const isCover = /cover/.test(cls), isLogo = /logo/.test(cls);
+    const isCover = /cover|phone-hero/.test(cls), isLogo = /logo/.test(cls);
     const want = isCover ? 820/312 : 1;
     if (Math.abs(ratio - want) / want > 0.04)
       issues.push(`image-ratio ${isCover ? 'cover' : isLogo ? 'logo' : 'content'} [${cls.trim()}] ${Math.round(r.width)}x${Math.round(r.height)} ratio=${ratio.toFixed(2)} want=${want.toFixed(2)}`);
