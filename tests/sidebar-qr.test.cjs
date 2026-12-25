@@ -52,5 +52,20 @@ assert.strictEqual(w.document.querySelector('#topTitle').textContent, 'QR code',
 // Plan permission follows the menu feature (included from E-Menu up)
 assert.strictEqual(T.planAllows('qrCode'), true, 'QR allowed on current plan');
 
+
+// Public Menu active highlight (Hossam, 2026-12-25): only Public Menu active, QR not, visible colors
+for(const lng of ['en','ar']){T.lang=lng;T.go('qrCode');T.go('publicMenu');
+ const pub=w.document.querySelector('#mainNav [data-view="publicMenu"]');
+ const qr=w.document.querySelector('#mainNav [data-view="qrCode"]');
+ assert(pub.classList.contains('active'),'publicMenu active '+lng);
+ assert(!qr.classList.contains('active'),'qr not active on publicMenu '+lng);
+ assert.strictEqual(pub.getAttribute('aria-current'),'page','aria-current publicMenu '+lng);
+ assert.strictEqual([...w.document.querySelectorAll('#mainNav .active')].length,1,'one active nav '+lng);
+ const cs=w.getComputedStyle(pub);
+ assert(cs.color!=='rgb(255, 255, 255)','active text not white-on-white '+lng+' '+cs.color+'/'+cs.backgroundColor);
+ const drawerPub=[...w.document.querySelectorAll('#mobileDrawerNav button')].find(b=>b.getAttribute('aria-current')==='page');
+ assert(drawerPub,'mobile drawer aria-current '+lng);}
+T.lang='en';T.render();
+
 assert.strictEqual(errors.length, 0, 'no page errors: ' + errors.join('; '));
 console.log('sidebar-qr.test.cjs PASS', ids.join(' > '));

@@ -1939,7 +1939,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus,h4[tabin
 /* sidebar nav keys capped at 40px, same family */
 aside nav button{min-height:40px!important;height:40px!important;max-height:40px!important;padding:0 12px;border-radius:9px;font-size:14px;font-weight:500;box-shadow:none}
 nav button:hover{transform:none}
-nav button.active,aside nav button.active{box-shadow:none;background:#fff;background-image:none!important}
+nav button.active,.shell>aside nav button.active,aside nav button.active,.mobile-drawer nav button.active{box-shadow:inset 3px 0 0 #f5a600;background:#fff;background-image:none!important;color:#262d3d;font-weight:700}
+[dir=rtl] nav button.active,[dir=rtl] aside nav button.active,[dir=rtl] .mobile-drawer nav button.active{box-shadow:inset -3px 0 0 #f5a600}
+.shell>aside nav button.active .ico,aside nav button.active .ico,.mobile-drawer nav button.active .ico{color:#262d3d;background:#f5a600}
 nav .ico svg{width:18px;height:18px}
 /* QR entry: prominent brand-amber tint, still flat and calm (no gradient/shadow) */
 aside nav button.nav-qr,.mobile-drawer nav button.nav-qr{background:rgba(245,166,0,.16);color:#ffd98a;border:1px solid rgba(245,166,0,.45);font-weight:650}
@@ -7802,7 +7804,7 @@ function fcUnseenOrderCount(){try{const seen=fcSeenOrderIds();return (R().orders
 function fcMarkOrdersSeen(){try{const seen=fcSeenOrderIds();(R().orders||[]).forEach(o=>seen.add(String(o._uuid||o.id)));localStorage.setItem(fcSeenOrdersKey(),JSON.stringify([...seen].slice(-500)))}catch(e){}document.title="Foodieclicks"}
 function renderShell(){if(view==="orders")fcMarkOrdersSeen();const __unseen=fcUnseenOrderCount();if(view!=="orders")document.title=(__unseen?"("+__unseen+") ":"")+"Foodieclicks";const sel=$("#tenantSelect");const __tenants=Object.values(DATA);sel.innerHTML=__tenants.map(r=>`<option value="${r.id}" ${r.id===tenantId?"selected":""}>${r.name[lang]}</option>`).join("");sel.classList.toggle("tenant-single",__tenants.length<2);sel.disabled=__tenants.length<2;sel.setAttribute("aria-disabled",__tenants.length<2?"true":"false");
 $("#isolationText").innerHTML=`<b>${t("isolated")}:</b> ${R().slug}<br>${t("onlyData")}`;
-$("#mainNav").innerHTML=NAV.map(([id,ico])=>{const locked=typeof planAllows==="function"&&!planAllows(id);return `<button class="${view===id?"active":""}${id==="qrCode"?" nav-qr":""}" data-view="${id}" title="${t(id)}${locked?(lang==="ar"?" (مقفل)":" (locked)"):""}" aria-label="${t(id)}${locked?(lang==="ar"?" (مقفل)":" (locked)"):""}"><span class="ico" aria-hidden="true">${ico}${locked?'<span class="nav-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="10.5" width="12" height="9" rx="2"/><path d="M9 10.5V8a3 3 0 0 1 6 0v2.5"/></svg></span>':""}</span><span class="nav-label">${t(id)}</span>${id==="orders"&&__unseen?`<span class="nav-badge" aria-label="${__unseen}">${__unseen}</span>`:""}</button>`}).join("");
+$("#mainNav").innerHTML=NAV.map(([id,ico])=>{const locked=typeof planAllows==="function"&&!planAllows(id);return `<button class="${view===id?"active":""}${id==="qrCode"?" nav-qr":""}" data-view="${id}"${view===id?' aria-current="page"':""} title="${t(id)}${locked?(lang==="ar"?" (مقفل)":" (locked)"):""}" aria-label="${t(id)}${locked?(lang==="ar"?" (مقفل)":" (locked)"):""}"><span class="ico" aria-hidden="true">${ico}${locked?'<span class="nav-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="10.5" width="12" height="9" rx="2"/><path d="M9 10.5V8a3 3 0 0 1 6 0v2.5"/></svg></span>':""}</span><span class="nav-label">${t(id)}</span>${id==="orders"&&__unseen?`<span class="nav-badge" aria-label="${__unseen}">${__unseen}</span>`:""}</button>`}).join("");
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{if(typeof planAllows==="function"&&!planAllows(b.dataset.view)){view="plans";if(typeof plansTab!=="undefined")plansTab="plans";render();toast(lang==="ar"?"هذه الميزة غير مشمولة في الباقة الحالية.":"This feature is not included in the current plan.");return}view=b.dataset.view;accordionResetPending=true;if(view==="ai"&&typeof aiOpenSection!=="undefined")aiOpenSection=null;if(view==="profile"&&typeof profileOpenStep!=="undefined")profileOpenStep=null;render()});
 $("#topEyebrow").textContent=R().name[lang];$("#topTitle").textContent=t(view)}
 function stat(label,value,delta,cls="up"){return `<article class="card stat"><div class="label">${label}</div><div class="value">${value}</div><div class="delta ${cls}">${delta}</div></article>`}
@@ -14581,7 +14583,7 @@ document.addEventListener("change",e=>{
  }
 },true);
 window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
-window.FC_BUILD="2026-12-25-plan-billing-cta";
+window.FC_BUILD="2026-12-25-public-menu-active";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
