@@ -178,6 +178,11 @@ def main():
     B = make_restaurant("ownerB", "Isolation B", "iso-b")
 
     db.as_admin()
+    db.sql("insert into public.subscriptions (restaurant_id, plan_id, cycle, status) "
+           "values (%s, 'pro', 'monthly', 'active') "
+           "on conflict (restaurant_id) do update set plan_id='pro'", (A,))
+    conn.commit()
+    db.as_admin()
     for user, role in [("managerA", "manager"), ("cashierA", "cashier"),
                        ("accountantA", "accountant"), ("hrA", "hr_manager")]:
         db.sql("insert into public.memberships (restaurant_id, user_id, role, status) "
@@ -535,6 +540,149 @@ console.log(JSON.stringify({{netSales:pc.netSales,foodCost:pc.food,labourCost:pc
         return ok, f"order={order} before={before} after={after} qty {before_qty}->{after_qty} snapshot={snap}"
     check("real order revenue/VAT/stock/accounting agree", real_order_accounting)
 
+
+    # ---- plan split enforcement (migration 016, approved 2026-12-25) -----
+    def set_plan(plan):
+        db.as_admin()
+        db.sql("update public.subscriptions set plan_id=%s "
+               "where restaurant_id=%s", (plan, A))
+        conn.commit()
+
+    def plan_case(plan, name, fn):
+        def run():
+            set_plan(plan)
+            try:
+                return fn()
+            finally:
+                set_plan("pro")
+        check(f"plan {plan}: {name}", run)
+
+    def emenu_guest():
+        db.as_user(None)
+        menu = db.one("select public.get_public_menu('iso-a')")
+        conn.rollback()
+        db.as_user(None)
+        denied = db.denied42501(
+            "select public.place_guest_order('iso-a', %s::jsonb, 'dine_in', 5)",
+            (json.dumps([{"item_id": item_id, "qty": 1}]),))
+        return (bool(menu) and menu.get("orders_enabled") is False and denied,
+                f"menu loads={bool(menu)} orders_enabled={menu and menu.get('orders_enabled')} order denied={denied}")
+    plan_case("emenu", "guest menu loads, ordering off and rejected", emenu_guest)
+
+    def emenu_owner():
+        db.as_user("ownerA")
+        payload = db.one("select public.get_menu_orders(%s)", (A,))
+        conn.rollback()
+        checks = [payload.get("orders") == [] and bool(payload.get("menu"))]
+        for q in ["select public.accounting_summary(%s, null, 0)",
+                  "select public.get_inventory(%s)",
+                  "select public.record_ai_usage(%s, 'assistant', 1)"]:
+            db.as_user("ownerA")
+            checks.append(db.denied42501(q, (A,)))
+        db.as_user("ownerA")
+        hr = db.one("select public.get_hr(%s)", (A,))
+        conn.rollback()
+        checks.append(hr.get("employees") == [])
+        db.as_user("ownerA")
+        checks.append(db.denied42501(
+            "select public.save_daily_post(%s, %s::jsonb)",
+            (A, json.dumps({"dailyPost": {"published": True,
+                                           "headline": "item"}}))))
+        return all(checks), f"checks={checks}"
+    plan_case("emenu", "owner: menu only, orders/accounting/stock/HR/AI/Daily Post gated",
+              emenu_owner)
+
+    def owner_cannot_self_activate():
+        db.as_user("ownerA")
+        denied = db.denied42501(
+            "select public.set_subscription(%s, %s::jsonb)",
+            (A, json.dumps({"planId": "pro", "cycle": "yearly",
+                            "cancelAtPeriodEnd": False})))
+        db.as_user("managerA")
+        mgr_denied = db.denied42501(
+            "select public.request_plan_change(%s, %s::jsonb)",
+            (A, json.dumps({"kind": "plan_change", "planId": "pro",
+                            "cycle": "monthly"})))
+        db.as_user("ownerA")
+        out = db.one("select public.request_plan_change(%s, %s::jsonb)",
+                     (A, json.dumps({"kind": "plan_change", "planId": "menu",
+                                     "cycle": "yearly"})))
+        conn.commit()
+        db.as_admin()
+        plan_now = db.one("select plan_id from public.subscriptions "
+                          "where restaurant_id=%s", (A,))
+        events = db.one("select count(*) from public.subscription_events "
+                        "where restaurant_id=%s and "
+                        "event_type='plan_change_requested' and to_plan='menu'",
+                        (A,))
+        return (denied and mgr_denied and out.get("requested") is True
+                and plan_now == "emenu" and events >= 1,
+                f"self-activate denied={denied} manager denied={mgr_denied} "
+                f"request={out} plan still={plan_now} events={events}")
+    plan_case("emenu", "owner requests only; activation is not self-serve",
+              owner_cannot_self_activate)
+
+    def menu_plan():
+        db.as_user(None)
+        menu = db.one("select public.get_public_menu('iso-a')")
+        conn.rollback()
+        checks = [menu.get("orders_enabled") is True]
+        db.as_user("ownerA")
+        checks.append(db.denied42501(
+            "select public.accounting_summary(%s, null, 0)", (A,)))
+        db.as_user("ownerA")
+        checks.append(db.denied42501(
+            "select public.record_ai_usage(%s, 'assistant', 1)", (A,)))
+        return all(checks), f"checks={checks}"
+    plan_case("menu", "orders + Daily Post on, accounting/AI off", menu_plan)
+
+    def growth_plan():
+        checks = []
+        db.as_user("ownerA")
+        checks.append(db.one("select public.accounting_summary(%s, null, 0)",
+                             (A,)) is not None)
+        conn.rollback()
+        db.as_user("ownerA")
+        checks.append(db.one("select public.get_inventory(%s)", (A,)) is not None)
+        conn.rollback()
+        for q in ["select public.record_ai_usage(%s, 'assistant', 1)",
+                  "select public.save_ai_settings(%s, '{}'::jsonb)",
+                  "select public.save_ai_library(%s, '{}'::jsonb)",
+                  "select public.save_restaurant_settings(%s, '{}'::jsonb)"]:
+            db.as_user("ownerA")
+            checks.append(db.denied42501(q, (A,)))
+        return all(checks), f"checks={checks}"
+    plan_case("growth", "accounting/stock/HR on, AI + admin off", growth_plan)
+
+    def pro_plan():
+        db.as_user("ownerA")
+        out = db.one("select public.record_ai_usage(%s, 'assistant', 1)", (A,))
+        conn.commit()
+        return out is not None and out.get("used", 0) >= 1, f"ai usage={out}"
+    plan_case("pro", "AI tools on", pro_plan)
+
+    def admin_activates():
+        db.as_admin()
+        db.sql("insert into public.platform_admins (user_id) values (%s) "
+               "on conflict do nothing", (U["ownerB"],))
+        conn.commit()
+        try:
+            db.as_user("ownerB")  # platform admin, not a member of A
+            out = db.one("select public.set_subscription(%s, %s::jsonb)",
+                         (A, json.dumps({"planId": "growth",
+                                         "cycle": "monthly",
+                                         "cancelAtPeriodEnd": False})))
+            conn.commit()
+            return out.get("planId") == "growth", f"activated={out}"
+        finally:
+            db.as_admin()
+            db.sql("delete from public.platform_admins where user_id=%s",
+                   (U["ownerB"],))
+            conn.commit()
+            set_plan("pro")
+    check("platform admin activates a plan change (owner cannot)",
+          admin_activates)
+
     # ---- function execute whitelist (2026-12-24 attacker review) --------
     # Supabase default privileges grant EXECUTE to anon/authenticated on
     # every new public function; revoking "from public, anon" leaves the
@@ -558,6 +706,7 @@ console.log(JSON.stringify({{netSales:pc.netSales,foodCost:pc.food,labourCost:pc
         "is_owner", "is_platform_admin", "list_restaurant_members",
         "log_hr_access", "member_role", "pay_purchase_remaining",
         "place_guest_order", "receive_purchase", "record_ai_usage",
+        "request_plan_change",
         "record_consumption", "remove_order_accounting", "reopen_day",
         "repay_advance", "restore_accounting_record", "restore_employee",
         "restore_stock_item", "reveal_employee_identity",
