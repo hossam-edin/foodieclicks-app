@@ -49,5 +49,31 @@ assert(iso.includes('"save_menu_theme"'),'whitelisted');
  assert(pressed&&pressed.textContent.includes('Navy'),'default swatch pressed after restore');
  const stored=Object.values(w.localStorage).join(' ');
  assert(stored.includes('navy-amber'),'restore persisted to storage');
+ // Hossam 2026-12-25: saved color survives logout/login; only Restore
+ // default changes it back. Simulate: pick+save, logout (session/context
+ // keys cleared), login with server menu that has NO theme yet
+ // (migration 015 pending) -> saved color must come back, not default.
+ T.lang='en';T.view='menu';
+ w.fcPickTheme('teal-coral');
+ await w.fcSaveTheme();
+ assert.strictEqual(T.DATA[T.tenantId].settings.theme.id,'teal-coral','saved theme applied');
+ const slug=T.DATA[T.tenantId].slug;
+ assert.strictEqual(MT.localTheme(slug).id,'teal-coral','saved-color record written');
+ w.localStorage.removeItem('foodieclicks-real-session-v1');
+ w.localStorage.removeItem('foodieclicks-real-context-v1');
+ assert.strictEqual(MT.localTheme(slug).id,'teal-coral','logout does not clear saved color');
+ T.DATA[T.tenantId].settings.theme=null; // fresh login state
+ w.FC_MENU_ORDERS.applyMenu({settings:{currency:'AED'},categories:[],items:[]});
+ assert.strictEqual(T.DATA[T.tenantId].settings.theme.id,'teal-coral',
+  'login restores saved color when server theme is null');
+ // server theme, once present, wins over the device record
+ w.FC_MENU_ORDERS.applyMenu({settings:{currency:'AED',theme:{id:'olive-cream'}},categories:[],items:[]});
+ assert.strictEqual(T.DATA[T.tenantId].settings.theme.id,'olive-cream','server theme wins');
+ // restore default is the only way back
+ await w.fcRestoreTheme();
+ assert.strictEqual(MT.localTheme(slug).id,'navy-amber','restore rewrites saved record');
+ T.DATA[T.tenantId].settings.theme=null;
+ w.FC_MENU_ORDERS.applyMenu({settings:{currency:'AED'},categories:[],items:[]});
+ assert.strictEqual(T.DATA[T.tenantId].settings.theme.id,'navy-amber','after restore, login shows default');
  console.log('menu-themes OK; errors',errors.length);
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -51,6 +51,41 @@ html[data-theme="dark"] .guest-clean .guest-cat{background:#0a1424}
 .guest-cat .chip{flex:0 0 auto;white-space:nowrap}
 .guest-clean .guest-cat .chip{background:#262d3d;color:#fff;border:1px solid rgba(245,166,0,.35);box-shadow:none}
 .guest-clean .guest-cat .chip.active{background:#f5a600!important;color:#262d3d!important;border-color:#f5a600}
+/* Guest chips more-indication + search + layout toggle (Hossam, 2026-12-25):
+   edge fade + arrow so a cut chip never looks broken; RTL mirrors. */
+.guest-cat-wrap{position:relative}
+.guest-clean .guest-cat-wrap{position:sticky;top:0;z-index:25;margin:6px -16px 4px}
+.guest-clean .guest-cat-wrap .guest-cat{margin:0}
+.public-layout .guest-cat-wrap{position:sticky;top:82px;z-index:5}
+.guest-cat{padding-inline-end:64px!important;scroll-padding-inline-end:64px;
+ -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 52px),transparent);
+ mask-image:linear-gradient(to right,#000 calc(100% - 52px),transparent)}
+[dir=rtl] .guest-cat{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 52px),transparent);
+ mask-image:linear-gradient(to left,#000 calc(100% - 52px),transparent)}
+.guest-cat-wrap.at-end .guest-cat,.guest-cat-wrap.no-overflow .guest-cat{
+ -webkit-mask-image:none;mask-image:none}
+.guest-cat-more{position:absolute;inset-inline-end:16px;top:50%;transform:translateY(-50%);
+ width:32px;height:32px;min-height:32px;padding:0;border-radius:10px;display:grid;place-items:center;
+ background:var(--mt-primary,#262d3d);color:var(--mt-on-primary,#fff);
+ border:1px solid transparent;cursor:pointer;z-index:30}
+.guest-cat-more svg{width:16px;height:16px}
+[dir=rtl] .guest-cat-more svg{transform:scaleX(-1)}
+.guest-cat-wrap.at-end .guest-cat-more,.guest-cat-wrap.no-overflow .guest-cat-more{display:none}
+.guest-tools{display:flex;gap:8px;align-items:center;margin:10px 0 2px}
+.guest-tools .guest-search-input{flex:1;min-width:0}
+.guest-layout-toggle{display:flex;gap:4px;flex:0 0 auto}
+.guest-layout-toggle button{width:36px;height:36px;min-height:36px;padding:0;border-radius:9px;
+ display:grid;place-items:center;background:var(--mt-surface,#fff);color:var(--mt-text,#262d3d);
+ border:1px solid var(--mt-line,#d8e2ee);cursor:pointer}
+.guest-layout-toggle button[aria-pressed="true"]{background:var(--mt-primary,#262d3d);color:var(--mt-on-primary,#fff);border-color:transparent}
+.guest-layout-toggle svg{width:17px;height:17px}
+.guest-empty{padding:34px 16px;text-align:center;color:var(--mt-muted,#64748b)}
+.guest-items.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.guest-items.grid .mini-dish{display:flex;flex-direction:column;align-items:stretch;gap:8px;
+ padding:10px;border:1px solid var(--mt-line,var(--line));border-radius:16px;height:100%;box-sizing:border-box}
+.guest-items.grid .mini-dish img{width:100%;height:auto;aspect-ratio:1/1}
+.guest-items.grid .mini-dish .add{align-self:flex-end;margin-top:auto}
+@media(max-width:360px){.guest-items.grid{gap:8px}}
 @media(max-width:560px){.guest-clean .guest-logo-halo{width:76px;height:76px}.guest-clean .guest-identity{margin-top:-30px}.guest-clean .guest-hero h3{font-size:28px;margin-top:36px}}
 .guest-clean .cartbar{position:fixed;left:16px;right:16px;margin:0 auto;transform:none;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:auto;max-width:848px;box-sizing:border-box;z-index:30;box-shadow:0 18px 40px rgba(16,31,54,.28)}
 .guest-unavailable{max-width:560px;margin:12vh auto;text-align:center;padding:0 16px}
@@ -7859,6 +7894,7 @@ const ASSETS=["assets/crispy-fried-chicken.jpg","assets/spicy-wings.jpg","assets
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=p=>p+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let menuSearch="",menuStatus="all",menuSort="name",bulkSel=new Set(),orderFilter="all",orderSearch="",publicCat="all",soundOn=true,lastNewOrderId=null;
+let guestSearch="",guestLayout="list";try{guestLayout=sessionStorage.getItem("fc-guest-layout")==="grid"?"grid":"list"}catch(e){}
 let CARTS={crispy:[],golden:[]};
 const CURRENCIES=[{code:"AED",symbol:"د.إ",en:"UAE dirham",ar:"درهم إماراتي"},{code:"USD",symbol:"$",en:"US dollar",ar:"دولار أمريكي"},{code:"EUR",symbol:"€",en:"Euro",ar:"يورو"},{code:"GBP",symbol:"£",en:"British pound",ar:"جنيه إسترليني"},{code:"SAR",symbol:"ر.س",en:"Saudi riyal",ar:"ريال سعودي"},{code:"KWD",symbol:"د.ك",en:"Kuwaiti dinar",ar:"دينار كويتي"},{code:"QAR",symbol:"ر.ق",en:"Qatari riyal",ar:"ريال قطري"},{code:"OMR",symbol:"ر.ع",en:"Omani rial",ar:"ريال عماني"},{code:"EGP",symbol:"ج.م",en:"Egyptian pound",ar:"جنيه مصري"},{code:"PHP",symbol:"₱",en:"Philippine peso",ar:"بيزو فلبيني"},{code:"RUB",symbol:"₽",en:"Russian ruble",ar:"روبل روسي"},{code:"CNY",symbol:"¥",en:"Chinese yuan",ar:"يوان صيني"}];
 function currencyMeta(code){return CURRENCIES.find(c=>c.code===code)||CURRENCIES[0]}
@@ -10369,23 +10405,56 @@ function cartLines(){return CARTS[tenantId]}
 function orderingOpen(){if(!R().settings.ordering)return false;if(window.__FC_GUEST_MODE)return true;return typeof planAllows!=="function"||planAllows("publicMenu")&&planAllows("orders")}
 function cartCount(){return cartLines().reduce((s,l)=>s+l.qty,0)}
 function guestItem(it){return `<div class="mini-dish clickable-meal" role="button" tabindex="0" aria-label="${esc(it.name[lang])} — ${tt("seeMore")}" onclick="itemDetail('${it.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();itemDetail('${it.id}')}"><img src="${assetSrc(it.img)}" alt="${esc(it.name[lang])}"><div><h4>${esc(it.name[lang])} ${it.featured?`<span class="pill amber">${tt("featured")}</span>`:""}</h4><p>${esc(it.desc[lang])}<br><b style="color:var(--ink)">${cur(it.price)}</b> · ⏱ ${it.prep} ${tt("minutes")}</p><span class="see-more">${tt("seeMore")}</span></div><button type="button" class="add" aria-label="${tt("addToCart")}: ${esc(it.name[lang])}" onclick="event.stopPropagation();itemDetail('${it.id}')">+</button></div>`}
+
+/* Guest menu tools (Hossam, 2026-12-25): chips more-arrow/fade, dish
+   search, list/grid toggle remembered for the session. */
+function guestMatch(it){const q=guestSearch.trim().toLowerCase();if(!q)return true;
+ return [it.name.en,it.name.ar,it.desc.en,it.desc.ar].join(" ").toLowerCase().includes(q)}
+window.fcCatScroll=function(el){const wrap=el.closest(".guest-cat-wrap");if(!wrap)return;
+ const max=el.scrollWidth-el.clientWidth;
+ wrap.classList.toggle("no-overflow",max<=4);
+ wrap.classList.toggle("at-end",max>4&&Math.abs(el.scrollLeft)>=max-4)};
+window.fcCatMore=function(btn){const row=btn.closest(".guest-cat-wrap").querySelector(".guest-cat");
+ const rtl=document.documentElement.dir==="rtl"||document.body.dir==="rtl";
+ row.scrollBy({left:(rtl?-1:1)*Math.max(160,row.clientWidth*.7),behavior:"smooth"})};
+window.fcGuestSearch=function(el){guestSearch=el.value;const id=el.id,pos=el.selectionStart;render();
+ const n=document.getElementById(id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}};
+window.fcGuestLayout=function(mode){guestLayout=mode==="grid"?"grid":"list";
+ try{sessionStorage.setItem("fc-guest-layout",guestLayout)}catch(e){}render()};
+function guestCatsHtml(cats){if(!cats.length)return "";
+ const ar=lang==="ar";
+ if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>
+  document.querySelectorAll(".guest-cat").forEach(el=>fcCatScroll(el)));
+ return `<div class="guest-cat-wrap"><div class="guest-cat" onscroll="fcCatScroll(this)"><button class="chip ${publicCat==="all"?"active":""}" onclick="publicCat='all';render()">${t("all")}</button>${cats.map(c=>`<button class="chip ${publicCat===c.id?"active":""}" onclick="publicCat='${c.id}';render()">${esc(c.name[lang])}</button>`).join("")}</div><button type="button" class="guest-cat-more" aria-label="${ar?"المزيد من التصنيفات":"More categories"}" title="${ar?"المزيد من التصنيفات":"More categories"}" onclick="fcCatMore(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>`}
+function guestToolsHtml(id){const ar=lang==="ar";
+ const listSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg>';
+ const gridSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>';
+ return `<div class="guest-tools"><input class="input guest-search-input" id="${id}" type="search" value="${esc(guestSearch)}" placeholder="${ar?"ابحث عن طبق…":"Search dishes…"}" aria-label="${ar?"ابحث عن طبق":"Search dishes"}" oninput="fcGuestSearch(this)"><div class="guest-layout-toggle" role="group" aria-label="${ar?"طريقة العرض":"Layout"}"><button type="button" aria-pressed="${guestLayout==="list"}" aria-label="${ar?"عرض قائمة":"List view"}" title="${ar?"عرض قائمة":"List view"}" onclick="fcGuestLayout('list')">${listSvg}</button><button type="button" aria-pressed="${guestLayout==="grid"}" aria-label="${ar?"عرض شبكة":"Grid view"}" title="${ar?"عرض شبكة":"Grid view"}" onclick="fcGuestLayout('grid')">${gridSvg}</button></div></div>`}
+function guestSectionsHtml(r,cats,mode){
+ const shown=cats.filter(c=>publicCat==="all"||c.id===publicCat)
+  .map(c=>({c,items:r.items.filter(i=>i.cat===c.id&&guestMatch(i)&&(mode!=="phone"||i.available))}))
+  .filter(x=>x.items.length);
+ if(!shown.length)return `<div class="guest-empty"><b>${lang==="ar"?"لا توجد أطباق مطابقة":"No dishes match your search"}</b><br><small>${lang==="ar"?"جرّب كلمة أخرى أو امسح البحث":"Try another word or clear the search"}</small></div>`;
+ return shown.map(({c,items})=>`<div class="guest-cat-head">${c.image?`<img src="${esc(assetSrc(c.image))}" alt="">`:""}<span class="eyebrow">${esc(c.name[lang])}</span></div><div class="guest-items ${guestLayout==="grid"?"grid":"list"}">${items.map(it=>it.available?guestItem(it):mode==="card"
+  ?`<div class="mini-dish clickable-meal sold-out" role="button" tabindex="0" aria-label="${esc(it.name[lang])} — ${tt("seeMore")}" onclick="itemDetail('${it.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();itemDetail('${it.id}')}"><img src="${assetSrc(it.img)}" alt="${esc(it.name[lang])}"><div><h4>${esc(it.name[lang])}</h4><p>${esc(it.desc[lang])}<br><span class="pill red">${tt("soldOut")}</span></p><span class="see-more">${tt("seeMore")}</span></div></div>`
+  :`<div class="mini-dish sold-out"><img src="${assetSrc(it.img)}" alt="${esc(it.name[lang])}"><div><h4>${esc(it.name[lang])}</h4><p>${esc(it.desc[lang])}<br><span class="pill red">${tt("soldOut")}</span></p></div></div>`).join("")}</div>`).join("")}
 function renderPublicView(){const r=R(),cats=sortedCats().filter(c=>c.active),tot=totalsFor(cartLines());
  const prof=(typeof NEXT!=="undefined"&&NEXT[tenantId]&&N().profile)||{};
  const profLogo=(typeof isUploadedImage==="function"&&isUploadedImage(prof.logo))?prof.logo:(r.logo||"");
  const profCover=prof.cover||r.hero;
  if(window.__FC_GUEST_MODE){const guestLogo=profLogo;const guestInitials=String(r.name[lang]||"F").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();return `<div class="guest-clean fc-menu-theme" style="${window.FC_MENU_THEMES?FC_MENU_THEMES.style(r.settings.theme):""}"><div class="guest-hero"><img class="guest-cover" width="820" height="312" src="${assetSrc(profCover)}" alt="${esc(r.name[lang])}"><div class="guest-identity"><div class="guest-logo-halo" aria-label="${esc(r.name[lang])} logo"><div class="guest-logo-inner">${guestLogo?`<img src="${esc(assetSrc(guestLogo))}" alt="${esc(r.name[lang])} logo">`:`<span aria-hidden="true">${esc(guestInitials)}</span>`}</div></div><h3>${esc(r.name[lang])}</h3></div></div>
 ${typeof dailyPostHero==="function"?dailyPostHero():""}
-${cats.length?`<div class="guest-cat"><button class="chip ${publicCat==="all"?"active":""}" onclick="publicCat='all';render()">${t("all")}</button>${cats.map(c=>`<button class="chip ${publicCat===c.id?"active":""}" onclick="publicCat='${c.id}';render()">${esc(c.name[lang])}</button>`).join("")}</div>`:""}
-${cats.filter(c=>publicCat==="all"||c.id===publicCat).map(c=>`<div class="guest-cat-head">${c.image?`<img src="${esc(assetSrc(c.image))}" alt="">`:""}<span class="eyebrow">${esc(c.name[lang])}</span></div>${r.items.filter(i=>i.cat===c.id).map(it=>it.available?guestItem(it):`<div class="mini-dish sold-out"><img src="${assetSrc(it.img)}" alt="${esc(it.name[lang])}"><div><h4>${esc(it.name[lang])}</h4><p>${esc(it.desc[lang])}<br><span class="pill red">${tt("soldOut")}</span></p></div></div>`).join("")}`).join("")}
+${guestCatsHtml(cats)}${guestToolsHtml("guestSearchMain")}
+${guestSectionsHtml(r,cats,"guest")}
 ${orderingOpen()?`<div class="cartbar"><span><b>${t("cart")}</b><br><small>${cartCount()} ${t("items")}</small></span><b>${cur(tot.total)}</b><button class="btn amber small" onclick="openCart()">${tt("viewCart")}</button></div>`:""}</div>`}
  return `<div class="section-head"><div><div class="eyebrow">${t("qr")} · ?menu=${r.slug}</div><h3>${t("publicTitle")}</h3><p>${t("publicCopy")} ${r.settings.whatsapp?`WhatsApp: ${esc(r.settings.whatsapp)}`:""}</p></div></div>
 ${!r.settings.ordering?`<article class="card" style="margin-bottom:18px"><b>${tt("orderingOff")}</b></article>`:""}
 <div class="public-layout"><article class="card fc-menu-theme" style="${window.FC_MENU_THEMES?FC_MENU_THEMES.style(r.settings.theme):""}"><div class="eyebrow">${tt("guestMenu")}</div><h3>${esc(r.name[lang])}</h3>${typeof dailyPostHero==="function"?dailyPostHero():""}
-<div class="guest-cat"><button class="chip ${publicCat==="all"?"active":""}" onclick="publicCat='all';render()">${t("all")}</button>${cats.map(c=>`<button class="chip ${publicCat===c.id?"active":""}" onclick="publicCat='${c.id}';render()">${esc(c.name[lang])}</button>`).join("")}</div>
-${cats.filter(c=>publicCat==="all"||c.id===publicCat).map(c=>`<div class="guest-cat-head">${c.image?`<img src="${esc(assetSrc(c.image))}" alt="">`:""}<span class="eyebrow">${esc(c.name[lang])}</span></div>${r.items.filter(i=>i.cat===c.id).map(it=>it.available?guestItem(it):`<div class="mini-dish clickable-meal sold-out" role="button" tabindex="0" aria-label="${esc(it.name[lang])} — ${tt("seeMore")}" onclick="itemDetail('${it.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();itemDetail('${it.id}')}"><img src="${assetSrc(it.img)}" alt="${esc(it.name[lang])}"><div><h4>${esc(it.name[lang])}</h4><p>${esc(it.desc[lang])}<br><span class="pill red">${tt("soldOut")}</span></p><span class="see-more">${tt("seeMore")}</span></div></div>`).join("")}`).join("")}</article>
+${guestCatsHtml(cats)}${guestToolsHtml("guestSearchCard")}
+${guestSectionsHtml(r,cats,"card")}</article>
 <div class="phone-slot"><div class="phone phone-fixed" id="publicPhone"><span class="phone-island" aria-hidden="true"></span><span class="phone-glass" aria-hidden="true"></span><div class="phone-screen fc-menu-theme" style="${window.FC_MENU_THEMES?FC_MENU_THEMES.style(r.settings.theme):""}"><div class="phone-scroll"><div class="phone-hero"><img width="820" height="312" src="${assetSrc(profCover)}" alt="${esc(r.name[lang])}"></div><div class="guest-identity"><div class="guest-logo-halo" aria-label="${esc(r.name[lang])} logo"><div class="guest-logo-inner">${profLogo?`<img src="${esc(assetSrc(profLogo))}" alt="${esc(r.name[lang])} logo">`:`<span aria-hidden="true">${esc(String(r.name[lang]||"F").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase())}</span>`}</div></div><h3>${esc(r.name[lang])}</h3></div><div class="phone-body">
-${cats.length?`<div class="guest-cat"><button class="chip ${publicCat==="all"?"active":""}" onclick="publicCat='all';render()">${t("all")}</button>${cats.map(c=>`<button class="chip ${publicCat===c.id?"active":""}" onclick="publicCat='${c.id}';render()">${esc(c.name[lang])}</button>`).join("")}</div>`:""}${typeof dailyPostHero==="function"?dailyPostHero():""}
-${cats.filter(c=>publicCat==="all"||c.id===publicCat).map(c=>`<div class="guest-cat-head">${c.image?`<img src="${esc(assetSrc(c.image))}" alt="">`:""}<span class="eyebrow">${esc(c.name[lang])}</span></div>${r.items.filter(i=>i.cat===c.id&&i.available).map(guestItem).join("")}`).join("")}
+${guestCatsHtml(cats)}${typeof dailyPostHero==="function"?dailyPostHero():""}${guestToolsHtml("guestSearchPhone")}
+${guestSectionsHtml(r,cats,"phone")}
 </div></div>${orderingOpen()?`<div class="cartbar"><span><b>${t("cart")}</b><br><small>${cartCount()} ${t("items")}</small></span><b>${cur(tot.total)}</b><button class="btn amber small" onclick="openCart()">${tt("viewCart")}</button></div>`:""}</div></div></div></div>`}
 let detailQty=1,detailItemId=null;
 function mealMeta(it){return `<div class="meal-meta"><span class="pill ${it.available?"green":"red"}">${it.available?tt("available"):(lang==="ar"?"نافد":"Sold out")}</span><span class="pill">⏱ ${it.prep} ${tt("minutes")}</span><span class="pill">🌶 ${tt("spiceLevels")[it.spice||0]}</span>${it.allergens?.length?`<span class="pill amber">⚠ ${esc(it.allergens.join(", "))}</span>`:""}${it.featured?`<span class="pill amber">${tt("featured")}</span>`:""}</div>`}
@@ -14590,7 +14659,7 @@ document.addEventListener("change",e=>{
  }
 },true);
 window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
-window.FC_BUILD="2026-12-25-theme-restore";
+window.FC_BUILD="2026-12-25-guest-tools";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -14791,6 +14860,11 @@ function mapOrder(o){
 }
 function applyMenu(menu,currency){
  const mapped=mapMenu(menu,currency),r=R();
+ if(!mapped.settings.theme&&window.FC_MENU_THEMES&&FC_MENU_THEMES.localTheme){
+  const saved=FC_MENU_THEMES.localTheme(realRestaurantId)||
+   FC_MENU_THEMES.localTheme(guestSlug)||FC_MENU_THEMES.localTheme(r.slug);
+  if(saved)mapped.settings.theme=saved;
+ }
  r.settings=mapped.settings;r.categories=mapped.categories;r.items=mapped.items;
  menuSnapshot=snapshotMenu();
 }
@@ -14913,7 +14987,9 @@ async function loadReal(membership){
  try{
   const data=await rpc("get_menu_orders",{p_restaurant_id:realRestaurantId});
   realPublished=!!data.is_published;
+  const serverTheme=data.menu&&data.menu.settings&&data.menu.settings.theme;
   applyMenu(data.menu,restaurant.currency);
+  if(!serverTheme&&R().settings.theme)saveMenuTheme(R().settings.theme).catch(()=>{});
   R().orders=(data.orders||[]).map(mapOrder);
   knownOrderIds=new Set(R().orders.map(o=>o._uuid));
   startOrderPolling();
@@ -15270,7 +15346,7 @@ function boot(){
  if(timer&&timer.unref)timer.unref();
 }
 window.FC_MENU_ORDERS={get realLoaded(){return realLoaded},
- get guestMode(){return guestMode},loadReal,loadGuest,refreshOrders,syncMenuNow,saveMenuTheme};
+ get guestMode(){return guestMode},loadReal,loadGuest,refreshOrders,syncMenuNow,saveMenuTheme,applyMenu};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
 else boot();
 })();
@@ -16626,7 +16702,10 @@ function resolveDark(theme){
 }
 function style(theme){const d=resolve(theme),k=resolveDark(theme);return `--mt-bg:${d.bg};--mt-surface:${d.surface};--mt-primary:${d.primary};--mt-accent:${d.accent};--mt-text:${d.text};--mt-muted:${d.muted};--mt-line:${d.line};--mt-on-primary:${d.onPrimary};--mt-on-accent:${d.onAccent};--mt-accent-ink:${d.accentInk};--mtd-bg:${k.bg};--mtd-surface:${k.surface};--mtd-primary:${k.primary};--mtd-accent:${k.accent};--mtd-text:${k.text};--mtd-muted:${k.muted};--mtd-line:${k.line};--mtd-on-primary:${k.onPrimary};--mtd-on-accent:${k.onAccent};--mtd-accent-ink:${k.accentInk}`}
 let pending=null;
-function current(){try{return (R().settings&&R().settings.theme)||{id:"navy-amber"}}catch(e){return{id:"navy-amber"}}}
+function current(){try{
+ const t=R().settings&&R().settings.theme;if(t)return t;
+ const saved=localTheme(R().slug)||localTheme(typeof tenantId!=="undefined"?tenantId:null);
+ return saved||{id:"navy-amber"}}catch(e){return{id:"navy-amber"}}}
 function previewHtml(theme){
  const ar=typeof lang!=="undefined"&&lang==="ar";
  return `<div class="theme-preview fc-menu-theme" style="${style(theme)}" id="themePreview">
@@ -16677,20 +16756,54 @@ window.fcLogoTheme=input=>{
   pending={id:"custom",primary,accent:second.hex};render();
   if(typeof toast==="function")toast(typeof lang!=="undefined"&&lang==="ar"?"أخذنا ألوان الشعار — راجع المعاينة ثم احفظ":"Logo colors taken — check the preview, then save");
  };img.src=URL.createObjectURL(f);};
+/* Saved-color record (Hossam, 2026-12-25): the chosen guest-menu color
+   is stored per restaurant on this device under its own key. Logout only
+   clears the session/context keys, never this record, and login restores
+   it when the server has no theme yet (migration 015 pending). The only
+   action that changes the saved color back is Restore default. */
+const THEME_KEY="foodieclicks-menu-theme-v1:";
+function themeScopes(){
+ const scopes=[];
+ try{const m=window.FC_AUTH&&FC_AUTH.membership;
+  if(m&&m.restaurant&&m.restaurant.id)scopes.push(m.restaurant.id)}catch(e){}
+ try{if(R().slug)scopes.push(R().slug)}catch(e){}
+ try{if(typeof tenantId!=="undefined"&&tenantId)scopes.push(tenantId)}catch(e){}
+ return [...new Set(scopes.filter(Boolean))];
+}
+function saveLocalTheme(theme){
+ const value=JSON.stringify(theme);let ok=false;
+ for(const scope of themeScopes()){
+  try{FC_STORE.setItem(THEME_KEY+scope,value);
+   if(FC_STORE.getItem(THEME_KEY+scope)===value)ok=true}catch(e){}}
+ return ok;
+}
+function localTheme(scope){
+ if(!scope)return null;
+ try{const raw=FC_STORE.getItem(THEME_KEY+scope);
+  const t=raw?JSON.parse(raw):null;
+  return t&&typeof t==="object"&&t.id?t:null}catch(e){return null}
+}
 window.fcSaveTheme=async(doneMsg)=>{
+ const ar=typeof lang!=="undefined"&&lang==="ar";
  const theme=pending||current();R().settings.theme=theme;pending=null;
+ const localOk=saveLocalTheme(theme);
  try{if(typeof N==="function"&&N().branding){N().branding.menuTheme=theme;saveNext()}}catch(e){}
  saveTenant();
  if(window.FC_AUTH&&FC_AUTH.session&&window.FC_MENU_ORDERS&&FC_MENU_ORDERS.saveMenuTheme){
   try{await FC_MENU_ORDERS.saveMenuTheme(theme)}catch(e){
-   if(typeof toast==="function")toast(typeof lang!=="undefined"&&lang==="ar"?"حُفظت المعاينة، ونشرها للضيوف يحتاج تحديث الخادم":"Preview saved; publishing to guests needs the server update");render();return}}
- if(typeof toast==="function")toast(doneMsg||(typeof lang!=="undefined"&&lang==="ar"?"حُفظت ألوان القائمة ✓":"Menu colors saved ✓"));
+   if(typeof toast==="function")toast(localOk
+    ?(ar?"حُفظت الألوان على هذا الجهاز ✓ وستبقى بعد تسجيل الخروج. نشرها للضيوف يحتاج تحديث الخادم":"Colors saved on this device ✓ and stay after logout. Publishing to guests needs the server update")
+    :(ar?"لم تُحفظ الألوان — جرّب مرة أخرى":"Colors were NOT saved — please try again"));
+   render();return}}
+ if(typeof toast==="function")toast(localOk
+  ?(doneMsg||(ar?"حُفظت ألوان القائمة ✓":"Menu colors saved ✓"))
+  :(ar?"لم تُحفظ الألوان — جرّب مرة أخرى":"Colors were NOT saved — please try again"));
  render();};
 /* Restore default (Hossam, 2026-12-25): one clear way back to the
    original navy-amber colors, saved through the exact same path. */
 window.fcRestoreTheme=()=>{pending={id:"navy-amber"};
  return window.fcSaveTheme(typeof lang!=="undefined"&&lang==="ar"?"استُعيدت الألوان الافتراضية ✓":"Default colors restored ✓")};
-window.FC_MENU_THEMES={PRESETS,derive,deriveDark,resolve,resolveDark,style,sectionHtml,contrast};
+window.FC_MENU_THEMES={PRESETS,derive,deriveDark,resolve,resolveDark,style,sectionHtml,contrast,localTheme,saveLocalTheme,THEME_KEY};
 })();
 </script>
 <script>
