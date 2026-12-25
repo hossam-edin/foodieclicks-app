@@ -18,7 +18,7 @@ w.fetch=async(url,opts={})=>{
   if(/\/auth\/v1\/factors$/.test(u)&&method==='POST'){
     const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#ffffff"/></svg>';
     factors=[{id:'factor-1',factor_type:'totp',status:'unverified'}];
-    return json({id:'factor-1',type:'totp',totp:{qr_code:'data:image/svg+xml;utf-8,'+svg,secret:'JBSWY3DPEHPK3PXP'}});
+    return json({id:'factor-1',type:'totp',totp:{qr_code:svg /* GoTrue HTTP returns RAW svg, no data: prefix */,secret:'JBSWY3DPEHPK3PXP'}});
   }
   if(u.includes('/challenge'))return json({id:'ch-1'});
   if(u.includes('/verify')){

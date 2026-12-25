@@ -14790,7 +14790,7 @@ document.addEventListener("change",e=>{
  }
 },true);
 window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
-window.FC_BUILD="2026-12-25-admin-board-v2";
+window.FC_BUILD="2026-12-25-mfa-qr-fix";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -17225,12 +17225,28 @@ function sectionsHtml(){
    id==="requests"&&state.requests.length?` (${state.requests.length})`:""}</button>`).join("")}</div>`;
 }
 function qrSrc(qr){
- /* GoTrue returns the QR as an SVG data URI; if the SVG markup is raw,
-    characters like # would truncate/break the <img>. Encode it safely. */
- const q=String(qr||"");
+ /* GoTrue HTTP API returns qr_code as RAW SVG markup ("<svg...>");
+    only the client libraries add the data: prefix. We call HTTP
+    directly, so handle raw SVG, data-URI with raw SVG, and already
+    encoded/base64 data URIs. (Bug 2026-12-25: raw SVG was put in
+    <img src> as-is and never rendered.) */
+ const q=String(qr||"").trim();
+ if(!q)return "";
+ if(q.startsWith("<svg")||q.startsWith("<?xml"))
+  return "data:image/svg+xml;utf8,"+encodeURIComponent(q);
  const m=q.match(/^data:image\/svg\+xml[^,]*,([\s\S]*)$/);
- if(m&&m[1].includes("<svg"))return "data:image/svg+xml;utf8,"+encodeURIComponent(m[1]);
+ if(m){
+  const body=m[1];
+  if(body.includes("<svg"))return "data:image/svg+xml;utf8,"+encodeURIComponent(body);
+  if(/%3Csvg/i.test(body))return "data:image/svg+xml;utf8,"+body.replace(/\+/g,"%20");
+  return q;
+ }
  return q;
+}
+function accountEmail(){try{return (session()&&session().user&&session().user.email)||""}catch(e){return ""}}
+function accountLabelHtml(){
+ const em=accountEmail();
+ return em?`<div class="record-meta" style="margin:8px 0">${L("This QR code belongs to this account:","رمز QR هذا خاص بهذا الحساب:")} <b dir="ltr">${esc(em)}</b><br>${L("In your authenticator app it will appear as Foodieclicks with this email.","سيظهر في تطبيق المصادقة باسم Foodieclicks مع هذا الإيميل.")}</div>`:"";
 }
 function mfaCard(){
  const vf=verifiedFactor();
@@ -17244,6 +17260,7 @@ function mfaCard(){
   inner=`<p class="muted"><b>${L("Step 2 of 3:","الخطوة 2 من 3:")}</b> ${L("Scan this QR code with your authenticator app (Google Authenticator or similar). Then type the 6-digit code it shows below. The code is typed here in the app only.",
    "امسح رمز QR هذا بتطبيق المصادقة (Google Authenticator أو ما يشبهه). ثم اكتب الرمز المكوّن من 6 أرقام الذي يظهره بالأسفل. يُكتب الرمز هنا في التطبيق فقط.")}</p>
    ${e.qr?`<div style="margin:12px 0"><img alt="${L("Authenticator QR code","رمز QR للمصادقة")}" src="${esc(qrSrc(e.qr))}" style="width:200px;height:200px;background:#fff;border-radius:12px;padding:8px"></div>`:""}
+   ${accountLabelHtml()}
    ${e.secret?`<div class="record-meta">${L("If the QR does not scan, add this key manually in the app:","إذا لم يعمل مسح الرمز، أضف هذا المفتاح يدويًا في التطبيق:")} <b dir="ltr" style="word-break:break-all">${esc(e.secret)}</b></div>`:""}
    <div class="row-actions" style="align-items:center">
     <input class="input" id="fcMfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" dir="ltr" style="width:140px">
@@ -17381,7 +17398,7 @@ function mfaError(e){
  if(/invalid|incorrect|expired/.test(m))
   return L("That code is not correct or has expired. Type the current code from the app.",
    "هذا الرمز غير صحيح أو انتهت صلاحيته. اكتب الرمز الحالي من التطبيق.");
- return L("Something went wrong. Try again.","حدث خطأ. حاول مرة أخرى.");
+ return L("Something went wrong","حدث خطأ")+(e&&e.message?": "+String(e.message).slice(0,160):"")+L(". Try again.",". حاول مرة أخرى.");
 }
 window.fcAdminMfaEnroll=async function(){
  if(state.busy)return;state.busy=true;state.mfaError="";render();
@@ -17391,7 +17408,7 @@ window.fcAdminMfaEnroll=async function(){
    try{await auth().api(`/auth/v1/factors/${f.id}`,{method:"DELETE"})}catch(e){}
   }
   const data=await auth().api("/auth/v1/factors",{method:"POST",
-   body:JSON.stringify({factor_type:"totp",friendly_name:"Foodieclicks admin"})});
+   body:JSON.stringify({factor_type:"totp",issuer:"Foodieclicks",friendly_name:"Foodieclicks admin"+(accountEmail()?" ("+accountEmail()+")":"")})});
   const totp=(data&&data.totp)||{};
   state.enroll={factorId:data.id,qr:totp.qr_code||"",secret:totp.secret||"",uri:totp.uri||""};
   if(!state.enroll.qr&&!state.enroll.secret)throw new Error("empty enroll response");
@@ -17443,10 +17460,28 @@ const auth=()=>window.FC_AUTH||null;
 const session=()=>auth()&&auth().session;
 const verifiedFactor=()=>state.factors.find(f=>f.factor_type==="totp"&&f.status==="verified");
 function qrSrc(qr){
- const q=String(qr||"");
+ /* GoTrue HTTP API returns qr_code as RAW SVG markup ("<svg...>");
+    only the client libraries add the data: prefix. We call HTTP
+    directly, so handle raw SVG, data-URI with raw SVG, and already
+    encoded/base64 data URIs. (Bug 2026-12-25: raw SVG was put in
+    <img src> as-is and never rendered.) */
+ const q=String(qr||"").trim();
+ if(!q)return "";
+ if(q.startsWith("<svg")||q.startsWith("<?xml"))
+  return "data:image/svg+xml;utf8,"+encodeURIComponent(q);
  const m=q.match(/^data:image\/svg\+xml[^,]*,([\s\S]*)$/);
- if(m&&m[1].includes("<svg"))return "data:image/svg+xml;utf8,"+encodeURIComponent(m[1]);
+ if(m){
+  const body=m[1];
+  if(body.includes("<svg"))return "data:image/svg+xml;utf8,"+encodeURIComponent(body);
+  if(/%3Csvg/i.test(body))return "data:image/svg+xml;utf8,"+body.replace(/\+/g,"%20");
+  return q; /* base64 or already valid */
+ }
  return q;
+}
+function accountEmail(){try{return (session()&&session().user&&session().user.email)||""}catch(e){return ""}}
+function accountLabelHtml(){
+ const em=accountEmail();
+ return em?`<div class="record-meta" style="margin:8px 0">${L("This QR code belongs to this account:","رمز QR هذا خاص بهذا الحساب:")} <b dir="ltr">${esc(em)}</b><br>${L("In your authenticator app it will appear as Foodieclicks with this email.","سيظهر في تطبيق المصادقة باسم Foodieclicks مع هذا الإيميل.")}</div>`:"";
 }
 function errText(e){
  const m=String(e&&e.message||"").toLowerCase();
@@ -17459,8 +17494,7 @@ function errText(e){
  if(/aal2|assurance/.test(m))
   return L("For safety, sign out and sign in again with your code, then try turning it off.",
    "للأمان، سجّل الخروج ثم ادخل مرة أخرى برمزك، ثم حاول الإيقاف.");
- return L("Something went wrong. Check your connection and try again.",
-  "حدث خطأ. تحقق من الاتصال وحاول مرة أخرى.");
+ return L("Something went wrong","حدث خطأ")+(e&&e.message?": "+String(e.message).slice(0,160):"")+L(". Check your connection and try again.",". تحقق من الاتصال وحاول مرة أخرى.");
 }
 async function loadFactors(){
  if(state.loading||!session())return;
@@ -17486,6 +17520,7 @@ function cardHtml(){
   inner=`<p class="muted"><b>${L("Step 2 of 3:","الخطوة 2 من 3:")}</b> ${L("Scan this QR code with your authenticator app (Google Authenticator or similar), then type the 6-digit code it shows. The code is typed here in the app only — never send it to anyone.",
    "امسح رمز QR هذا بتطبيق المصادقة (Google Authenticator أو ما يشبهه)، ثم اكتب الرمز المكوّن من 6 أرقام الذي يظهره. يُكتب الرمز هنا في التطبيق فقط — لا ترسله لأي شخص أبدًا.")}</p>
    ${e.qr?`<div style="margin:12px 0"><img alt="${L("Authenticator QR code","رمز QR للمصادقة")}" src="${esc(qrSrc(e.qr))}" style="width:200px;height:200px;background:#fff;border-radius:12px;padding:8px"></div>`:""}
+   ${accountLabelHtml()}
    ${e.secret?`<div class="record-meta">${L("If the QR does not scan, add this key manually in the app:","إذا لم يعمل مسح الرمز، أضف هذا المفتاح يدويًا في التطبيق:")} <b dir="ltr" style="word-break:break-all">${esc(e.secret)}</b></div>`:""}
    <p class="muted" style="line-height:1.65"><b>${L("Important:","مهم:")}</b> ${L("keep your phone and authenticator app safe. If you lose them, you will need Foodieclicks support to get back into your account.",
     "حافظ على هاتفك وتطبيق المصادقة. إذا فقدتهما، ستحتاج إلى دعم فودي كليكس للعودة إلى حسابك.")}</p>
@@ -17528,7 +17563,7 @@ window.fcUserMfaEnroll=async function(){
    try{await auth().api(`/auth/v1/factors/${f.id}`,{method:"DELETE"})}catch(e){}
   }
   const data=await auth().api("/auth/v1/factors",{method:"POST",
-   body:JSON.stringify({factor_type:"totp",friendly_name:"Foodieclicks account"})});
+   body:JSON.stringify({factor_type:"totp",issuer:"Foodieclicks",friendly_name:"Foodieclicks"+(accountEmail()?" ("+accountEmail()+")":"")})});
   const totp=(data&&data.totp)||{};
   state.enroll={factorId:data.id,qr:totp.qr_code||"",secret:totp.secret||""};
   if(!state.enroll.qr&&!state.enroll.secret)throw new Error("empty enroll response");
