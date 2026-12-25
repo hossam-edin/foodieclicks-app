@@ -41,9 +41,12 @@ const tick=()=>new Promise(r=>setTimeout(r,60));
   await w.fcMfaGateVerify();await tick();await tick();
   assert(challenged,'TOTP challenge requested from Supabase Auth');
   body=w.document.body.textContent;
-  assert(body.includes('Potato Lab'),'board loads after MFA (aal2)');
-  assert(body.includes('Approve & activate'),'pending request shown');
+  assert(body.includes('Published restaurants'),'overview counters load after MFA (aal2)');
   assert(body.includes('Authenticator is on'),'MFA status shown as on');
+  w.fcAdminSection('requests');await tick();
+  body=w.document.body.textContent;
+  assert(body.includes('Potato Lab'),'request restaurant shown');
+  assert(body.includes('Approve & activate'),'pending request shown');
   // approve with confirm modal -> decide RPC -> request disappears
   w.fcAdminDecide('req1','approved');await tick();
   assert(w.document.body.textContent.includes('subscription changes immediately'),'confirm dialog explains activation');

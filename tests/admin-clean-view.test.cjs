@@ -37,11 +37,14 @@ const txt=sel=>{const e=w.document.querySelector(sel);return e?e.textContent:''}
   if(scenario==='admin'){
     assert.strictEqual(T.view,'plans','admin lands on board');
     assert(content.includes('Platform administration'),'board heading');
-    assert(content.includes('Potato Lab'),'restaurants listed');
+    assert(content.includes('Published restaurants'),'overview counters');
     assert(content.includes('Admin security'),'MFA card on board');
+    w.fcAdminSection('restaurants');await tick();
+    assert(txt('#content').includes('Potato Lab'),'restaurants table listed');
+    w.fcAdminSection('overview');await tick();
     for(const bad of ['Branding','Home CMS','Portfolio','Billing tool','Billing history','Users & roles','Support access','My restaurant','Create test restaurant'])
       assert(!content.includes(bad),'no restaurant tab/heading: '+bad);
-    assert(nav.includes('Platform admin')&&!nav.includes('Dashboard')&&!nav.includes('Live Orders'),'sidebar admin only: '+nav);
+    assert(nav.includes('Overview')&&nav.includes('Restaurants')&&nav.includes('Audit log')&&!nav.includes('Dashboard')&&!nav.includes('Live Orders'),'sidebar admin sections: '+nav);
     assert(bar.includes('Platform admin')&&!bar.includes('Live Orders')&&!bar.includes('QR'),'taskbar admin only: '+bar);
     assert.strictEqual(txt('#topTitle'),'Platform admin','top title admin');
     assert(!txt('#topEyebrow').includes('restaurant'),'no My Restaurant eyebrow');

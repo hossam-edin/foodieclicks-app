@@ -781,6 +781,93 @@ console.log(JSON.stringify({{netSales:pc.netSales,foodCost:pc.food,labourCost:pc
     check("admin board: non-admin 42501, list/approve/reject + audit",
           admin_board)
 
+    # ---- admin board v2 (migration 018) --------------------------------
+    def admin_board_v2():
+        denied = []
+        for user in ["ownerA", "outsider"]:
+            for q, params in [
+                    ("select public.admin_overview()", None),
+                    ("select public.admin_list_new_users(10)", None),
+                    ("select public.admin_audit_log(10)", None),
+                    ("select public.admin_set_restaurant_suspended"
+                     "(%s, true, 'x')", (A,))]:
+                db.as_user(user)
+                denied.append(db.denied42501(q, params))
+        db.as_admin()
+        db.sql("insert into public.platform_admins (user_id) values (%s) "
+               "on conflict do nothing", (U["ownerB"],))
+        db.sql("update public.restaurants set is_published=true "
+               "where id=%s", (A,))
+        conn.commit()
+        try:
+            db.as_user("ownerB")  # platform admin
+            ov = db.one("select public.admin_overview()")
+            conn.rollback()
+            db.as_user("ownerB")
+            users = db.one("select public.admin_list_new_users(50)")
+            conn.rollback()
+            db.as_user("ownerB")
+            rests = db.one("select public.admin_list_restaurants()")
+            conn.rollback()
+            row_a = next((r for r in rests if r["slug"] == "iso-a"), None)
+            ok_counters = (ov["totalRestaurants"] >= 2
+                           and ov["publishedRestaurants"] >= 1
+                           and "newSignupsWeek" in ov
+                           and "restaurantsWithoutMenu" in ov
+                           and "aiUnitsThisMonth" in ov
+                           and any(u["email"] == EMAIL["ownerA"]
+                                   for u in users)
+                           and row_a is not None
+                           and "menuItems" in row_a
+                           and "lastActivityAt" in row_a
+                           and "aiUnitsThisMonth" in row_a)
+            # suspend: guest menu + guest order blocked server-side
+            db.as_user("ownerB")
+            out = db.one("select public.admin_set_restaurant_suspended"
+                         "(%s, true, 'test suspension')", (A,))
+            conn.commit()
+            db.as_user("outsider")
+            menu_null = db.one(
+                "select public.get_public_menu('iso-a') is null")
+            conn.rollback()
+            db.as_user("outsider")
+            order_denied = db.denied(
+                "select public.place_guest_order('iso-a', %s::jsonb)",
+                (json.dumps([{"item_id": item_id, "qty": 1}]),))
+            # audit log shows the suspension with the admin actor
+            db.as_user("ownerB")
+            log = db.one("select public.admin_audit_log(50)")
+            conn.rollback()
+            ok_audit = any(e["action"] == "restaurant.suspended"
+                           and e["actorEmail"] == EMAIL["ownerB"]
+                           for e in log)
+            # reactivate: guest menu back
+            db.as_user("ownerB")
+            db.one("select public.admin_set_restaurant_suspended"
+                   "(%s, false, null)", (A,))
+            conn.commit()
+            db.as_user("outsider")
+            menu_back = db.one(
+                "select public.get_public_menu('iso-a') is not null")
+            conn.rollback()
+            ok = (all(denied) and ok_counters
+                  and out.get("suspendedAt") is not None
+                  and menu_null and order_denied and ok_audit
+                  and menu_back)
+            return ok, (f"denied={denied} counters={ok_counters} "
+                        f"menu_null={menu_null} order_denied={order_denied} "
+                        f"audit={ok_audit} menu_back={menu_back}")
+        finally:
+            db.as_admin()
+            db.sql("update public.restaurants set suspended_at=null, "
+                   "suspended_by=null, suspension_reason=null where id=%s",
+                   (A,))
+            db.sql("delete from public.platform_admins where user_id=%s",
+                   (U["ownerB"],))
+            conn.commit()
+    check("admin board v2: counters/users/audit, suspend blocks guest",
+          admin_board_v2)
+
     # ---- function execute whitelist (2026-12-24 attacker review) --------
     # Supabase default privileges grant EXECUTE to anon/authenticated on
     # every new public function; revoking "from public, anon" leaves the
@@ -790,8 +877,10 @@ console.log(JSON.stringify({{netSales:pc.netSales,foodCost:pc.food,labourCost:pc
     # after confirming they check membership/role themselves.
     AUTHENTICATED_WHITELIST = {
         "accept_staff_invite", "accounting_summary", "adjust_stock",
-        "admin_decide_plan_request", "admin_list_plan_requests",
-        "admin_list_restaurants",
+        "admin_audit_log", "admin_decide_plan_request",
+        "admin_list_new_users", "admin_list_plan_requests",
+        "admin_list_restaurants", "admin_overview",
+        "admin_set_restaurant_suspended",
         "archive_employee", "archive_stock_item", "can_edit_menu",
         "can_identity_details", "can_manage_stock", "can_salary_details",
         "can_supplier_costs", "can_view_accounting", "can_view_hr",

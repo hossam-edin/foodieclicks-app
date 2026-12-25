@@ -21,7 +21,9 @@ end $$;
 create table if not exists auth.users (
   id uuid primary key,
   email text,
-  raw_user_meta_data jsonb not null default '{}'::jsonb
+  raw_user_meta_data jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  last_sign_in_at timestamptz
 );
 
 -- Same contract as Supabase: uid comes from the request JWT claims.

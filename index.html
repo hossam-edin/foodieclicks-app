@@ -7893,7 +7893,7 @@ ${r.categories.map(c=>`<div class="eyebrow" style="margin:18px 0 4px">${c.name[l
 if(view==="orders"){h=`<div class="section-head"><div><div class="eyebrow">${r.name[lang]}</div><h3>${t("ordersTitle")}</h3><p>${t("ordersCopy")}</p></div></div><div class="grid">${r.orders.map(orderCard).join("")}</div>`}
 if(view==="accounting"){const a=r.accounting;h=`<div class="section-head"><div><div class="eyebrow">${r.name[lang]}</div><h3>${t("accountingTitle")}</h3><p>${t("accountingCopy")}</p></div></div>
 <div class="grid g4">${stat(t("income"),money(a.income),"+9.8%")}${stat(t("supplierPayments"),money(a.suppliers),"31.7%")}${stat(t("salaries"),money(a.salaries),"27.8%")}${stat(t("net"),money(a.net),"+14.2%")}</div>
-<article class="card" style="margin-top:18px"><h3>${t("recent")}</h3><div class="table-wrap"><table><thead><tr><th>${t("date")}</th><th>${t("record")}</th><th>${t("type")}</th><th>${t("amount")}</th></tr></thead><tbody>${a.records.map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td><td><span class="pill navy">${x[2]}</span></td><td><b style="color:${x[3]>=0?"var(--green)":"var(--red)"}">${x[3]>=0?"+":"−"}${money(Math.abs(x[3]))}</b></td></tr>`).join("")}</tbody></table></div></article>`}
+<article class="card" style="margin-top:18px"><h3>${t("recent")}</h3><div class="table-wrap" style="overflow-x:auto"><table style="min-width:760px"><thead><tr><th>${t("date")}</th><th>${t("record")}</th><th>${t("type")}</th><th>${t("amount")}</th></tr></thead><tbody>${a.records.map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td><td><span class="pill navy">${x[2]}</span></td><td><b style="color:${x[3]>=0?"var(--green)":"var(--red)"}">${x[3]>=0?"+":"−"}${money(Math.abs(x[3]))}</b></td></tr>`).join("")}</tbody></table></div></article>`}
 if(view==="plans"){h=`<div class="section-head"><div><div class="eyebrow">${r.name[lang]}</div><h3>${t("plansTitle")}</h3><p>${t("plansCopy")}</p></div></div>
 <div class="grid g2"><article class="card plan featured"><span class="pill amber">${t("current")}</span><h4>${t("growth")}</h4><p>${t("growthCopy")}</p><ul><li>${t("menu")}</li><li>${t("orders")}</li><li>${t("accounting")}</li><li>${t("employees")}</li><li>${t("stock")}</li></ul></article>
 <article class="card plan"><span class="pill">${t("featured")}</span><h4>${t("pro")}</h4><p>${t("proCopy")}</p><ul><li>AI Assistant</li><li>Image Studio</li><li>${lang==="ar"?"تقارير متقدمة":"Advanced reports"}</li></ul></article></div>
@@ -10719,7 +10719,7 @@ function summaryCards(list){
  const moneyOut=list.reduce((s,r)=>s+Math.max(0,-signedAmount(r)),0);
  return `<div class="mini-grid">${miniStat(aa("totalIn"),cur(moneyIn),list.length+" "+aa("records"))}${miniStat(aa("totalOut"),cur(moneyOut))}${miniStat(aa("netCash"),cur(cashNet(list)))}${miniStat(aa("estimatedNet"),cur(operatingNet(list)))}</div>
  <div class="formula" style="margin-top:14px">${aa("formula")}</div>
- <article class="card" style="margin-top:16px"><h3>${aa("breakdown")}</h3><div class="table-wrap"><table><thead><tr><th>${aa("method")}</th><th>${aa("grossIn")}</th><th>${aa("grossOut")}</th><th>${aa("netCash")}</th></tr></thead><tbody>${methodBreakdown(list).map(x=>`<tr><td><b>${aa(x.method)}</b></td><td class="amount-pos">${cur(x.in)}</td><td class="amount-neg">${cur(x.out)}</td><td><b>${cur(x.in-x.out)}</b></td></tr>`).join("")}</tbody></table></div></article>`;
+ <article class="card" style="margin-top:16px"><h3>${aa("breakdown")}</h3><div class="table-wrap" style="overflow-x:auto"><table style="min-width:760px"><thead><tr><th>${aa("method")}</th><th>${aa("grossIn")}</th><th>${aa("grossOut")}</th><th>${aa("netCash")}</th></tr></thead><tbody>${methodBreakdown(list).map(x=>`<tr><td><b>${aa(x.method)}</b></td><td class="amount-pos">${cur(x.in)}</td><td class="amount-neg">${cur(x.out)}</td><td><b>${cur(x.in-x.out)}</b></td></tr>`).join("")}</tbody></table></div></article>`;
 }
 function acctToolbar(showType=false,hideStatus=false){
  const statuses=["all","paid","pending","outstanding","repaid"];
@@ -12870,7 +12870,7 @@ summaryCards=function(list){const moneyIn=list.reduce((s,r)=>s+Math.max(0,signed
  return `<div class="mini-grid">${miniStat(aa("totalIn"),cur(moneyIn),list.length+" "+aa("records"))}${miniStat(aa("totalOut"),cur(moneyOut))}${miniStat(L2("Net cash (period)","الصافي النقدي (الفترة)"),cur(cashNet(list)),L2("settled cash only","النقد المسدد فقط"))}${miniStat(L2("Accrual operating net","صافي التشغيل بالاستحقاق"),cur(operatingNet(list)),L2("incl. pending, ex purchases","يشمل المعلق، دون المشتريات"))}</div>
  <div class="mini-grid" style="margin-top:12px">${miniStat(L2("Net sales","صافي المبيعات"),cur(pc.netSales),L2("ex VAT & service","دون الضريبة والخدمة"))}${miniStat(L2("Food cost","تكلفة الأكل"),pc.foodPct+"%",cur(pc.food))}${miniStat(L2("Labour cost","تكلفة العمالة"),pc.labourPct+"%",cur(pc.labour))}${miniStat("Prime cost",pc.primePct+"%",L2("food + labour","أكل + عمالة"))}</div>
  <div class="formula" style="margin-top:14px">${L2("Net cash = settled money in − settled money out (incl. supplier payments, advances, withdrawals). Accrual operating net = net sales (ex VAT/service) − expenses − food consumed − labour. Purchases are cash/liability, not operating cost. VAT due: ","الصافي النقدي = الداخل المسدد − الخارج المسدد (يشمل مدفوعات الموردين والسُلف والسحوبات). صافي التشغيل بالاستحقاق = صافي المبيعات (دون الضريبة والخدمة) − المصروفات − الأكل المستهلك − العمالة. المشتريات نقد والتزام، ليست تكلفة تشغيل. ضريبة مستحقة: ")}${cur(pc.vat)} · ${L2("Service: ","خدمة: ")}${cur(pc.service)}</div>
- <article class="card" style="margin-top:16px"><h3>${aa("breakdown")}</h3><div class="table-wrap"><table><thead><tr><th>${aa("method")}</th><th>${aa("grossIn")}</th><th>${aa("grossOut")}</th><th>${L2("Net cash (period)","الصافي النقدي (الفترة)")}</th></tr></thead><tbody>${methodBreakdown(list).map(x=>`<tr><td><b>${aa(x.method)}</b></td><td class="amount-pos">${cur(x.in)}</td><td class="amount-neg">${cur(x.out)}</td><td><b>${cur(x.in-x.out)}</b></td></tr>`).join("")}</tbody></table></div></article>`};
+ <article class="card" style="margin-top:16px"><h3>${aa("breakdown")}</h3><div class="table-wrap" style="overflow-x:auto"><table style="min-width:760px"><thead><tr><th>${aa("method")}</th><th>${aa("grossIn")}</th><th>${aa("grossOut")}</th><th>${L2("Net cash (period)","الصافي النقدي (الفترة)")}</th></tr></thead><tbody>${methodBreakdown(list).map(x=>`<tr><td><b>${aa(x.method)}</b></td><td class="amount-pos">${cur(x.in)}</td><td class="amount-neg">${cur(x.out)}</td><td><b>${cur(x.in-x.out)}</b></td></tr>`).join("")}</tbody></table></div></article>`};
 /* ---- record row: slim equal keys, short labels ---- */
 recordRow=function(r){const sign=r.type==="revenue"||r.type==="advanceRepayment"?1:r.type==="deduction"?0:-1;
  const settled=r.type==="supplierPayment"&&r.status==="pending"&&Math.max(0,Number(r.amount)-sumRecords(O().records.filter(x=>x.settlementOf===r.id||x.repaymentOf===r.id)))<=0;
@@ -13108,7 +13108,7 @@ summaryCards=function(list,scope){const pc=primeCost(list);const cc=cashClosing(
  <div class="formula" style="margin-top:14px"><b>${L3("Cash closing","الإغلاق النقدي")}</b> = ${L3("opening float + settled money in − settled money out (purchases, advances, withdrawals are cash only here)","عهدة الافتتاح + الداخل المسدد − الخارج المسدد (المشتريات والسُلف والسحوبات نقد هنا فقط)")}.<br>
  <b>${L3("Operating profit","الربح التشغيلي")}</b> = ${L3("revenue ex VAT/service − accrued expenses − food consumption − labour","الإيراد دون الضريبة والخدمة − المصروفات المستحقة − استهلاك الأكل − العمالة")} (${cur(pc.netSales)} − ${cur(pc.accruedExpenses)} − ${cur(pc.food)} − ${cur(pc.labour)}).<br>
  VAT: ${L3("output","مخرجات")} ${cur(pc.vat)} − ${L3("input","مدخلات")} ${cur(pc.inputVat)} = <b>${L3("VAT liability","التزام الضريبة")} ${cur(pc.vatLiability)}</b> · ${L3("Service","خدمة")} ${cur(pc.service)}</div>
- <article class="card" style="margin-top:16px"><h3>${aa("breakdown")}</h3><div class="table-wrap"><table><thead><tr><th>${aa("method")}</th><th>${aa("grossIn")}</th><th>${aa("grossOut")}</th><th>${L3("Net cash","الصافي النقدي")}</th></tr></thead><tbody>${methodBreakdown(list).map(x=>`<tr><td><b>${aa(x.method)}</b></td><td class="amount-pos">${cur(x.in)}</td><td class="amount-neg">${cur(x.out)}</td><td><b>${cur(x.in-x.out)}</b></td></tr>`).join("")}</tbody></table></div></article>`};
+ <article class="card" style="margin-top:16px"><h3>${aa("breakdown")}</h3><div class="table-wrap" style="overflow-x:auto"><table style="min-width:760px"><thead><tr><th>${aa("method")}</th><th>${aa("grossIn")}</th><th>${aa("grossOut")}</th><th>${L3("Net cash","الصافي النقدي")}</th></tr></thead><tbody>${methodBreakdown(list).map(x=>`<tr><td><b>${aa(x.method)}</b></td><td class="amount-pos">${cur(x.in)}</td><td class="amount-neg">${cur(x.out)}</td><td><b>${cur(x.in-x.out)}</b></td></tr>`).join("")}</tbody></table></div></article>`};
 /* 11+12: start 3 cards, rest progressive, reset developer-only */
 let acctMore=false;
 window.acctShowMore=function(){acctMore=!acctMore;render()};
@@ -14417,7 +14417,7 @@ function applyRealIdentity(){
   if(context&&context.is_platform_admin&&typeof CURRENT_USER!=="undefined"){
    CURRENT_USER.role="platform_admin";CURRENT_USER.isSuperAdmin=true;CURRENT_USER.grants=[];
    CURRENT_USER.email=session&&session.user&&session.user.email;delete CURRENT_USER.restaurantId;
-   const foot=document.querySelector(".side-foot");if(foot)foot.textContent=tx("realFoot")+(session&&session.user?" · "+session.user.email:"");
+   const foot=document.querySelector(".side-foot");if(foot)foot.textContent=(ar()?"حساب أدمن المنصة":"Platform admin account")+(session&&session.user?" · "+session.user.email:"");
    const logoutBtn=$id("fcLogoutBtn");if(logoutBtn)logoutBtn.textContent=tx("logout");
   }
   return;
@@ -14445,7 +14445,10 @@ function applyRealIdentity(){
   CURRENT_USER.restaurantId=r.id;
  }
  const label=document.querySelector('[data-i18n="activeRestaurant"]');if(label)label.textContent=tx("restaurant");
- const foot=document.querySelector(".side-foot");if(foot)foot.textContent=tx("realFoot")+(session&&session.user?" · "+session.user.email:"");
+ const foot=document.querySelector(".side-foot");
+ if(foot)foot.textContent=((context&&context.is_platform_admin&&typeof window.fcAdminMode==="function"&&window.fcAdminMode())
+  ?(ar()?"حساب أدمن المنصة":"Platform admin account"):tx("realFoot"))
+  +(session&&session.user?" · "+session.user.email:"");
  const memberships=(context&&context.memberships)||[activeMembership];
  [$id("tenantSelect"),$id("mobileTenantSelect")].forEach(sel=>{
   if(!sel)return;sel.innerHTML="";
@@ -14787,7 +14790,7 @@ document.addEventListener("change",e=>{
  }
 },true);
 window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
-window.FC_BUILD="2026-12-25-admin-clean-view";
+window.FC_BUILD="2026-12-25-admin-board-v2";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -16980,6 +16983,8 @@ const planName=id=>(PLAN_NAME[id]||{en:id||"—",ar:id||"—"})[lang==="ar"?"ar"
 const kindName=k=>({plan_change:L("Plan change","تغيير الباقة"),cycle_change:L("Billing cycle change","تغيير دورة الفوترة"),cancel:L("Cancellation","إلغاء الاشتراك"),resume:L("Resume subscription","استئناف الاشتراك")}[k]||k);
 const cycleName=c=>c==="yearly"?L("Yearly","سنوي"):L("Monthly","شهري");
 const state={loading:false,loaded:false,error:"",restaurants:[],requests:[],
+ overview:null,users:[],audit:[],v2:false,section:"overview",
+ search:"",planFilter:"",statusFilter:"",
  mfaChecked:false,factors:[],enroll:null,busy:false,mfaError:""};
 const auth=()=>window.FC_AUTH||null;
 const session=()=>auth()&&auth().session;
@@ -16990,6 +16995,8 @@ function aal(){
 const verifiedFactor=()=>state.factors.find(f=>f.factor_type==="totp"&&f.status==="verified");
 function fmtDay(d){if(!d)return "—";const dt=new Date(d);if(isNaN(dt))return "—";
  return dt.toLocaleDateString(lang==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"short",year:"numeric"})}
+function fmtWhen(d){if(!d)return "—";const dt=new Date(d);if(isNaN(dt))return "—";
+ return dt.toLocaleString(lang==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}
 async function loadMfa(){
  try{const u=await auth().api("/auth/v1/user",{method:"GET"});
   state.factors=Array.isArray(u&&u.factors)?u.factors:[];
@@ -17009,6 +17016,19 @@ async function load(force){
    auth().rpc("admin_list_plan_requests",{})]);
   state.restaurants=Array.isArray(rests)?rests:[];
   state.requests=Array.isArray(reqs)?reqs:[];
+  /* Migration 018 data (counters/users/audit). Until 018 is applied
+     these RPCs 404: degrade gracefully, counters fall back to what
+     the restaurant list itself proves, nothing is invented. */
+  try{
+   const [ov,users,audit]=await Promise.all([
+    auth().rpc("admin_overview",{}),
+    auth().rpc("admin_list_new_users",{p_limit:50}),
+    auth().rpc("admin_audit_log",{p_limit:100})]);
+   state.overview=ov||null;
+   state.users=Array.isArray(users)?users:[];
+   state.audit=Array.isArray(audit)?audit:[];
+   state.v2=true;
+  }catch(e){state.v2=false;state.overview=null;state.users=[];state.audit=[]}
   state.loaded=true;
  }catch(e){
   const m=String(e&&e.message||"");
@@ -17036,20 +17056,173 @@ function requestCard(r){
    <button class="btn small ghost" onclick="fcAdminDecide('${esc(r.id)}','rejected')">${L("Reject","رفض")}</button>
   </div></article>`;
 }
-function restaurantCard(r){
+function statusOf(r){
+ if(r.suspendedAt)return{label:L("Suspended","موقوف"),pill:"red",key:"suspended"};
+ if(r.archivedAt)return{label:L("Archived","مؤرشف"),pill:"red",key:"archived"};
+ if(r.cancelAtPeriodEnd)return{label:L("Cancels at period end","يُلغى في نهاية الفترة"),pill:"amber",key:"cancel"};
+ return{label:({active:L("Active","نشطة"),trialing:L("Trial","تجريبية"),past_due:L("Past due","متأخرة"),cancelled:L("Cancelled","ملغاة")}[r.status]||r.status||""),
+  pill:r.status==="cancelled"?"red":r.status==="past_due"?"amber":"green",key:r.status||"active"};
+}
+function restaurantRow(r){
  const name=lang==="ar"?(r.nameAr||r.name):r.name;
- const status=r.archivedAt?L("Archived","مؤرشف")
-  :r.cancelAtPeriodEnd?L("Cancels at period end","يُلغى في نهاية الفترة")
-  :({active:L("Active","نشطة"),trialing:L("Trial","تجريبية"),past_due:L("Past due","متأخرة"),cancelled:L("Cancelled","ملغاة")}[r.status]||r.status||"");
- const pill=r.archivedAt||r.status==="cancelled"?"red":r.cancelAtPeriodEnd||r.status==="past_due"?"amber":"green";
- return `<article class="card platform-card">
-  <span class="pill ${pill}">${esc(status)}</span>
-  ${r.pendingRequests?`<span class="pill amber">${r.pendingRequests} ${L("pending request(s)","طلب معلّق")}</span>`:""}
-  <h4>${esc(name||r.slug||"")}</h4>
-  <div class="record-meta">${esc(r.slug||"")}${r.city?" · "+esc(r.city):""} · ${r.isPublished?L("Published","منشورة"):L("Not published","غير منشورة")}</div>
-  <div class="record-meta">${esc(planName(r.planId))} · ${esc(cycleName(r.cycle))} · ${L("Renewal","التجديد")}: ${esc(fmtDay(r.renewalDate))}</div>
-  <div class="record-meta">${L("Owner","المالك")}: ${esc(r.ownerEmail||"—")} · ${L("Since","منذ")} ${esc(fmtDay(r.createdAt))}</div>
+ const st=statusOf(r);
+ const menu=r.menuItems==null?"—":String(r.menuItems);
+ const ai=r.aiUnitsThisMonth==null?"—":String(r.aiUnitsThisMonth);
+ return `<tr>
+  <td><b>${esc(name||r.slug||"")}</b><div class="record-meta">${esc(r.slug||"")}${r.city?" · "+esc(r.city):""} · ${r.isPublished&&!r.suspendedAt?L("Published","منشورة"):L("Not published","غير منشورة")}</div>
+  ${r.suspensionReason?`<div class="record-meta">${esc(r.suspensionReason)}</div>`:""}</td>
+  <td>${esc(r.ownerEmail||"—")}<div class="record-meta">${L("Since","منذ")} ${esc(fmtDay(r.createdAt))}</div></td>
+  <td>${esc(planName(r.planId))}<div class="record-meta">${esc(cycleName(r.cycle))}</div></td>
+  <td><span class="pill ${st.pill}">${esc(st.label)}</span>
+  ${r.pendingRequests?`<div class="record-meta">${r.pendingRequests} ${L("pending request(s)","طلب معلّق")}</div>`:""}</td>
+  <td>${esc(fmtDay(r.renewalDate))}</td>
+  <td>${esc(menu)}</td>
+  <td>${esc(ai)}</td>
+  <td>${esc(fmtWhen(r.lastActivityAt))}</td>
+  <td>${state.v2?(r.suspendedAt
+    ?`<button class="btn small" onclick="fcAdminSuspend('${esc(r.id)}',false)">${L("Reactivate","إعادة تفعيل")}</button>`
+    :`<button class="btn small ghost" onclick="fcAdminSuspend('${esc(r.id)}',true)">${L("Suspend","إيقاف")}</button>`):"—"}</td>
+ </tr>`;
+}
+function filteredRestaurants(){
+ const q=state.search.trim().toLowerCase();
+ return state.restaurants.filter(r=>{
+  if(state.planFilter&&r.planId!==state.planFilter)return false;
+  if(state.statusFilter&&statusOf(r).key!==state.statusFilter)return false;
+  if(!q)return true;
+  return [r.name,r.nameAr,r.slug,r.ownerEmail,r.city]
+   .some(v=>String(v||"").toLowerCase().includes(q));
+ });
+}
+function counters(){
+ const ov=state.overview||{};
+ const rests=state.restaurants;
+ const weekAgo=Date.now()-7*864e5;
+ return{
+  total:ov.totalRestaurants!=null?ov.totalRestaurants:rests.length,
+  published:ov.publishedRestaurants!=null?ov.publishedRestaurants
+   :rests.filter(r=>r.isPublished&&!r.suspendedAt&&!r.archivedAt).length,
+  newSignups:ov.newSignupsWeek!=null?ov.newSignupsWeek:"—",
+  newRestaurants:ov.newRestaurantsWeek!=null?ov.newRestaurantsWeek
+   :rests.filter(r=>new Date(r.createdAt)>=weekAgo).length,
+  withoutMenu:ov.restaurantsWithoutMenu!=null?ov.restaurantsWithoutMenu
+   :(rests.some(r=>r.menuItems!=null)?rests.filter(r=>!r.menuItems).length:"—"),
+  pending:ov.pendingRequests!=null?ov.pendingRequests:state.requests.length,
+  suspended:ov.suspendedRestaurants!=null?ov.suspendedRestaurants
+   :rests.filter(r=>r.suspendedAt).length,
+  aiMonth:ov.aiUnitsThisMonth!=null?ov.aiUnitsThisMonth:"—"};
+}
+function statCard(label,value,delta){
+ return `<article class="card stat"><div class="label">${esc(label)}</div><div class="value">${esc(String(value))}</div><div class="delta">${esc(delta)}</div></article>`;
+}
+function overviewHtml(){
+ const c=counters();
+ let h=`<div class="grid g4" style="margin-top:18px">
+  ${statCard(L("Restaurants","المطاعم"),c.total,L("on the platform","على المنصة"))}
+  ${statCard(L("Published restaurants","مطاعم منشورة"),c.published,L("visible to guests","ظاهرة للضيوف"))}
+  ${statCard(L("New signups this week","تسجيلات جديدة هذا الأسبوع"),c.newSignups,L("new accounts, last 7 days","حسابات جديدة، آخر 7 أيام"))}
+  ${statCard(L("Restaurants without a menu","مطاعم بدون قائمة"),c.withoutMenu,L("no menu items yet","لا أصناف في القائمة بعد"))}
+  ${statCard(L("New restaurants this week","مطاعم جديدة هذا الأسبوع"),c.newRestaurants,L("created, last 7 days","أُنشئت، آخر 7 أيام"))}
+  ${statCard(L("Pending requests","طلبات معلّقة"),c.pending,L("waiting for your decision","بانتظار قرارك"))}
+  ${statCard(L("Suspended","موقوفة"),c.suspended,L("guest menu blocked","قائمة الضيف محجوبة"))}
+  ${statCard(L("AI usage this month","استهلاك الذكاء الاصطناعي هذا الشهر"),c.aiMonth,L("units, all restaurants","وحدة، كل المطاعم"))}
+ </div>`;
+ h+=`<p class="muted" style="line-height:1.65;margin:14px 0 0">${L("Real server numbers only — no demo data. A restaurant's own plan/renewal is its subscription record, not platform income.",
+  "أرقام حقيقية من الخادم فقط — لا بيانات تجريبية. خطة المطعم وتجديده سجل اشتراكه، وليس دخلًا للمنصة.")}</p>`;
+ return h;
+}
+function restaurantsHtml(){
+ const rows=filteredRestaurants();
+ const planOpts=["",...Object.keys(PLAN_NAME)].map(id=>
+  `<option value="${id}"${state.planFilter===id?" selected":""}>${id?esc(planName(id)):L("All plans","كل الخطط")}</option>`).join("");
+ const statusOpts=[["",L("All statuses","كل الحالات")],["active",L("Active","نشطة")],
+  ["trialing",L("Trial","تجريبية")],["past_due",L("Past due","متأخرة")],
+  ["cancelled",L("Cancelled","ملغاة")],["suspended",L("Suspended","موقوفة")],
+  ["archived",L("Archived","مؤرشفة")]].map(([v,label])=>
+  `<option value="${v}"${state.statusFilter===v?" selected":""}>${esc(label)}</option>`).join("");
+ let h=`<div class="row-actions" style="margin-top:18px;align-items:center;flex-wrap:wrap">
+  <input class="input" id="fcAdminSearch" type="search" value="${esc(state.search)}"
+   placeholder="${L("Search name, slug or owner email…","ابحث بالاسم أو الرابط أو إيميل المالك…")}"
+   oninput="fcAdminSearch(this.value)" style="min-width:220px;flex:1">
+  <select class="input" aria-label="${L("Plan","الخطة")}" onchange="fcAdminFilter('plan',this.value)">${planOpts}</select>
+  <select class="input" aria-label="${L("Status","الحالة")}" onchange="fcAdminFilter('status',this.value)">${statusOpts}</select>
+ </div>`;
+ h+=rows.length
+  ?`<article class="card" style="margin-top:14px"><div class="table-wrap" style="overflow-x:auto"><table style="min-width:760px">
+    <thead><tr><th>${L("Restaurant","المطعم")}</th><th>${L("Owner","المالك")}</th>
+    <th>${L("Plan","الخطة")}</th><th>${L("Status","الحالة")}</th>
+    <th>${L("Renewal","التجديد")}</th><th>${L("Menu items","أصناف القائمة")}</th>
+    <th>${L("AI / month","ذكاء اصطناعي / شهر")}</th>
+    <th>${L("Last activity","آخر نشاط")}</th><th></th></tr></thead>
+    <tbody>${rows.map(restaurantRow).join("")}</tbody></table></div>
+    <p class="muted" style="line-height:1.65;margin:12px 0 0">${L("Last activity = latest guest order, menu edit or profile update. AI usage counts recorded units this month (0 until AI tools record usage).",
+     "آخر نشاط = أحدث طلب ضيف أو تعديل قائمة أو تحديث ملف. استهلاك الذكاء الاصطناعي يحسب الوحدات المسجلة هذا الشهر (صفر حتى تسجل أدوات الذكاء استخدامًا).")}</p></article>`
+  :`<article class="card" style="margin-top:14px"><p class="muted">${state.restaurants.length
+     ?L("No restaurant matches this search/filter.","لا مطعم يطابق هذا البحث/الفلتر.")
+     :L("No restaurants yet.","لا توجد مطاعم بعد.")}</p></article>`;
+ return h;
+}
+function requestsHtml(){
+ return state.requests.length
+  ?`<div class="grid g2" style="margin-top:18px">${state.requests.map(requestCard).join("")}</div>`
+  :`<article class="card" style="margin-top:18px"><p class="muted">${L("No pending requests. When a restaurant asks to change its plan, it appears here for your approval after payment.",
+     "لا توجد طلبات معلّقة. عندما يطلب مطعم تغيير خطته، يظهر هنا لموافقتك بعد الدفع.")}</p></article>`;
+}
+function usersHtml(){
+ if(!state.v2)return v2Notice();
+ if(!state.users.length)return `<article class="card" style="margin-top:18px"><p class="muted">${L("No users yet.","لا مستخدمين بعد.")}</p></article>`;
+ return `<article class="card" style="margin-top:18px"><div class="table-wrap" style="overflow-x:auto"><table style="min-width:760px">
+  <thead><tr><th>${L("Email","الإيميل")}</th><th>${L("Signed up","تاريخ التسجيل")}</th>
+  <th>${L("Last sign-in","آخر دخول")}</th><th>${L("Restaurants","المطاعم")}</th><th></th></tr></thead>
+  <tbody>${state.users.map(u=>`<tr><td>${esc(u.email||"—")}</td>
+   <td>${esc(fmtDay(u.createdAt))}</td><td>${esc(fmtWhen(u.lastSignInAt))}</td>
+   <td>${esc(String(u.restaurantCount==null?"—":u.restaurantCount))}</td>
+   <td>${u.isPlatformAdmin?`<span class="pill amber">${L("Platform admin","أدمن المنصة")}</span>`:""}</td></tr>`).join("")}
+  </tbody></table></div></article>`;
+}
+function supportHtml(){
+ return `<article class="card" style="margin-top:18px">
+  <h3>${L("Support","الدعم")}</h3>
+  <p class="muted" style="line-height:1.65">${L("There is no support access into restaurant data yet — by design. This board shows restaurant identity, subscription and usage only; menus, orders, accounting and staff records stay closed, including to the platform admin.",
+   "لا يوجد بعد وصول دعم إلى بيانات المطعم — وهذا مقصود بالتصميم. هذه اللوحة تعرض هوية المطعم واشتراكه واستهلاكه فقط؛ القوائم والطلبات والمحاسبة وسجلات الموظفين تبقى مغلقة، حتى أمام أدمن المنصة.")}</p>
+  <p class="muted" style="line-height:1.65">${L("Support today is by email: the restaurant describes the problem and shares screenshots. A future phase may add restaurant-approved, time-limited support access with a reason, expiry and audit record — it will be announced here when it truly exists.",
+   "الدعم اليوم بالإيميل: يصف المطعم المشكلة ويرسل لقطات شاشة. قد تضيف مرحلة لاحقة وصول دعم بموافقة المطعم ولمدة محددة مع سبب وانتهاء وسجل تدقيق — وسيُعلن هنا عندما يوجد فعلًا.")}</p>
  </article>`;
+}
+const AUDIT_LABEL={
+ "subscription.request_approved":()=>L("Plan request approved","اعتُمد طلب خطة"),
+ "subscription.request_rejected":()=>L("Plan request rejected","رُفض طلب خطة"),
+ "restaurant.suspended":()=>L("Restaurant suspended","أُوقف مطعم"),
+ "restaurant.reactivated":()=>L("Restaurant reactivated","أُعيد تفعيل مطعم")};
+function auditHtml(){
+ if(!state.v2)return v2Notice();
+ if(!state.audit.length)return `<article class="card" style="margin-top:18px"><p class="muted">${L("No admin decisions recorded yet. Approvals, rejections, suspensions and reactivations will appear here with who did them and when.",
+   "لا قرارات أدمن مسجلة بعد. الموافقات والرفض والإيقاف وإعادة التفعيل ستظهر هنا مع من فعلها ومتى.")}</p></article>`;
+ return `<article class="card" style="margin-top:18px"><div class="table-wrap" style="overflow-x:auto"><table style="min-width:760px">
+  <thead><tr><th>${L("When","متى")}</th><th>${L("Decision","القرار")}</th>
+  <th>${L("Restaurant","المطعم")}</th><th>${L("By","بواسطة")}</th></tr></thead>
+  <tbody>${state.audit.map(a=>`<tr><td>${esc(fmtWhen(a.createdAt))}</td>
+   <td>${esc((AUDIT_LABEL[a.action]||(()=>a.action))())}
+   ${a.metadata&&a.metadata.reason?`<div class="record-meta">${esc(a.metadata.reason)}</div>`:""}</td>
+   <td>${esc(a.restaurantName||a.restaurantSlug||"—")}</td>
+   <td>${esc(a.actorEmail||"—")}</td></tr>`).join("")}
+  </tbody></table></div></article>`;
+}
+function v2Notice(){
+ return `<article class="card" style="margin-top:18px"><p class="muted">${L("This section needs the admin board v2 server update (migration 018), which is not applied yet. It will fill with real data once applied in Supabase.",
+  "هذا القسم يحتاج تحديث خادم لوحة الأدمن v2 (migration 018) ولم يُطبق بعد. سيمتلئ ببيانات حقيقية فور تطبيقه في Supabase.")}</p></article>`;
+}
+const SECTIONS=[["overview",()=>L("Overview","نظرة عامة")],
+ ["restaurants",()=>L("Restaurants","المطاعم")],
+ ["requests",()=>L("Plan requests","طلبات الخطط")],
+ ["users",()=>L("New users","المستخدمون الجدد")],
+ ["support",()=>L("Support","الدعم")],
+ ["audit",()=>L("Audit log","سجل التدقيق")]];
+function sectionsHtml(){
+ return `<div class="row-actions" style="margin-top:16px;flex-wrap:wrap" role="tablist" aria-label="${L("Admin sections","أقسام الأدمن")}">${
+  SECTIONS.map(([id,label])=>`<button type="button" role="tab" aria-selected="${state.section===id}"
+   class="chip${state.section===id?" active":""}" onclick="fcAdminSection('${id}')">${esc(label())}${
+   id==="requests"&&state.requests.length?` (${state.requests.length})`:""}</button>`).join("")}</div>`;
 }
 function qrSrc(qr){
  /* GoTrue returns the QR as an SVG data URI; if the SVG markup is raw,
@@ -17108,27 +17281,66 @@ function boardHtml(){
   h+=`<article class="card" style="margin-top:18px"><p class="muted">${L("Loading restaurants and requests…","جارٍ تحميل المطاعم والطلبات…")}</p></article>`;
  if(!verifiedFactor())h+=mfaCard();
  if(state.loaded){
-  h+=`<div class="grid g2" style="margin-top:18px">
-   <article class="card stat"><div class="label">${L("Restaurants","المطاعم")}</div><div class="value">${state.restaurants.length}</div><div class="delta">${L("on the platform","على المنصة")}</div></article>
-   <article class="card stat"><div class="label">${L("Pending requests","طلبات معلّقة")}</div><div class="value">${state.requests.length}</div><div class="delta">${L("waiting for your decision","بانتظار قرارك")}</div></article></div>`;
-  h+=`<h3 style="margin:22px 0 10px">${L("Plan & billing requests","طلبات الخطط والفوترة")}</h3>`;
-  h+=state.requests.length
-   ?`<div class="grid g2">${state.requests.map(requestCard).join("")}</div>`
-   :`<article class="card"><p class="muted">${L("No pending requests. When a restaurant asks to change its plan, it appears here for your approval after payment.",
-      "لا توجد طلبات معلّقة. عندما يطلب مطعم تغيير خطته، يظهر هنا لموافقتك بعد الدفع.")}</p></article>`;
-  h+=`<h3 style="margin:22px 0 10px">${L("Restaurants & subscriptions","المطاعم والاشتراكات")}</h3>`;
-  h+=state.restaurants.length
-   ?`<div class="grid g2">${state.restaurants.map(restaurantCard).join("")}</div>`
-   :`<article class="card"><p class="muted">${L("No restaurants yet.","لا توجد مطاعم بعد.")}</p></article>`;
+  if(!state.v2)h+=`<article class="card" style="margin-top:18px"><p class="muted">${L("Admin board v2 server update (migration 018) is not applied yet: counters below come from the restaurant list, and New users / Audit log / Suspend wait for it. Nothing shown is invented.",
+   "تحديث خادم لوحة الأدمن v2 (migration 018) لم يُطبق بعد: العدّادات بالأسفل من قائمة المطاعم، والمستخدمون الجدد وسجل التدقيق والإيقاف بانتظاره. لا شيء معروض مخترع.")}</p></article>`;
+  h+=sectionsHtml();
+  h+=state.section==="restaurants"?restaurantsHtml()
+    :state.section==="requests"?requestsHtml()
+    :state.section==="users"?usersHtml()
+    :state.section==="support"?supportHtml()
+    :state.section==="audit"?auditHtml()
+    :overviewHtml();
   h+=`<div class="row-actions" style="margin-top:14px"><button class="btn small ghost" onclick="fcAdminReload()">${L("Refresh","تحديث")}</button></div>`;
  }
- if(verifiedFactor())h+=mfaCard();
- if(false&&auth()&&!auth().membership)
-  h+=`<article class="card" style="margin-top:18px"><h3>${L("Admin test restaurant","مطعم تجريبي للأدمن")}</h3>
-   <p class="muted">${L("Create your own test restaurant to try every feature unlocked.","أنشئ مطعمك التجريبي الخاص لتجربة كل الميزات مفتوحة.")}</p>
-   <div class="row-actions"><button class="btn" onclick="fcStartAdminTestRestaurant()">${L("Create test restaurant","إنشاء مطعم تجريبي")}</button></div></article>`;
+ if(verifiedFactor()&&state.section==="overview")h+=mfaCard();
  return h;
 }
+window.fcAdminSection=function(id){
+ if(!SECTIONS.some(([k])=>k===id))return;
+ state.section=id;
+ if(typeof window.fcSwitchWorkspace==="function")window.fcSwitchWorkspace("admin");
+ render();
+};
+window.fcAdminSearch=function(v){
+ state.search=String(v||"");render();
+ const el=document.getElementById("fcAdminSearch");
+ if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}
+};
+window.fcAdminFilter=function(kind,v){
+ if(kind==="plan")state.planFilter=v;else state.statusFilter=v;
+ render();
+};
+window.fcAdminSuspend=function(id,suspend){
+ const r=state.restaurants.find(x=>x.id===id);if(!r)return;
+ const name=lang==="ar"?(r.nameAr||r.name):r.name;
+ openModal(`<div class="eyebrow">${L("Platform admin","إدارة المنصة")}</div>
+  <h3>${suspend?L("Suspend restaurant","إيقاف مطعم"):L("Reactivate restaurant","إعادة تفعيل مطعم")}</h3>
+  <p class="muted" style="line-height:1.65">${suspend
+   ?esc(L(`Suspend ${name}? Guests will no longer see its menu or place orders. The owner keeps internal access. This is recorded in the audit log.`,
+          `إيقاف ${name}؟ لن يرى الضيوف قائمته ولن يطلبوا. يحتفظ المالك بالدخول الداخلي. ويُسجل هذا في سجل التدقيق.`))
+   :esc(L(`Reactivate ${name}? Its guest menu and ordering return immediately. This is recorded in the audit log.`,
+          `إعادة تفعيل ${name}؟ تعود قائمة الضيف والطلب فورًا. ويُسجل هذا في سجل التدقيق.`))}</p>
+  ${suspend?`<label class="record-meta" for="fcSuspendReason">${L("Reason (optional, shown in audit log)","السبب (اختياري، يظهر في سجل التدقيق)")}</label>
+  <input class="input" id="fcSuspendReason" maxlength="500" style="width:100%;margin-top:6px">`:""}
+  <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">${L("Cancel","إلغاء")}</button>
+  <button class="btn" onclick="fcAdminSuspendConfirm('${esc(id)}',${suspend?"true":"false"})">${suspend?L("Suspend","إيقاف"):L("Reactivate","إعادة تفعيل")}</button></div>`);
+};
+window.fcAdminSuspendConfirm=async function(id,suspend){
+ if(state.busy)return;state.busy=true;
+ const reason=suspend?((document.getElementById("fcSuspendReason")||{}).value||"").trim():"";
+ closeModal();
+ try{
+  await auth().rpc("admin_set_restaurant_suspended",
+   {p_restaurant_id:id,p_suspended:suspend,p_reason:reason||null});
+  toast(suspend?L("Restaurant suspended ✓ Guest menu blocked.","أُوقف المطعم ✓ حُجبت قائمة الضيف.")
+               :L("Restaurant reactivated ✓","أُعيد تفعيل المطعم ✓"));
+  state.loaded=false;await load(true);
+ }catch(e){
+  toast(L("Could not save. The v2 server update (migration 018) may not be applied yet.",
+          "تعذّر الحفظ. قد لا يكون تحديث خادم v2 (migration 018) مطبقًا بعد."));
+ }
+ state.busy=false;render();
+};
 window.fcAdminReload=function(){state.loaded=false;state.mfaChecked=false;state.gated=false;load(true)};
 window.fcAdminDecide=function(id,decision){
  const r=state.requests.find(x=>x.id===id);if(!r)return;
@@ -17419,7 +17631,18 @@ function adjustShell(){
  }
  const nav=document.getElementById("mainNav");
  if(adminMode()){
-  if(nav)nav.innerHTML=`<button class="active" data-view="plans" aria-current="page" onclick="fcSwitchWorkspace('admin')"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/></svg></span><span class="nav-label">${L("Platform admin","إدارة المنصة")}</span></button>`;
+  const foot=document.querySelector(".side-foot");
+  if(foot)foot.textContent=L("Platform admin account","حساب أدمن المنصة")
+   +(auth()&&auth().session&&auth().session.user?" · "+auth().session.user.email:"");
+  const sec=(window.FC_ADMIN&&FC_ADMIN.state&&FC_ADMIN.state.section)||"overview";
+  const item=(id,en,ar)=>`<button class="${sec===id?"active":""}" data-view="plans" ${sec===id?'aria-current="page"':""} onclick="fcAdminSection('${id}')"><span class="nav-label">${L(en,ar)}</span></button>`;
+  if(nav)nav.innerHTML=
+   item("overview","Overview","نظرة عامة")+
+   item("restaurants","Restaurants","المطاعم")+
+   item("requests","Plan requests","طلبات الخطط")+
+   item("users","New users","المستخدمون الجدد")+
+   item("support","Support","الدعم")+
+   item("audit","Audit log","سجل التدقيق");
   const eb=document.getElementById("topEyebrow"),tt=document.getElementById("topTitle");
   if(eb)eb.textContent=L("Foodieclicks platform","منصة فودي كليكس");
   if(tt)tt.textContent=L("Platform admin","إدارة المنصة");
@@ -17452,7 +17675,17 @@ function adjustMobile(){
    const more=document.getElementById("mobileMoreBtn");
    if(more)more.addEventListener("click",()=>{const h=document.getElementById("mobileHamburger");if(h)h.click()});
   }
-  if(drawerNav)drawerNav.innerHTML=`<button type="button" class="active" aria-current="page" onclick="closeMobileDrawer();fcSwitchWorkspace('admin')"><span>${L("Platform admin","إدارة المنصة")}</span></button>`;
+  if(drawerNav){
+   const sec=(window.FC_ADMIN&&FC_ADMIN.state&&FC_ADMIN.state.section)||"overview";
+   const ditem=(id,en,ar)=>`<button type="button" class="${sec===id?"active":""}" onclick="closeMobileDrawer();fcAdminSection('${id}')"><span>${L(en,ar)}</span></button>`;
+   drawerNav.innerHTML=
+    ditem("overview","Overview","نظرة عامة")+
+    ditem("restaurants","Restaurants","المطاعم")+
+    ditem("requests","Plan requests","طلبات الخطط")+
+    ditem("users","New users","المستخدمون الجدد")+
+    ditem("support","Support","الدعم")+
+    ditem("audit","Audit log","سجل التدقيق");
+  }
  }else if(bar){bar.style.gridTemplateColumns=""}
 }
 const prevRenderShell=renderShell;
@@ -17468,9 +17701,8 @@ renderPlansView=function(){
   if(typeof plansTab!=="undefined")plansTab="platform";
   return `<div class="section-head"><div><div class="eyebrow">${L("Foodieclicks platform","منصة فودي كليكس")}</div>
    <h3>${L("Platform administration","إدارة المنصة")}</h3>
-   <p>${L("Restaurants, subscriptions and plan requests. Restaurant records stay closed unless the restaurant approves time-limited support access.",
-        "المطاعم والاشتراكات وطلبات الخطط. سجلات المطعم تبقى مغلقة ما لم يوافق المطعم على وصول دعم مؤقت.")}</p></div>
-   <div class="row-actions"><button class="btn small ghost" onclick="fcLogout()">${L("Sign out","تسجيل الخروج")}</button></div></div>
+   <p>${L("Restaurants, subscriptions, usage and admin decisions. Restaurant records stay closed: this board sees identity and subscription only, and there is no support access into restaurant data yet.",
+        "المطاعم والاشتراكات والاستهلاك وقرارات الأدمن. سجلات المطعم تبقى مغلقة: هذه اللوحة ترى الهوية والاشتراك فقط، ولا يوجد بعد وصول دعم إلى بيانات المطعم.")}</p></div></div>
    ${window.FC_ADMIN?FC_ADMIN.boardHtml():""}`;
  }
  return prevPlans();
