@@ -11332,8 +11332,7 @@ function renderPlansView(){
   body=`${nextHead(xx("portfolio"),xx("demoOnly"),`<button class="btn" onclick="portfolioForm()">${xx("addProject")}</button>`)}<div class="grid g2">${N().portfolio.length?N().portfolio.map(p=>`<article class="card media-card media-wide"><img src="${esc(assetSrc(p.image))}" alt=""><div class="media-body"><span class="pill ${p.published?"green":"amber"}">${p.published?xx("published"):xx("draft")}</span><h4>${esc(loc(p.title))}</h4><p class="muted">${esc(loc(p.category))} · ${esc(loc(p.location))}</p>${p.imageMeta?`<div class="doc-saved">${upText("photoSaved")} · ${esc(p.imageMeta.name||"")} · ${fmtSavedAt(p.imageMeta.savedAt)}</div>`:""}<div class="row-actions"><button class="btn small" onclick="togglePortfolio('${p.id}')">${p.published?xx("unpublish"):xx("publish")}</button><button class="icon-btn" onclick="portfolioForm('${p.id}')">${xx("edit")}</button><button class="icon-btn danger" onclick="deletePortfolio('${p.id}')">${xx("del")}</button></div></div></article>`).join(""):emptyCard()}</div>`;
  }
  else if(plansTab==="platform"){
-  body=`${nextHead(xx("platformTitle"),xx("platformCopy"))}<div class="grid g2">${Object.values(DATA).map(r=>`<article class="card platform-card"><span class="pill ${r.id===tenantId?"amber":"navy"}">${r.id===tenantId?xx("active"):xx("tenant")}</span><h4>${esc(r.name[lang])}</h4><div class="record-meta">${esc(r.slug)} · ${xx("health")}: ${xx("healthOk")} · ${xx("currentPlan")}: ${planById((NEXT[r.id]?.subscription?.planId)||"growth").name[lang]}</div><div class="row-actions"><button class="btn small" disabled style="opacity:.6" aria-label="${xx("openData")} — ${xx("closedByDesign")}" title="${xx("openData")} — ${xx("closedByDesign")}">${lang==="ar"?"البيانات مغلقة":"Data closed"}</button></div></article>`).join("")}</div>
-  ${(window.FC_AUTH&&FC_AUTH.session&&!FC_AUTH.membership)?`<article class="card" style="margin-top:18px"><h3>${lang==="ar"?"مطعم تجريبي للأدمن":"Admin test restaurant"}</h3><p class="muted">${lang==="ar"?"أنشئ مطعمك التجريبي الخاص لتجربة كل الميزات مفتوحة.":"Create your own test restaurant to try every feature unlocked."}</p><div class="row-actions"><button class="btn" onclick="fcStartAdminTestRestaurant()">${lang==="ar"?"إنشاء مطعم تجريبي":"Create test restaurant"}</button></div></article>`:""}<article class="card" style="margin-top:18px"><h3>${xx("support")}</h3><p class="muted">${xx("supportCopy")}</p><div class="row-actions"><button class="btn" onclick="setPlansTab('support')">${xx("request")}</button></div></article>`;
+  body=`${nextHead(xx("platformTitle"),xx("platformCopy"))}${window.FC_ADMIN?FC_ADMIN.boardHtml():""}`;
  }
  return `${nextHead(t("plansTitle"),t("plansCopy"))}${tabs}${body}`;
 }
@@ -12116,7 +12115,7 @@ render=function(){
  function accordionize(){
   const enteringPage=lastEaseView!==view;lastEaseView=view;
   if(view==="dashboard"&&enteringPage&&typeof dashOpenSection!=="undefined")dashOpenSection=null;
-  if(["dashboard","publicMenu","profile","qrCode"].includes(view)){lastEasePageKey=null;return}
+  if(["dashboard","publicMenu","profile","qrCode"].includes(view)||(view==="plans"&&typeof plansTab!=="undefined"&&plansTab==="platform")){lastEasePageKey=null;return}
   const root=document.querySelector("#content > section.view");
   if(!root||root.querySelector(":scope > .ease-stack"))return;
   let nodes=[...root.children].filter(n=>n.nodeType===1);
@@ -14699,7 +14698,7 @@ document.addEventListener("change",e=>{
  }
 },true);
 window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
-window.FC_BUILD="2026-12-25-onboarding-signout";
+window.FC_BUILD="2026-12-25-admin-board-mfa";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -14735,7 +14734,7 @@ window.FC_BUILD="2026-12-25-onboarding-signout";
   const u=new URL(location.href);u.searchParams.set("v",v.build);location.replace(u.toString());
  }).catch(()=>{});
 }catch(e){}})();
-window.FC_AUTH={get session(){return session},get context(){return context},get membership(){return activeMembership},rpc,logout:window.fcLogout,realWorkspaceId,ensureRealWorkspace,ensureFresh,refreshSession};
+window.FC_AUTH={get session(){return session},get context(){return context},get membership(){return activeMembership},rpc,logout:window.fcLogout,realWorkspaceId,ensureRealWorkspace,ensureFresh,refreshSession,api,saveSession};
 /* Boot gate: dashboard stays behind one stable screen until menu+ops+
    workspace have loaded, so refresh shows it once, not 3-4 fades. */
 (function(){let n=0;const t=setInterval(()=>{n++;
@@ -16873,6 +16872,247 @@ window.FC_MENU_THEMES={PRESETS,derive,deriveDark,resolve,resolveDark,style,secti
    setTimeout(()=>d.bar.removeEventListener("click",kill,{capture:true}),350)}};
  document.addEventListener("pointerup",end);
  document.addEventListener("pointercancel",end);
+})();
+</script>
+<script>
+/* Real platform-admin board + admin MFA (2026-12-25).
+   Data comes only from the admin-only RPCs of migration 017
+   (admin_list_restaurants / admin_list_plan_requests /
+   admin_decide_plan_request); the server rejects non-admins with
+   42501. No tenant internals are shown here by design.
+   MFA: Supabase Auth TOTP via REST (this app has no supabase-js).
+   If the admin has a verified factor, the board stays locked until
+   a TOTP challenge raises the session to aal2. Codes are typed only
+   in the app, never in chat. Restaurant owners are not forced. */
+(function(){
+const L=(en,ar)=>lang==="ar"?ar:en;
+const PLAN_NAME={emenu:{en:"E-Menu",ar:"باقة القائمة الإلكترونية"},menu:{en:"Menu",ar:"باقة القائمة"},growth:{en:"Growth",ar:"باقة التطوير"},pro:{en:"Pro",ar:"باقة احتراف"}};
+const planName=id=>(PLAN_NAME[id]||{en:id||"—",ar:id||"—"})[lang==="ar"?"ar":"en"];
+const kindName=k=>({plan_change:L("Plan change","تغيير الباقة"),cycle_change:L("Billing cycle change","تغيير دورة الفوترة"),cancel:L("Cancellation","إلغاء الاشتراك"),resume:L("Resume subscription","استئناف الاشتراك")}[k]||k);
+const cycleName=c=>c==="yearly"?L("Yearly","سنوي"):L("Monthly","شهري");
+const state={loading:false,loaded:false,error:"",restaurants:[],requests:[],
+ mfaChecked:false,factors:[],enroll:null,busy:false};
+const auth=()=>window.FC_AUTH||null;
+const session=()=>auth()&&auth().session;
+function aal(){
+ try{const p=String(session().access_token).split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+  return JSON.parse(atob(p+"=".repeat((4-p.length%4)%4))).aal||"aal1"}catch(e){return "aal1"}
+}
+const verifiedFactor=()=>state.factors.find(f=>f.factor_type==="totp"&&f.status==="verified");
+function fmtDay(d){if(!d)return "—";const dt=new Date(d);if(isNaN(dt))return "—";
+ return dt.toLocaleDateString(lang==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"short",year:"numeric"})}
+async function loadMfa(){
+ try{const u=await auth().api("/auth/v1/user",{method:"GET"});
+  state.factors=Array.isArray(u&&u.factors)?u.factors:[];
+ }catch(e){state.factors=[]}
+ state.mfaChecked=true;
+}
+async function load(force){
+ if(state.loading||!session())return;
+ if(state.loaded&&!force)return;
+ state.loading=true;state.error="";
+ try{
+  if(!state.mfaChecked)await loadMfa();
+  if(verifiedFactor()&&aal()!=="aal2"){state.loading=false;state.gated=true;render();return}
+  const [rests,reqs]=await Promise.all([
+   auth().rpc("admin_list_restaurants",{}),
+   auth().rpc("admin_list_plan_requests",{})]);
+  state.restaurants=Array.isArray(rests)?rests:[];
+  state.requests=Array.isArray(reqs)?reqs:[];
+  state.loaded=true;
+ }catch(e){
+  const m=String(e&&e.message||"");
+  state.error=(e&&e.status===404)||/PGRST202|admin_list_|schema cache/i.test(m)
+   ?L("The admin board server update (migration 017) is not applied yet. Restaurants and requests will appear here once it is applied in Supabase.",
+      "تحديث خادم لوحة الأدمن (migration 017) لم يُطبق بعد. ستظهر المطاعم والطلبات هنا فور تطبيقه في Supabase.")
+   :L("Could not load the admin board. Check your connection and try again.",
+      "تعذّر تحميل لوحة الأدمن. تحقق من الاتصال وحاول مرة أخرى.");
+ }
+ state.loading=false;render();
+}
+function requestCard(r){
+ const name=lang==="ar"?(r.restaurantNameAr||r.restaurantName):r.restaurantName;
+ const change=r.kind==="cancel"?L("Cancel at period end","الإلغاء في نهاية الفترة")
+  :r.kind==="resume"?L("Keep the subscription running","إبقاء الاشتراك مفعّلًا")
+  :`${planName(r.fromPlan)} ${lang==="ar"?"←":"→"} ${planName(r.toPlan)} · ${cycleName(r.cycle)}`;
+ return `<article class="card platform-card">
+  <span class="pill amber">${esc(kindName(r.kind))}</span>
+  <h4>${esc(name||r.slug||"")}</h4>
+  <div class="record-meta">${esc(r.slug||"")} · ${esc(change)}</div>
+  <div class="record-meta">${L("Current","الحالية")}: ${esc(planName(r.currentPlanId))} · ${esc(cycleName(r.currentCycle))}${r.cancelAtPeriodEnd?" · "+L("cancels at period end","يُلغى في نهاية الفترة"):""}</div>
+  <div class="record-meta">${esc(r.requestedByEmail||"")} · ${esc(fmtDay(r.createdAt))}</div>
+  <div class="row-actions">
+   <button class="btn small" onclick="fcAdminDecide('${esc(r.id)}','approved')">${L("Approve & activate","موافقة وتفعيل")}</button>
+   <button class="btn small ghost" onclick="fcAdminDecide('${esc(r.id)}','rejected')">${L("Reject","رفض")}</button>
+  </div></article>`;
+}
+function restaurantCard(r){
+ const name=lang==="ar"?(r.nameAr||r.name):r.name;
+ const status=r.archivedAt?L("Archived","مؤرشف")
+  :r.cancelAtPeriodEnd?L("Cancels at period end","يُلغى في نهاية الفترة")
+  :({active:L("Active","نشطة"),trialing:L("Trial","تجريبية"),past_due:L("Past due","متأخرة"),cancelled:L("Cancelled","ملغاة")}[r.status]||r.status||"");
+ const pill=r.archivedAt||r.status==="cancelled"?"red":r.cancelAtPeriodEnd||r.status==="past_due"?"amber":"green";
+ return `<article class="card platform-card">
+  <span class="pill ${pill}">${esc(status)}</span>
+  ${r.pendingRequests?`<span class="pill amber">${r.pendingRequests} ${L("pending request(s)","طلب معلّق")}</span>`:""}
+  <h4>${esc(name||r.slug||"")}</h4>
+  <div class="record-meta">${esc(r.slug||"")}${r.city?" · "+esc(r.city):""} · ${r.isPublished?L("Published","منشورة"):L("Not published","غير منشورة")}</div>
+  <div class="record-meta">${esc(planName(r.planId))} · ${esc(cycleName(r.cycle))} · ${L("Renewal","التجديد")}: ${esc(fmtDay(r.renewalDate))}</div>
+  <div class="record-meta">${L("Owner","المالك")}: ${esc(r.ownerEmail||"—")} · ${L("Since","منذ")} ${esc(fmtDay(r.createdAt))}</div>
+ </article>`;
+}
+function mfaCard(){
+ const vf=verifiedFactor();
+ let inner="";
+ if(vf){
+  inner=`<p class="muted">${L("Authenticator is on for this admin account. A code from your authenticator app is required to open this board.",
+   "المصادقة الثنائية مفعّلة لحساب الأدمن هذا. يلزم رمز من تطبيق المصادقة لفتح هذه اللوحة.")}</p>
+   <span class="pill green">${L("Authenticator on","المصادقة مفعّلة")}</span>`;
+ }else if(state.enroll){
+  const e=state.enroll;
+  inner=`<p class="muted">${L("Scan this code with your authenticator app (Google Authenticator or similar), then type the 6-digit code it shows. The code is typed here in the app only.",
+   "امسح هذا الرمز بتطبيق المصادقة (Google Authenticator أو ما يشبهه)، ثم اكتب الرمز المكوّن من 6 أرقام الذي يظهره. يُكتب الرمز هنا في التطبيق فقط.")}</p>
+   ${e.qr?`<div style="margin:12px 0"><img alt="QR" src="${esc(e.qr)}" style="width:180px;height:180px;background:#fff;border-radius:12px;padding:8px"></div>`:""}
+   ${e.secret?`<div class="record-meta" dir="ltr">${L("Or type this key","أو اكتب هذا المفتاح")}: <b>${esc(e.secret)}</b></div>`:""}
+   <div class="row-actions" style="align-items:center">
+    <input class="input" id="fcMfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" dir="ltr" style="width:140px">
+    <button class="btn small" onclick="fcAdminMfaVerifyEnroll()">${L("Confirm & turn on","تأكيد وتفعيل")}</button>
+    <button class="btn small ghost" onclick="fcAdminMfaCancelEnroll()">${L("Cancel","إلغاء")}</button>
+   </div>`;
+ }else{
+  inner=`<p class="muted">${L("Protect this admin account with an authenticator app. After turning it on, opening this board needs your password and a 6-digit code.",
+   "احمِ حساب الأدمن هذا بتطبيق مصادقة. بعد التفعيل، فتح هذه اللوحة يحتاج كلمة السر ورمزًا من 6 أرقام.")}</p>
+   <div class="row-actions"><button class="btn small" onclick="fcAdminMfaEnroll()">${L("Turn on authenticator","تفعيل المصادقة الثنائية")}</button></div>`;
+ }
+ return `<article class="card" style="margin-top:18px"><h3>${L("Admin security (authenticator)","حماية الأدمن (المصادقة الثنائية)")}</h3>${inner}</article>`;
+}
+function challengeCard(){
+ return `<article class="card" style="margin-top:18px">
+  <h3>${L("Enter your authenticator code","أدخل رمز المصادقة")}</h3>
+  <p class="muted">${L("This admin account is protected by an authenticator app. Type the current 6-digit code to open the platform board.",
+   "حساب الأدمن هذا محمي بتطبيق مصادقة. اكتب الرمز الحالي المكوّن من 6 أرقام لفتح لوحة المنصة.")}</p>
+  <div class="row-actions" style="align-items:center">
+   <input class="input" id="fcMfaChallengeCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" dir="ltr" style="width:140px">
+   <button class="btn small" onclick="fcAdminMfaChallenge()">${L("Open the board","فتح اللوحة")}</button>
+  </div></article>`;
+}
+function boardHtml(){
+ if(!session()){
+  return `<article class="card" style="margin-top:18px"><p class="muted">${L("Sign in with the platform-admin account to see real restaurants and plan requests here.",
+   "سجّل الدخول بحساب أدمن المنصة لترى المطاعم الحقيقية وطلبات الخطط هنا.")}</p></article>`;
+ }
+ if(!state.loaded&&!state.error&&!state.loading&&!state.gated)load();
+ if(state.mfaChecked&&verifiedFactor()&&aal()!=="aal2")return challengeCard();
+ let h="";
+ if(state.error)h+=`<article class="card" style="margin-top:18px"><p class="muted">${esc(state.error)}</p>
+  <div class="row-actions"><button class="btn small" onclick="fcAdminReload()">${L("Try again","حاول مرة أخرى")}</button></div></article>`;
+ if(state.loading&&!state.loaded)
+  h+=`<article class="card" style="margin-top:18px"><p class="muted">${L("Loading restaurants and requests…","جارٍ تحميل المطاعم والطلبات…")}</p></article>`;
+ if(state.loaded){
+  h+=`<div class="grid g2" style="margin-top:18px">
+   <article class="card stat"><div class="label">${L("Restaurants","المطاعم")}</div><div class="value">${state.restaurants.length}</div><div class="delta">${L("on the platform","على المنصة")}</div></article>
+   <article class="card stat"><div class="label">${L("Pending requests","طلبات معلّقة")}</div><div class="value">${state.requests.length}</div><div class="delta">${L("waiting for your decision","بانتظار قرارك")}</div></article></div>`;
+  h+=`<h3 style="margin:22px 0 10px">${L("Plan & billing requests","طلبات الخطط والفوترة")}</h3>`;
+  h+=state.requests.length
+   ?`<div class="grid g2">${state.requests.map(requestCard).join("")}</div>`
+   :`<article class="card"><p class="muted">${L("No pending requests. When a restaurant asks to change its plan, it appears here for your approval after payment.",
+      "لا توجد طلبات معلّقة. عندما يطلب مطعم تغيير خطته، يظهر هنا لموافقتك بعد الدفع.")}</p></article>`;
+  h+=`<h3 style="margin:22px 0 10px">${L("Restaurants & subscriptions","المطاعم والاشتراكات")}</h3>`;
+  h+=state.restaurants.length
+   ?`<div class="grid g2">${state.restaurants.map(restaurantCard).join("")}</div>`
+   :`<article class="card"><p class="muted">${L("No restaurants yet.","لا توجد مطاعم بعد.")}</p></article>`;
+  h+=`<div class="row-actions" style="margin-top:14px"><button class="btn small ghost" onclick="fcAdminReload()">${L("Refresh","تحديث")}</button></div>`;
+ }
+ h+=mfaCard();
+ if(auth()&&!auth().membership)
+  h+=`<article class="card" style="margin-top:18px"><h3>${L("Admin test restaurant","مطعم تجريبي للأدمن")}</h3>
+   <p class="muted">${L("Create your own test restaurant to try every feature unlocked.","أنشئ مطعمك التجريبي الخاص لتجربة كل الميزات مفتوحة.")}</p>
+   <div class="row-actions"><button class="btn" onclick="fcStartAdminTestRestaurant()">${L("Create test restaurant","إنشاء مطعم تجريبي")}</button></div></article>`;
+ return h;
+}
+window.fcAdminReload=function(){state.loaded=false;state.mfaChecked=false;state.gated=false;load(true)};
+window.fcAdminDecide=function(id,decision){
+ const r=state.requests.find(x=>x.id===id);if(!r)return;
+ const name=lang==="ar"?(r.restaurantNameAr||r.restaurantName):r.restaurantName;
+ const msg=decision==="approved"
+  ?L(`Approve and activate this request for ${name}? The subscription changes immediately.`,
+     `الموافقة على هذا الطلب وتفعيله لمطعم ${name}؟ سيتغير الاشتراك فورًا.`)
+  :L(`Reject this request from ${name}? Their subscription stays as it is.`,
+     `رفض هذا الطلب من مطعم ${name}؟ سيبقى اشتراكهم كما هو.`);
+ openModal(`<div class="eyebrow">${L("Platform admin","إدارة المنصة")}</div><h3>${esc(kindName(r.kind))}</h3>
+  <p class="muted" style="line-height:1.65">${esc(msg)}</p>
+  <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">${L("Cancel","إلغاء")}</button>
+  <button class="btn" onclick="fcAdminDecideConfirm('${esc(id)}','${decision}')">${decision==="approved"?L("Approve & activate","موافقة وتفعيل"):L("Reject","رفض")}</button></div>`);
+};
+window.fcAdminDecideConfirm=async function(id,decision){
+ if(state.busy)return;state.busy=true;closeModal();
+ try{
+  await auth().rpc("admin_decide_plan_request",{p_request_id:id,p_decision:decision});
+  toast(decision==="approved"?L("Approved and activated ✓","تمت الموافقة والتفعيل ✓"):L("Request rejected","رُفض الطلب"));
+  state.loaded=false;await load(true);
+ }catch(e){
+  toast(L("Could not save the decision. Try again.","تعذّر حفظ القرار. حاول مرة أخرى."));
+ }
+ state.busy=false;
+};
+async function challengeAndVerify(factorId,code){
+ const ch=await auth().api(`/auth/v1/factors/${factorId}/challenge`,
+  {method:"POST",body:JSON.stringify({})});
+ const tokens=await auth().api(`/auth/v1/factors/${factorId}/verify`,
+  {method:"POST",body:JSON.stringify({challenge_id:ch.id,code})});
+ if(tokens&&tokens.access_token)auth().saveSession(tokens);
+}
+function mfaError(e){
+ const m=String(e&&e.message||"").toLowerCase();
+ if(/mfa|totp|factor/.test(m)&&/disabled|not enabled|not allowed/.test(m))
+  return L("Authenticator is not enabled for this project yet. In Supabase: Authentication → MFA → enable TOTP, then try again.",
+   "المصادقة الثنائية غير مفعّلة لهذا المشروع بعد. في Supabase: Authentication ثم MFA ثم فعّل TOTP، وحاول مرة أخرى.");
+ if(/invalid|incorrect|expired/.test(m))
+  return L("That code is not correct or has expired. Type the current code from the app.",
+   "هذا الرمز غير صحيح أو انتهت صلاحيته. اكتب الرمز الحالي من التطبيق.");
+ return L("Something went wrong. Try again.","حدث خطأ. حاول مرة أخرى.");
+}
+window.fcAdminMfaEnroll=async function(){
+ if(state.busy)return;state.busy=true;
+ try{
+  /* Remove stale unverified factors so re-enrolling never dead-ends. */
+  for(const f of state.factors.filter(f=>f.factor_type==="totp"&&f.status!=="verified")){
+   try{await auth().api(`/auth/v1/factors/${f.id}`,{method:"DELETE"})}catch(e){}
+  }
+  const data=await auth().api("/auth/v1/factors",{method:"POST",
+   body:JSON.stringify({factor_type:"totp",friendly_name:"Foodieclicks admin"})});
+  const totp=(data&&data.totp)||{};
+  state.enroll={factorId:data.id,qr:totp.qr_code||"",secret:totp.secret||"",uri:totp.uri||""};
+ }catch(e){toast(mfaError(e))}
+ state.busy=false;render();
+};
+window.fcAdminMfaCancelEnroll=async function(){
+ const e=state.enroll;state.enroll=null;render();
+ if(e&&e.factorId){try{await auth().api(`/auth/v1/factors/${e.factorId}`,{method:"DELETE"})}catch(err){}}
+};
+window.fcAdminMfaVerifyEnroll=async function(){
+ const code=(document.getElementById("fcMfaCode")||{}).value||"";
+ if(!/^\d{6}$/.test(code.trim())){toast(L("Type the 6-digit code.","اكتب الرمز المكوّن من 6 أرقام."));return}
+ if(state.busy||!state.enroll)return;state.busy=true;
+ try{
+  await challengeAndVerify(state.enroll.factorId,code.trim());
+  state.enroll=null;state.mfaChecked=false;state.loaded=false;
+  toast(L("Authenticator is on ✓","تم تفعيل المصادقة الثنائية ✓"));
+  await load(true);
+ }catch(e){toast(mfaError(e))}
+ state.busy=false;render();
+};
+window.fcAdminMfaChallenge=async function(){
+ const code=(document.getElementById("fcMfaChallengeCode")||{}).value||"";
+ if(!/^\d{6}$/.test(code.trim())){toast(L("Type the 6-digit code.","اكتب الرمز المكوّن من 6 أرقام."));return}
+ const vf=verifiedFactor();if(!vf||state.busy)return;state.busy=true;
+ try{
+  await challengeAndVerify(vf.id,code.trim());
+  state.loaded=false;state.gated=false;await load(true);
+ }catch(e){toast(mfaError(e))}
+ state.busy=false;render();
+};
+window.FC_ADMIN={boardHtml,state,load};
 })();
 </script>
 </body></html>

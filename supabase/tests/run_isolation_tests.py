@@ -683,6 +683,104 @@ console.log(JSON.stringify({{netSales:pc.netSales,foodCost:pc.food,labourCost:pc
     check("platform admin activates a plan change (owner cannot)",
           admin_activates)
 
+    # ---- platform-admin board RPCs (migration 017) ---------------------
+    def admin_board():
+        # owner A files a fresh request for the board to decide
+        db.as_user("ownerA")
+        db.one("select public.request_plan_change(%s, %s::jsonb)",
+               (A, json.dumps({"kind": "plan_change", "planId": "growth",
+                               "cycle": "yearly"})))
+        conn.commit()
+        # non-admins (owner, outsider) are rejected with 42501 everywhere
+        denied = []
+        for user in ["ownerA", "outsider"]:
+            for q, params in [
+                    ("select public.admin_list_restaurants()", None),
+                    ("select public.admin_list_plan_requests()", None),
+                    ("select public.admin_decide_plan_request(%s, 'approved')",
+                     (str(uuid.uuid4()),))]:
+                db.as_user(user)
+                denied.append(db.denied42501(q, params))
+        db.as_admin()
+        db.sql("insert into public.platform_admins (user_id) values (%s) "
+               "on conflict do nothing", (U["ownerB"],))
+        conn.commit()
+        try:
+            db.as_user("ownerB")  # platform admin
+            rests = db.one("select public.admin_list_restaurants()")
+            conn.rollback()
+            row_a = next((r for r in rests if r["slug"] == "iso-a"), None)
+            db.as_user("ownerB")
+            reqs = db.one("select public.admin_list_plan_requests()")
+            conn.rollback()
+            req = next((r for r in reqs
+                        if r["restaurantId"] == str(A)
+                        and r["kind"] == "plan_change"
+                        and r["toPlan"] == "growth"), None)
+            ok_list = bool(row_a and row_a["ownerEmail"] == EMAIL["ownerA"]
+                           and row_a["planId"] and req
+                           and req["currentPlanId"] == "pro")
+            # approve: plan activates, request handled, audit written
+            db.as_user("ownerB")
+            out = db.one(
+                "select public.admin_decide_plan_request(%s, 'approved')",
+                (req["id"],))
+            conn.commit()
+            db.as_admin()
+            plan_now = db.one("select plan_id from public.subscriptions "
+                              "where restaurant_id=%s", (A,))
+            handled = db.one(
+                "select decision from public.subscription_events "
+                "where id=%s", (req["id"],))
+            audit_n = db.one(
+                "select count(*) from public.audit_log "
+                "where restaurant_id=%s "
+                "and action='subscription.request_approved'", (A,))
+            # deciding twice is refused; pending list no longer shows it
+            db.as_user("ownerB")
+            twice = db.denied(
+                "select public.admin_decide_plan_request(%s, 'approved')",
+                (req["id"],))
+            db.as_user("ownerB")
+            reqs2 = db.one("select public.admin_list_plan_requests()")
+            conn.rollback()
+            gone = all(r["id"] != req["id"] for r in reqs2)
+            # reject flow: cancel request rejected, subscription untouched
+            db.as_user("ownerA")
+            db.one("select public.request_plan_change(%s, %s::jsonb)",
+                   (A, json.dumps({"kind": "cancel"})))
+            conn.commit()
+            db.as_user("ownerB")
+            reqs3 = db.one("select public.admin_list_plan_requests()")
+            conn.rollback()
+            cancel_req = next((r for r in reqs3
+                               if r["restaurantId"] == str(A)
+                               and r["kind"] == "cancel"), None)
+            db.as_user("ownerB")
+            db.one("select public.admin_decide_plan_request(%s, 'rejected')",
+                   (cancel_req["id"],))
+            conn.commit()
+            db.as_admin()
+            cancel_flag = db.one(
+                "select cancel_at_period_end from public.subscriptions "
+                "where restaurant_id=%s", (A,))
+            ok = (all(denied) and ok_list
+                  and out.get("decision") == "approved"
+                  and plan_now == "growth" and handled == "approved"
+                  and audit_n >= 1 and twice and gone
+                  and cancel_flag is False)
+            return ok, (f"denied={denied} list={ok_list} plan={plan_now} "
+                        f"handled={handled} audit={audit_n} twice={twice} "
+                        f"gone={gone} cancel_flag={cancel_flag}")
+        finally:
+            db.as_admin()
+            db.sql("delete from public.platform_admins where user_id=%s",
+                   (U["ownerB"],))
+            conn.commit()
+            set_plan("pro")
+    check("admin board: non-admin 42501, list/approve/reject + audit",
+          admin_board)
+
     # ---- function execute whitelist (2026-12-24 attacker review) --------
     # Supabase default privileges grant EXECUTE to anon/authenticated on
     # every new public function; revoking "from public, anon" leaves the
@@ -692,6 +790,8 @@ console.log(JSON.stringify({{netSales:pc.netSales,foodCost:pc.food,labourCost:pc
     # after confirming they check membership/role themselves.
     AUTHENTICATED_WHITELIST = {
         "accept_staff_invite", "accounting_summary", "adjust_stock",
+        "admin_decide_plan_request", "admin_list_plan_requests",
+        "admin_list_restaurants",
         "archive_employee", "archive_stock_item", "can_edit_menu",
         "can_identity_details", "can_manage_stock", "can_salary_details",
         "can_supplier_costs", "can_view_accounting", "can_view_hr",
