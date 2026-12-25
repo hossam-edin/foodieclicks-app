@@ -27,7 +27,7 @@ const tick=()=>new Promise(r=>setTimeout(r,60));
   assert.strictEqual(T.canAccessPlatformAdmin(),true,'platform admin access granted');
   const body=w.document.body.textContent;
   assert(body.includes('Platform administration'),'platform view shown');
-  assert(body.includes('Create test restaurant'),'admin test restaurant offered');
+  assert(!w.document.querySelector('#content').textContent.includes('Create test restaurant'),'no create-restaurant on clean admin board');
   // real admin board (migration 017 RPCs): restaurant + pending request
   assert(body.includes('Potato Lab'),'real restaurant listed on admin board');
   assert(body.includes('owner@potatolab.example'),'owner email shown');
