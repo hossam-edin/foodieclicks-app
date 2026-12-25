@@ -14590,7 +14590,7 @@ document.addEventListener("change",e=>{
  }
 },true);
 window.fcStartAdminTestRestaurant=function(){startRealOnboarding()};
-window.FC_BUILD="2026-12-25-cart-details";
+window.FC_BUILD="2026-12-25-theme-restore";
 /* Stale-cache guard: if the server has a newer build than this cached copy,
    reload once with a cache-busting query. Never loops (sessionStorage mark),
    never runs for guest menu links, and failure is silent. */
@@ -16650,7 +16650,7 @@ function sectionHtml(){
   <label>${ar?"أو ارفع الشعار ونأخذ ألوانه":"Or upload your logo, we take its colors"}<input class="input" type="file" accept="image/*" onchange="fcLogoTheme(this)"></label>
  </div>
  <div style="margin-top:14px">${previewHtml(cur)}</div>
- <div class="modal-actions" style="margin-top:14px"><button type="button" class="btn" onclick="fcSaveTheme()">${ar?"حفظ الألوان":"Save colors"}</button></div></article>`;
+ <div class="modal-actions" style="margin-top:14px"><button type="button" class="btn ghost" onclick="fcRestoreTheme()">${ar?"استعادة الافتراضي":"Restore default"}</button><button type="button" class="btn" onclick="fcSaveTheme()">${ar?"حفظ الألوان":"Save colors"}</button></div></article>`;
 }
 window.fcPickTheme=id=>{pending={id};render()};
 window.fcCustomTheme=()=>{pending={id:"custom",primary:document.getElementById("themePrimary").value,accent:document.getElementById("themeAccent").value};
@@ -16677,15 +16677,19 @@ window.fcLogoTheme=input=>{
   pending={id:"custom",primary,accent:second.hex};render();
   if(typeof toast==="function")toast(typeof lang!=="undefined"&&lang==="ar"?"أخذنا ألوان الشعار — راجع المعاينة ثم احفظ":"Logo colors taken — check the preview, then save");
  };img.src=URL.createObjectURL(f);};
-window.fcSaveTheme=async()=>{
+window.fcSaveTheme=async(doneMsg)=>{
  const theme=pending||current();R().settings.theme=theme;pending=null;
  try{if(typeof N==="function"&&N().branding){N().branding.menuTheme=theme;saveNext()}}catch(e){}
  saveTenant();
  if(window.FC_AUTH&&FC_AUTH.session&&window.FC_MENU_ORDERS&&FC_MENU_ORDERS.saveMenuTheme){
   try{await FC_MENU_ORDERS.saveMenuTheme(theme)}catch(e){
    if(typeof toast==="function")toast(typeof lang!=="undefined"&&lang==="ar"?"حُفظت المعاينة، ونشرها للضيوف يحتاج تحديث الخادم":"Preview saved; publishing to guests needs the server update");render();return}}
- if(typeof toast==="function")toast(typeof lang!=="undefined"&&lang==="ar"?"حُفظت ألوان القائمة ✓":"Menu colors saved ✓");
+ if(typeof toast==="function")toast(doneMsg||(typeof lang!=="undefined"&&lang==="ar"?"حُفظت ألوان القائمة ✓":"Menu colors saved ✓"));
  render();};
+/* Restore default (Hossam, 2026-12-25): one clear way back to the
+   original navy-amber colors, saved through the exact same path. */
+window.fcRestoreTheme=()=>{pending={id:"navy-amber"};
+ return window.fcSaveTheme(typeof lang!=="undefined"&&lang==="ar"?"استُعيدت الألوان الافتراضية ✓":"Default colors restored ✓")};
 window.FC_MENU_THEMES={PRESETS,derive,deriveDark,resolve,resolveDark,style,sectionHtml,contrast};
 })();
 </script>

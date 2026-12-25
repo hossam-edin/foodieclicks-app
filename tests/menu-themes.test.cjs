@@ -27,6 +27,7 @@ assert((html.match(/theme-swatch/g)||[]).length>=10,'swatches');
 assert(html.includes('themePreview'),'preview');
 assert(html.includes('type="color"'),'custom pickers');
 assert(html.includes('fcLogoTheme'),'logo extraction');
+assert(html.includes('fcRestoreTheme')&&html.includes('Restore default'),'restore default button');
 // guest view themed
 T.DATA[T.tenantId].settings.theme={id:'teal-coral'};
 const pub=T.renderPublicView();assert(pub.includes('fc-menu-theme'),'public themed');
@@ -38,4 +39,15 @@ assert(mig.includes('save_menu_theme')&&mig.includes('can_edit_menu'),'rpc guard
 assert(mig.includes("grant execute on function public.save_menu_theme(uuid, jsonb) to authenticated"),'grant');
 const iso=fs.readFileSync(path.join(__dirname,'..','supabase/tests/run_isolation_tests.py'),'utf8');
 assert(iso.includes('"save_menu_theme"'),'whitelisted');
-console.log('menu-themes OK; errors',errors.length);
+(async()=>{
+ // restore default returns navy-amber and persists (demo save path)
+ T.DATA[T.tenantId].settings.theme={id:'custom',primary:'#123456',accent:'#abcdef'};
+ T.lang='en';T.view='menu';T.render();
+ await w.fcRestoreTheme();
+ assert.strictEqual(T.DATA[T.tenantId].settings.theme.id,'navy-amber','restore sets default');
+ const pressed=w.document.querySelector('#menuThemeCard .theme-swatch[aria-pressed="true"]');
+ assert(pressed&&pressed.textContent.includes('Navy'),'default swatch pressed after restore');
+ const stored=Object.values(w.localStorage).join(' ');
+ assert(stored.includes('navy-amber'),'restore persisted to storage');
+ console.log('menu-themes OK; errors',errors.length);
+})().catch(e=>{console.error(e);process.exit(1)});
