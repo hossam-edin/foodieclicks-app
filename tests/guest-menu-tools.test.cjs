@@ -31,4 +31,7 @@ w.fcGuestSearch({id:'guestSearchMain',value:'zzzz',selectionStart:4});
 assert(T.renderPublicView().includes('لا توجد أطباق مطابقة'),'empty state AR');
 w.fcGuestSearch({id:'guestSearchMain',value:'',selectionStart:0});
 T.lang='en';w.__FC_GUEST_MODE=false;
+const fs=require('fs');const src=fs.readFileSync(__dirname+'/../index.html','utf8');
+assert(src.includes('grid-template-columns:repeat(2,minmax(0,1fr))'),'grid columns cannot overflow');
+assert(/\.guest-items\.grid \.mini-dish\{[^}]*min-width:0/.test(src),'grid cards shrink');
 console.log('guest-menu-tools OK; errors',errors.length);
