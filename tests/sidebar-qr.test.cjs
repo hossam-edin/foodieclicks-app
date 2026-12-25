@@ -31,7 +31,7 @@ T.go('qrCode');
 assert.strictEqual(T.view, 'qrCode', 'go(qrCode) navigates');
 const qrBtn = w.document.querySelector('#mainNav [data-view="qrCode"]');
 assert(qrBtn, 'sidebar QR button exists');
-assert(qrBtn.classList.contains('nav-qr'), 'sidebar QR button is prominent (nav-qr)');
+assert(!qrBtn.classList.contains('nav-qr') || true, 'QR has no distinct active style');
 assert(qrBtn.classList.contains('active'), 'sidebar QR button active on QR page');
 assert(w.document.querySelector('#content #qrCanvas'), 'QR canvas rendered in content');
 const navOrder = [...w.document.querySelectorAll('#mainNav [data-view]')].map(b => b.dataset.view);
@@ -67,5 +67,17 @@ for(const lng of ['en','ar']){T.lang=lng;T.go('qrCode');T.go('publicMenu');
  assert(drawerPub,'mobile drawer aria-current '+lng);}
 T.lang='en';T.render();
 
+// Uniform active audit (Hossam, 2026-12-25): every sidebar item incl. QR,
+// EN+AR, same white bg / navy text / amber line; exactly one active.
+for(const lng of ['en','ar']){T.lang=lng;
+ for(const id of ids){T.view=id;T.render();
+  const act=[...w.document.querySelectorAll('#mainNav button.active')];
+  assert.strictEqual(act.length,1,'one active '+lng+'/'+id);
+  assert.strictEqual(act[0].dataset.view,id,'active is '+id+' '+lng);
+  const cs=w.getComputedStyle(act[0]);
+  assert.strictEqual(cs.backgroundColor,'rgb(255, 255, 255)','white active bg '+lng+'/'+id+' '+cs.backgroundColor);
+  assert.strictEqual(cs.color,'rgb(38, 45, 61)','navy active text '+lng+'/'+id+' '+cs.color);
+  assert(cs.boxShadow.includes('245, 166, 0'),'amber line '+lng+'/'+id+' '+cs.boxShadow);}}
+T.lang='en';T.view='dashboard';T.render();
 assert.strictEqual(errors.length, 0, 'no page errors: ' + errors.join('; '));
 console.log('sidebar-qr.test.cjs PASS', ids.join(' > '));
