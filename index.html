@@ -16891,7 +16891,7 @@ const planName=id=>(PLAN_NAME[id]||{en:id||"—",ar:id||"—"})[lang==="ar"?"ar"
 const kindName=k=>({plan_change:L("Plan change","تغيير الباقة"),cycle_change:L("Billing cycle change","تغيير دورة الفوترة"),cancel:L("Cancellation","إلغاء الاشتراك"),resume:L("Resume subscription","استئناف الاشتراك")}[k]||k);
 const cycleName=c=>c==="yearly"?L("Yearly","سنوي"):L("Monthly","شهري");
 const state={loading:false,loaded:false,error:"",restaurants:[],requests:[],
- mfaChecked:false,factors:[],enroll:null,busy:false};
+ mfaChecked:false,factors:[],enroll:null,busy:false,mfaError:""};
 const auth=()=>window.FC_AUTH||null;
 const session=()=>auth()&&auth().session;
 function aal(){
@@ -16961,6 +16961,14 @@ function restaurantCard(r){
   <div class="record-meta">${L("Owner","المالك")}: ${esc(r.ownerEmail||"—")} · ${L("Since","منذ")} ${esc(fmtDay(r.createdAt))}</div>
  </article>`;
 }
+function qrSrc(qr){
+ /* GoTrue returns the QR as an SVG data URI; if the SVG markup is raw,
+    characters like # would truncate/break the <img>. Encode it safely. */
+ const q=String(qr||"");
+ const m=q.match(/^data:image\/svg\+xml[^,]*,([\s\S]*)$/);
+ if(m&&m[1].includes("<svg"))return "data:image/svg+xml;utf8,"+encodeURIComponent(m[1]);
+ return q;
+}
 function mfaCard(){
  const vf=verifiedFactor();
  let inner="";
@@ -16970,21 +16978,21 @@ function mfaCard(){
    <span class="pill green">${L("Authenticator on","المصادقة مفعّلة")}</span>`;
  }else if(state.enroll){
   const e=state.enroll;
-  inner=`<p class="muted">${L("Scan this code with your authenticator app (Google Authenticator or similar), then type the 6-digit code it shows. The code is typed here in the app only.",
-   "امسح هذا الرمز بتطبيق المصادقة (Google Authenticator أو ما يشبهه)، ثم اكتب الرمز المكوّن من 6 أرقام الذي يظهره. يُكتب الرمز هنا في التطبيق فقط.")}</p>
-   ${e.qr?`<div style="margin:12px 0"><img alt="QR" src="${esc(e.qr)}" style="width:180px;height:180px;background:#fff;border-radius:12px;padding:8px"></div>`:""}
-   ${e.secret?`<div class="record-meta" dir="ltr">${L("Or type this key","أو اكتب هذا المفتاح")}: <b>${esc(e.secret)}</b></div>`:""}
+  inner=`<p class="muted"><b>${L("Step 2 of 3:","الخطوة 2 من 3:")}</b> ${L("Scan this QR code with your authenticator app (Google Authenticator or similar). Then type the 6-digit code it shows below. The code is typed here in the app only.",
+   "امسح رمز QR هذا بتطبيق المصادقة (Google Authenticator أو ما يشبهه). ثم اكتب الرمز المكوّن من 6 أرقام الذي يظهره بالأسفل. يُكتب الرمز هنا في التطبيق فقط.")}</p>
+   ${e.qr?`<div style="margin:12px 0"><img alt="${L("Authenticator QR code","رمز QR للمصادقة")}" src="${esc(qrSrc(e.qr))}" style="width:200px;height:200px;background:#fff;border-radius:12px;padding:8px"></div>`:""}
+   ${e.secret?`<div class="record-meta">${L("If the QR does not scan, add this key manually in the app:","إذا لم يعمل مسح الرمز، أضف هذا المفتاح يدويًا في التطبيق:")} <b dir="ltr" style="word-break:break-all">${esc(e.secret)}</b></div>`:""}
    <div class="row-actions" style="align-items:center">
     <input class="input" id="fcMfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" dir="ltr" style="width:140px">
     <button class="btn small" onclick="fcAdminMfaVerifyEnroll()">${L("Confirm & turn on","تأكيد وتفعيل")}</button>
     <button class="btn small ghost" onclick="fcAdminMfaCancelEnroll()">${L("Cancel","إلغاء")}</button>
    </div>`;
  }else{
-  inner=`<p class="muted">${L("Protect this admin account with an authenticator app. After turning it on, opening this board needs your password and a 6-digit code.",
-   "احمِ حساب الأدمن هذا بتطبيق مصادقة. بعد التفعيل، فتح هذه اللوحة يحتاج كلمة السر ورمزًا من 6 أرقام.")}</p>
-   <div class="row-actions"><button class="btn small" onclick="fcAdminMfaEnroll()">${L("Turn on authenticator","تفعيل المصادقة الثنائية")}</button></div>`;
+  inner=`<p class="muted"><b>${L("Step 1 of 3:","الخطوة 1 من 3:")}</b> ${L("Press the button below and a QR code will appear here to scan with your authenticator app. After turning it on, opening this board needs your password and a 6-digit code.",
+   "اضغط الزر بالأسفل وسيظهر هنا رمز QR لتمسحه بتطبيق المصادقة. بعد التفعيل، فتح هذه اللوحة يحتاج كلمة السر ورمزًا من 6 أرقام.")}</p>
+   <div class="row-actions"><button class="btn" ${state.busy?"disabled":""} onclick="fcAdminMfaEnroll()">${state.busy?L("Creating your QR code…","جارٍ إنشاء رمز QR…"):L("Show my QR code — turn on authenticator","أظهر رمز QR — تفعيل المصادقة الثنائية")}</button></div>`;
  }
- return `<article class="card" style="margin-top:18px"><h3>${L("Admin security (authenticator)","حماية الأدمن (المصادقة الثنائية)")}</h3>${inner}</article>`;
+ return `<article class="card" id="fcAdminMfaCard" style="margin-top:18px"><h3>${L("Admin security (authenticator)","حماية الأدمن (المصادقة الثنائية)")}</h3>${inner}${state.mfaError?`<p role="alert" style="color:#c0392b;line-height:1.65;margin:12px 0 0"><b>${esc(state.mfaError)}</b></p>`:""}</article>`;
 }
 function challengeCard(){
  return `<article class="card" style="margin-top:18px">
@@ -17008,6 +17016,7 @@ function boardHtml(){
   <div class="row-actions"><button class="btn small" onclick="fcAdminReload()">${L("Try again","حاول مرة أخرى")}</button></div></article>`;
  if(state.loading&&!state.loaded)
   h+=`<article class="card" style="margin-top:18px"><p class="muted">${L("Loading restaurants and requests…","جارٍ تحميل المطاعم والطلبات…")}</p></article>`;
+ if(!verifiedFactor())h+=mfaCard();
  if(state.loaded){
   h+=`<div class="grid g2" style="margin-top:18px">
    <article class="card stat"><div class="label">${L("Restaurants","المطاعم")}</div><div class="value">${state.restaurants.length}</div><div class="delta">${L("on the platform","على المنصة")}</div></article>
@@ -17023,7 +17032,7 @@ function boardHtml(){
    :`<article class="card"><p class="muted">${L("No restaurants yet.","لا توجد مطاعم بعد.")}</p></article>`;
   h+=`<div class="row-actions" style="margin-top:14px"><button class="btn small ghost" onclick="fcAdminReload()">${L("Refresh","تحديث")}</button></div>`;
  }
- h+=mfaCard();
+ if(verifiedFactor())h+=mfaCard();
  if(auth()&&!auth().membership)
   h+=`<article class="card" style="margin-top:18px"><h3>${L("Admin test restaurant","مطعم تجريبي للأدمن")}</h3>
    <p class="muted">${L("Create your own test restaurant to try every feature unlocked.","أنشئ مطعمك التجريبي الخاص لتجربة كل الميزات مفتوحة.")}</p>
@@ -17073,7 +17082,7 @@ function mfaError(e){
  return L("Something went wrong. Try again.","حدث خطأ. حاول مرة أخرى.");
 }
 window.fcAdminMfaEnroll=async function(){
- if(state.busy)return;state.busy=true;
+ if(state.busy)return;state.busy=true;state.mfaError="";render();
  try{
   /* Remove stale unverified factors so re-enrolling never dead-ends. */
   for(const f of state.factors.filter(f=>f.factor_type==="totp"&&f.status!=="verified")){
@@ -17083,8 +17092,11 @@ window.fcAdminMfaEnroll=async function(){
    body:JSON.stringify({factor_type:"totp",friendly_name:"Foodieclicks admin"})});
   const totp=(data&&data.totp)||{};
   state.enroll={factorId:data.id,qr:totp.qr_code||"",secret:totp.secret||"",uri:totp.uri||""};
- }catch(e){toast(mfaError(e))}
+  if(!state.enroll.qr&&!state.enroll.secret)throw new Error("empty enroll response");
+ }catch(e){state.mfaError=mfaError(e);toast(state.mfaError)}
  state.busy=false;render();
+ const card=document.getElementById("fcAdminMfaCard");
+ if(card&&card.scrollIntoView)card.scrollIntoView({behavior:"smooth",block:"center"});
 };
 window.fcAdminMfaCancelEnroll=async function(){
  const e=state.enroll;state.enroll=null;render();
@@ -17099,7 +17111,7 @@ window.fcAdminMfaVerifyEnroll=async function(){
   state.enroll=null;state.mfaChecked=false;state.loaded=false;
   toast(L("Authenticator is on ✓","تم تفعيل المصادقة الثنائية ✓"));
   await load(true);
- }catch(e){toast(mfaError(e))}
+ }catch(e){state.mfaError=mfaError(e);toast(state.mfaError)}
  state.busy=false;render();
 };
 window.fcAdminMfaChallenge=async function(){

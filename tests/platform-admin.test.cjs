@@ -32,7 +32,7 @@ const tick=()=>new Promise(r=>setTimeout(r,60));
   assert(body.includes('Potato Lab'),'real restaurant listed on admin board');
   assert(body.includes('owner@potatolab.example'),'owner email shown');
   assert(body.includes('Approve & activate'),'pending request can be approved');
-  assert(body.includes('Turn on authenticator'),'MFA enrollment offered to admin');
+  assert(body.includes('Show my QR code'),'MFA enrollment offered to admin');
   // every feature unlocked for admin testing
   ['orders','accounting','employees','stock','dailyPost','ai'].forEach(v=>
     assert.strictEqual(T.planAllows(v),true,'admin unlocked: '+v));
