@@ -90,6 +90,18 @@ const byId=id=>T.PLANS.find(p=>p.id===id);
   await T.sendPlanRequest('cancel','emenu','monthly');await tick();
   assert.strictEqual(T.NEXT.crispy.subscription.cancelAtPeriodEnd,false,'cancel is request-only');
 
+  // billing logic: cycle read-only, request-switch CTA, no reset, no fake card
+  assert(!html.includes('planCycleRequest'),'no cycle dropdown');
+  assert(!html.includes('planRequestCycle'),'no cycle dropdown in plan modal');
+  assert(!html.includes('resetNext'),'Reset sections removed');
+  assert(!html.includes('cardForm'),'fake add-card removed');
+  assert(html.includes('requestSwitchYearly')&&html.includes('requestSwitchMonthly'),'request switch CTA');
+  assert(html.includes('mailto:support@foodieclicks-in.com?subject='),'prefilled mailto CTA');
+  assert(html.includes('planRequestDone'),'stored-request confirmation with email CTA');
+  T.setPlansTab('billing');const bill=T.renderPlansView();
+  assert(bill.includes('mailto:support@foodieclicks-in.com'),'billing email CTA');
+  assert(!bill.includes('Add card'),'billing has no dead add-card button');
+  T.setPlansTab('plans');
   console.log('plan-split.test.cjs PASS; page errors:',errors.length);
   if(errors.length)console.log(errors.slice(0,5));
 })().catch(e=>{console.error(e);process.exit(1)});
