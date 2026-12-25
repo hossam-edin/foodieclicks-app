@@ -14455,8 +14455,94 @@ function applyRealIdentity(){
  const mobileLabel=$id("mobileTenantLabel");if(mobileLabel)mobileLabel.textContent=tx("restaurant");
  const logoutBtn=$id("fcLogoutBtn");if(logoutBtn)logoutBtn.textContent=tx("logout");
 }
+
+/* MFA login gate (Hossam, 2026-12-25): password alone must NOT enter
+   the app when a verified authenticator factor exists. Session aal1 +
+   verified TOTP factor => blocking code screen before any app entry,
+   on fresh sign-in and on session restore. Challenge+verify raises
+   the session to aal2, only then boot continues. */
+const mfaGate={active:false,factorId:null,busy:false,error:""};
+function sessionAal(){
+ try{const part=String(session.access_token).split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+  return JSON.parse(atob(part+"=".repeat((4-part.length%4)%4))).aal||"aal1"}catch(e){return "aal1"}
+}
+function mfaFlagKey(){const uid=session&&session.user&&session.user.id;return uid?"fc-mfa-verified:"+uid:null}
+function rememberMfa(){const k=mfaFlagKey();if(k)try{(window.FC_STORE||localStorage).setItem(k,"1")}catch(e){}}
+function mfaRemembered(){const k=mfaFlagKey();try{return !!(k&&(window.FC_STORE||localStorage).getItem(k))}catch(e){return false}}
+function showMfaGate(){
+ mfaGate.active=true;
+ document.documentElement.classList.remove("fc-has-session","fc-booting");
+ const app=$id("app"),login=$id("login");
+ if(app)app.style.display="none";if(login)login.style.display="none";
+ let el=$id("fcMfaGate");
+ if(!el){el=document.createElement("div");el.id="fcMfaGate";document.body.appendChild(el)}
+ el.setAttribute("dir",ar()?"rtl":"ltr");
+ el.style.cssText="position:fixed;inset:0;z-index:9999;background:#0f1e32;display:flex;align-items:center;justify-content:center;padding:20px";
+ el.innerHTML=`<div style="width:min(430px,100%);background:#16283f;border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:30px;color:#fff;text-align:center">
+  <div style="font-size:13px;letter-spacing:.14em;color:#f5a600;font-weight:700">FOODIECLICKS</div>
+  <h2 style="margin:12px 0 8px;font-size:26px">${L("Enter your authenticator code","أدخل رمز المصادقة")}</h2>
+  <p style="color:#c7d2e0;line-height:1.65;margin:0 0 18px">${L("This account is protected by an authenticator app. Your password alone is not enough — type the current 6-digit code to enter.","هذا الحساب محمي بتطبيق مصادقة. كلمة السر وحدها لا تكفي — اكتب الرمز الحالي المكوّن من 6 أرقام للدخول.")}</p>
+  <input id="fcMfaGateCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" dir="ltr"
+   style="width:180px;text-align:center;font-size:24px;letter-spacing:.3em;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff">
+  ${mfaGate.error?`<p role="alert" style="color:#ff9d8a;line-height:1.6;margin:14px 0 0"><b>${mfaGate.error}</b></p>`:""}
+  <div style="display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap">
+   <button class="btn" ${mfaGate.busy?"disabled":""} onclick="fcMfaGateVerify()">${mfaGate.busy?L("Checking…","جارٍ التحقق…"):L("Verify & enter","تحقق وادخل")}</button>
+   <button class="btn ghost" onclick="fcMfaGateSignOut()">${L("Sign out","تسجيل الخروج")}</button>
+  </div></div>`;
+ const input=$id("fcMfaGateCode");
+ if(input){input.focus();input.addEventListener("keydown",e=>{if(e.key==="Enter")window.fcMfaGateVerify()})}
+}
+function hideMfaGate(){
+ mfaGate.active=false;mfaGate.error="";
+ const el=$id("fcMfaGate");if(el)el.remove();
+}
+async function checkMfaGate(){
+ if(!session||sessionAal()==="aal2"){hideMfaGate();return false}
+ let factor=null;
+ try{
+  const u=await api("/auth/v1/user",{method:"GET"});
+  factor=(Array.isArray(u&&u.factors)?u.factors:[]).find(f=>f.factor_type==="totp"&&f.status==="verified")||null;
+ }catch(e){
+  /* Cannot check (offline): if this device knows MFA is on, stay blocked. */
+  if(mfaRemembered()){showMfaGate();return true}
+  return false;
+ }
+ if(!factor)return false;
+ rememberMfa();mfaGate.factorId=factor.id;showMfaGate();return true;
+}
+window.fcMfaGateVerify=async function(){
+ const code=(($id("fcMfaGateCode")||{}).value||"").trim();
+ if(!/^\d{6}$/.test(code)){mfaGate.error=L("Type the 6-digit code from your authenticator app.","اكتب الرمز المكوّن من 6 أرقام من تطبيق المصادقة.");showMfaGate();return}
+ if(mfaGate.busy)return;mfaGate.busy=true;mfaGate.error="";showMfaGate();
+ try{
+  let factorId=mfaGate.factorId;
+  if(!factorId){
+   const u=await api("/auth/v1/user",{method:"GET"});
+   const f=(Array.isArray(u&&u.factors)?u.factors:[]).find(x=>x.factor_type==="totp"&&x.status==="verified");
+   factorId=f&&f.id;
+  }
+  if(!factorId)throw new Error("no factor");
+  const ch=await api(`/auth/v1/factors/${factorId}/challenge`,{method:"POST",body:JSON.stringify({})});
+  const tokens=await api(`/auth/v1/factors/${factorId}/verify`,{method:"POST",body:JSON.stringify({challenge_id:ch.id,code})});
+  if(!tokens||!tokens.access_token)throw new Error("verify failed");
+  saveSession(tokens);rememberMfa();
+  mfaGate.busy=false;hideMfaGate();
+  await bootContext();
+ }catch(e){
+  mfaGate.busy=false;
+  mfaGate.error=L("That code is not correct or has expired. Type the current code and try again — you stay signed out of the app until it is verified.",
+   "هذا الرمز غير صحيح أو انتهت صلاحيته. اكتب الرمز الحالي وحاول مرة أخرى — لن تدخل التطبيق حتى يتم التحقق.");
+  showMfaGate();
+ }
+};
+window.fcMfaGateSignOut=async function(){
+ hideMfaGate();
+ if(typeof window.fcLogout==="function")await window.fcLogout();
+};
+
 let enteredRestaurantId=null;
 function enterApp(){
+ if(mfaGate.active){showMfaGate();return}
  if(activeMembership)activateRealWorkspace(activeMembership);
  const login=$id("login"),app=$id("app"),video=$id("loginPizzaVideo");
  if(video)video.pause();if(login)login.style.display="none";if(app)app.style.display="block";
@@ -14489,6 +14575,7 @@ function applyContext(ctx){
 async function bootContext(){
  if(!session)return false;
  await ensureFresh();if(!session)return false;
+ if(await checkMfaGate())return false;
  await acceptPendingInvite();
  let ctx;
  try{ctx=await rpc("get_my_context",{})}
@@ -14620,7 +14707,7 @@ window.fcLogout=async function(){
  if(session&&typeof confirm==="function"&&
     !confirm(L("Log out of Foodieclicks?","تسجيل الخروج من فودي كليكس؟")))return false;
  try{if(session)await api("/auth/v1/logout",{method:"POST",body:"{}"})}catch(e){}
- saveSession(null);context=null;activeMembership=null;enteredRestaurantId=null;realPendingOnboarding=false;createdRestaurantId=null;leaveRealWorkspace();
+ saveSession(null);context=null;activeMembership=null;enteredRestaurantId=null;realPendingOnboarding=false;createdRestaurantId=null;leaveRealWorkspace();hideMfaGate();
  document.documentElement.classList.remove("fc-has-session","fc-booting");const app=$id("app"),login=$id("login");if(app)app.style.display="none";if(login)login.style.display="";
  const video=$id("loginPizzaVideo");if(video&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))(video.play()||Promise.resolve()).catch(()=>{});
  mode="signin";setStatus("");renderAuth();window.scrollTo(0,0);
@@ -14660,11 +14747,12 @@ async function init(){
  if(params.get("menu"))return; /* guest QR: public menu only, never sign-in */
  if(params.get("invite")){sessionStorage.setItem(INVITE_KEY,params.get("invite"));params.delete("invite");history.replaceState(null,"",location.pathname+(params.toString()?"?"+params.toString():""))}
  parseAuthHash();loadSession();renderAuth();
- new MutationObserver(()=>{renderAuth();if(session&&activeMembership)applyRealIdentity()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+ new MutationObserver(()=>{renderAuth();if(mfaGate.active)showMfaGate();if(session&&activeMembership)applyRealIdentity()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
  if(session&&!recovery){
   sessionExpiryMs(); /* fills user id/email from JWT when absent */
   const cached=loadContextCache();
-  if(cached)applyContext(cached); /* memberships -> own workspace; none -> own onboarding */
+  if(sessionAal()!=="aal2"&&mfaRemembered())showMfaGate();
+  else if(cached)applyContext(cached); /* memberships -> own workspace; none -> own onboarding */
   else setStatus(ar()?"جارٍ استعادة جلستك…":"Restoring your session…");
   try{await bootContext()}
   catch(e){
@@ -14734,7 +14822,7 @@ window.FC_BUILD="2026-12-25-admin-board-mfa";
   const u=new URL(location.href);u.searchParams.set("v",v.build);location.replace(u.toString());
  }).catch(()=>{});
 }catch(e){}})();
-window.FC_AUTH={get session(){return session},get context(){return context},get membership(){return activeMembership},rpc,logout:window.fcLogout,realWorkspaceId,ensureRealWorkspace,ensureFresh,refreshSession,api,saveSession};
+window.FC_AUTH={get session(){return session},get context(){return context},get membership(){return activeMembership},rpc,logout:window.fcLogout,realWorkspaceId,ensureRealWorkspace,ensureFresh,refreshSession,api,saveSession,rememberMfa};
 /* Boot gate: dashboard stays behind one stable screen until menu+ops+
    workspace have loaded, so refresh shows it once, not 3-4 fades. */
 (function(){let n=0;const t=setInterval(()=>{n++;
@@ -16904,6 +16992,7 @@ function fmtDay(d){if(!d)return "—";const dt=new Date(d);if(isNaN(dt))return "
 async function loadMfa(){
  try{const u=await auth().api("/auth/v1/user",{method:"GET"});
   state.factors=Array.isArray(u&&u.factors)?u.factors:[];
+  if(verifiedFactor()&&auth()&&auth().rememberMfa)auth().rememberMfa();
  }catch(e){state.factors=[]}
  state.mfaChecked=true;
 }

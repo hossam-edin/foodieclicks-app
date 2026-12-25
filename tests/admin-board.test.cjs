@@ -33,11 +33,12 @@ const tick=()=>new Promise(r=>setTimeout(r,60));
   await w.fcAuthSubmit();await tick();await tick();await tick();
   // MFA gate: verified factor + aal1 session => challenge, no board data
   let body=w.document.body.textContent;
-  assert(body.includes('Enter your authenticator code'),'MFA challenge gates the admin board');
+  assert(body.includes('Enter your authenticator code'),'MFA gate blocks entry after password');
+  assert(w.document.querySelector('#app').style.display==='none','app not entered before MFA');
   assert(!body.includes('Potato Lab'),'board data not loaded before MFA');
   // type the code in the app and open the board
-  w.document.querySelector('#fcMfaChallengeCode').value='123456';
-  await w.fcAdminMfaChallenge();await tick();await tick();
+  w.document.querySelector('#fcMfaGateCode').value='123456';
+  await w.fcMfaGateVerify();await tick();await tick();
   assert(challenged,'TOTP challenge requested from Supabase Auth');
   body=w.document.body.textContent;
   assert(body.includes('Potato Lab'),'board loads after MFA (aal2)');
