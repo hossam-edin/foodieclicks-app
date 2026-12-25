@@ -2165,6 +2165,27 @@ html[data-theme="dark"] .theme-preview p{color:var(--mtd-muted)!important}
 .phone .guest-cat,.guest-clean .guest-cat{isolation:isolate}
 /* pinned header covers the mockup island, never chips under it */
 .phone .guest-cat{z-index:9}
+
+/* Save settle (Hossam, 2026-12-25): same-view re-render after Save must
+   not replay the rise animation (opacity 0 + 18px jump = flicker).
+   Gentle fade only, no transform; toast eases in/out slowly. */
+.view.active.fc-settle{animation:fcSettle .5s ease}
+@keyframes fcSettle{from{opacity:.92}to{opacity:1}}
+.toast{transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){.view.active.fc-settle{animation:none}.toast{transition:none}}
+/* Mockup sticky chips = real mobile guest panel (Hossam, 2026-12-25):
+   the wrap itself is the solid sticky panel in both surfaces, so dishes
+   never show through the transparent wrap or the chips edge-fade.
+   Inside the phone it sticks to the phone top (top:0), not the desktop
+   dashboard offset (82px) that left a see-through gap above the bar. */
+.guest-clean .guest-cat-wrap,.public-layout .phone .guest-cat-wrap{background:#f3f6fa;box-shadow:0 10px 22px rgba(10,17,28,.08)}
+.guest-clean .guest-cat-wrap .guest-cat{box-shadow:none}
+.public-layout .phone .guest-cat-wrap{position:sticky;top:0;z-index:9;margin:6px -16px 4px}
+.public-layout .phone .guest-cat-wrap .guest-cat{position:static;margin:0;box-shadow:none}
+html[data-theme="dark"] .guest-clean .guest-cat-wrap,html[data-theme="dark"] .public-layout .phone .guest-cat-wrap{background:#0a1424}
+.fc-menu-theme .guest-cat-wrap,.public-layout .phone-screen.fc-menu-theme .guest-cat-wrap{background:var(--mt-bg)}
+html[data-theme="dark"] .fc-menu-theme .guest-cat-wrap,html[data-theme="dark"] .public-layout .phone-screen.fc-menu-theme .guest-cat-wrap{background:var(--mtd-bg)}
+@media(max-width:760px){.public-layout .phone .guest-cat-wrap{top:64px}}
 </style>
 </head>
 <body>
@@ -7840,8 +7861,9 @@ const NAV=[["dashboard",'<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 let __lastViewSig=null;
 function __contentScroller(){return window.matchMedia("(min-width:821px)").matches?document.querySelector(".shell>main"):document.querySelector(".content")}
 function __contentScrollY(){const m=__contentScroller();return m?m.scrollTop:window.scrollY}
+function __viewCls(sig){return "view active"+(sig===__lastViewSig?" no-rise fc-settle":"")}
 function __renderScroll(sig,beforeY){const changed=sig!==__lastViewSig;if(changed)__lastViewSig=sig;const top=changed?0:beforeY;const m=__contentScroller();if(m)m.scrollTop=top;else window.scrollTo(0,top)}
-function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),3200)}
+let __toastTimer=null;function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(__toastTimer);__toastTimer=setTimeout(()=>el.classList.remove("show"),3200)}
 function applyI18n(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(e=>{if(e.dataset.i18n==="loginSlogan"){const w=t("loginSlogan").split(" ");e.innerHTML=w.map((word,i)=>i===1?`<span class="slogan-amber">${word}</span>`:word).join(" ")}else e.textContent=t(e.dataset.i18n)});document.querySelectorAll("[data-set-lang]").forEach(b=>b.classList.toggle("on",b.dataset.setLang===lang));renderShell()}
 function fcSeenOrdersKey(){try{return "fc-seen-orders:"+(typeof realRestaurantId!=="undefined"&&realRestaurantId?realRestaurantId:tenantId+":"+(R().slug||""))}catch(e){return "fc-seen-orders:"+tenantId}}
 function fcSeenOrderIds(){try{return new Set(JSON.parse(localStorage.getItem(fcSeenOrdersKey())||"[]"))}catch(e){return new Set()}}
@@ -7876,7 +7898,7 @@ if(view==="plans"){h=`<div class="section-head"><div><div class="eyebrow">${r.na
 <div class="grid g2"><article class="card plan featured"><span class="pill amber">${t("current")}</span><h4>${t("growth")}</h4><p>${t("growthCopy")}</p><ul><li>${t("menu")}</li><li>${t("orders")}</li><li>${t("accounting")}</li><li>${t("employees")}</li><li>${t("stock")}</li></ul></article>
 <article class="card plan"><span class="pill">${t("featured")}</span><h4>${t("pro")}</h4><p>${t("proCopy")}</p><ul><li>AI Assistant</li><li>Image Studio</li><li>${lang==="ar"?"تقارير متقدمة":"Advanced reports"}</li></ul></article></div>
 <article class="card boundary" style="margin-top:18px"><div class="lock">🔒</div><div><h3 style="margin:0 0 7px">${t("adminTitle")}</h3><p class="muted" style="line-height:1.65;margin:0">${t("adminCopy")}</p></div><button class="btn" onclick="toast(t('support'))" title="${lang==='ar'?'طلب وصول فريق الدعم التجريبي':'Request demo support access'}" aria-label="${lang==='ar'?'طلب وصول فريق الدعم التجريبي':'Request demo support access'}">${t("requestAccess")}</button></article>`}
-$("#content").innerHTML=`<section class="view active">${h}</section>`;__renderScroll(tenantId+":"+view,__y)}
+const __sig=tenantId+":"+view;$("#content").innerHTML=`<section class="${__viewCls(__sig)}">${h}</section>`;__renderScroll(__sig,__y)}
 function go(v){view=v;accordionResetPending=true;if(v==="ai"&&typeof aiOpenSection!=="undefined")aiOpenSection=null;if(v==="profile"&&typeof profileOpenStep!=="undefined")profileOpenStep=null;render()}function setFilter(f){filter=f;render()}
 function addCart(id){cart.push(id);toast(t("cartAdded"));if(view==="publicMenu")render()}
 function sendDemoOrder(){if(!cart.length){toast(t("cartAdded"));return}const r=R();const total=cart.reduce((s,id)=>s+r.items.find(i=>i.id===id).price,0);r.orders.unshift({id:(tenantId==="crispy"?"CH-":"GB-")+(1051+r.orders.length),table:8,total,status:0,items:{en:`${cart.length} guest-menu items`,ar:`${cart.length} أصناف من قائمة الضيف`}});cart=[];view="orders";render();toast(t("orderSent"))}
@@ -10304,7 +10326,8 @@ function qrPublishGuard(){if(typeof isReal==="function"&&isReal()&&typeof realPu
 function menuLink(){return "https://app.foodieclicks-in.com/?menu="+encodeURIComponent(R().slug)}
 async function copyMenuLink(){try{await navigator.clipboard.writeText(menuLink())}catch(e){prompt(tt("copyLink"),menuLink())}toast(tt("copied"))}
 function downloadQr(){if(!qrPublishGuard())return;const c=document.createElement("canvas");c.width=c.height=1024;drawQr(c,menuLink());const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download=R().slug+"-qr.png";a.click()}
-function printWindow(title,body){const w=window.open("","_blank");if(!w){toast("Popup blocked");return}w.document.write(`<!doctype html><html lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:"Inter","Cairo",Arial,Tahoma,sans-serif;color:#16202f;margin:36px}h1{color:#0a111c}.amber{color:#b97a00}.row{display:flex;justify-content:space-between;border-bottom:1px solid #e5eaf1;padding:10px 0}img{max-width:100%}@media print{button{display:none}}.money-input{position:relative;display:block;min-width:0}.money-input .input{width:100%;padding-inline-end:68px}.money-suffix{position:absolute;inset-inline-end:13px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--mut);pointer-events:none;direction:ltr}.currency-note{font-size:12.5px;line-height:1.55;color:var(--mut);margin:0}.currency-pill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px;font-weight:700;color:var(--ink)}</style></head><body>${body}<script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script>`);w.document.close()}
+function printWindow(title,body){const w=window.open("","_blank");if(!w){toast("Popup blocked");return}w.document.write(`<!doctype html><html lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:"Inter","Cairo",Arial,Tahoma,sans-serif;color:#16202f;margin:36px}h1{color:#0a111c}.amber{color:#b97a00}.row{display:flex;justify-content:space-between;border-bottom:1px solid #e5eaf1;padding:10px 0}img{max-width:100%}@media print{button{display:none}}.money-input{position:relative;display:block;min-width:0}.money-input .input{width:100%;padding-inline-end:68px}.money-suffix{position:absolute;inset-inline-end:13px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--mut);pointer-events:none;direction:ltr}.currency-note{font-size:12.5px;line-height:1.55;color:var(--mut);margin:0}.currency-pill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px;font-weight:700;color:var(--ink)}
+</style></head><body>${body}<script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script>`);w.document.close()}
 </script>
 
 <script>
@@ -10523,7 +10546,7 @@ function renderOrdersView(){const orders=filteredOrders(),all=R().orders;const u
 function orderBoardCard(o){const closed=["completed","cancelled"].includes(o.state);const wait=closed?"":`${lang==="ar"?"الانتظار":"Wait"} ${orderWait(o)} ${tt("minutes")}${orderOverdue(o)?` <span class="pill red">${lang==="ar"?"متأخر":"Overdue"}</span>`:""}`;const actionCount=closed?2:(String(o.phone||"").replace(/\D/g,"")?5:4);return `<article class="card order-card ${o.id===lastNewOrderId?"new-pulse":""}"><div class="order-card-main"><div><h4>#${o.id} ${statePill(o.state)} <span class="pill ${o.payment==="paid"?"green":"amber"}">${tt(o.payment)}</span>${o.payment==="paid"&&o.state!=="cancelled"?`<span class="pill green">IN — ${lang==="ar"?"أموال واردة":"money in"}</span>`:""}${o.state==="completed"&&o.payment!=="paid"?`<span class="pill red">${lang==="ar"?"مكتمل وغير مدفوع":"Completed · unpaid"}</span>`:""}</h4><div class="order-card-items"><b>${tt("items")}</b> ${esc(o.items[lang])}</div><div class="order-card-total">${tt("total")}<span class="price">${cur(o.total)}</span></div></div><div class="order-card-meta"><div>${o.type==="pickup"?tt("pickup"):tt("dineIn")}${o.table?" · "+t("table")+" "+o.table:""}${o.customer?" · "+esc(o.customer):""}</div><div>${new Date(o.time).toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB",{hour:"2-digit",minute:"2-digit"})}</div>${wait?`<div>${wait}</div>`:""}</div></div><div class="row-actions order-actions" style="--order-action-cols:${Math.min(actionCount,5)}"><button class="icon-btn" aria-label="${lang==="ar"?"تفاصيل الطلب":"Order details"}" title="${lang==="ar"?"تفاصيل الطلب":"Order details"}" onclick="orderDetail('${o.id}')">${tt("details")}</button>${orderActions(o)}</div></article>`}
 function renderOrdersOnly(){const el=$("#ordersGrid");if(el)el.innerHTML=filteredOrders().length?filteredOrders().map(orderBoardCard).join(""):`<article class="card">${tt("noOrders")}</article>`}
 const originalRender=render;
-render=function(){if(view==="menu"||view==="publicMenu"||view==="orders"||view==="qrCode"){const __y=__contentScrollY();renderShell();const h=view==="menu"?renderMenuView():view==="publicMenu"?renderPublicView():view==="qrCode"?renderQrView():renderOrdersView();$("#content").innerHTML=`<section class="view active${view==="publicMenu"?" no-rise":""}">${h}</section>`;const qc=$("#qrCanvas");if(qc)drawQr(qc,menuLink());__renderScroll(tenantId+":"+view,__y);return}originalRender()};
+render=function(){if(view==="menu"||view==="publicMenu"||view==="orders"||view==="qrCode"){const __y=__contentScrollY();renderShell();const h=view==="menu"?renderMenuView():view==="publicMenu"?renderPublicView():view==="qrCode"?renderQrView():renderOrdersView();const __sig=tenantId+":"+view;$("#content").innerHTML=`<section class="${__viewCls(__sig)}${view==="publicMenu"?" no-rise":""}">${h}</section>`;const qc=$("#qrCanvas");if(qc)drawQr(qc,menuLink());__renderScroll(tenantId+":"+view,__y);return}originalRender()};
 document.querySelector("#tenantSelect").addEventListener("change",()=>{bulkSel.clear();publicCat="all";orderFilter="all";orderSearch="";menuSearch="";closeDrawer();closeModal()});
 </script>
 
@@ -11130,8 +11153,9 @@ render=function(){
  if(view==="accounting"||view==="employees"||view==="stock"){
   const __y=__contentScrollY();renderShell();
   const h=view==="accounting"?renderAccountingView():view==="employees"?renderEmployeesSectionView():renderStockSectionView();
-  $("#content").innerHTML=`<section class="view active">${h}</section>`;
-  __renderScroll(tenantId+":"+view+(view==="accounting"?":"+acctTab:""),__y);
+  const __sig=tenantId+":"+view+(view==="accounting"?":"+acctTab:"");
+  $("#content").innerHTML=`<section class="${__viewCls(__sig)}">${h}</section>`;
+  __renderScroll(__sig,__y);
   return;
  }
  renderBeforeOps();
@@ -11813,13 +11837,14 @@ render=function(){
  if(view==="plans"||view==="ai"||view==="profile"||view==="dailyPost"){
   const __y=__contentScrollY();renderShell();
   const h=view==="plans"?renderPlansView():view==="ai"?renderAiView():view==="dailyPost"?renderDailyPostView():renderProfileView();
-  $("#content").innerHTML=`<section class="view active">${h}</section>`;
+  const __sig=tenantId+":"+view+":"+(view==="plans"?plansTab:view==="ai"?(aiOpenSection||"closed"):profileTab);
+  $("#content").innerHTML=`<section class="${__viewCls(__sig)}">${h}</section>`;
   const bf=$("#brandForm");if(bf)bf.onsubmit=e=>{e.preventDefault();const f=new FormData(bf);const up=takePendingUpload("branding",N().branding.logo,N().branding.logoMeta);const snapshot=JSON.stringify(N().branding);N().branding={brandName:f.get("brandName"),font:f.get("font"),primary:f.get("primary"),accent:f.get("accent"),logo:up.value||"assets/wordmark.png",logoMeta:up.meta};if(!saveNext()){N().branding=JSON.parse(snapshot);restorePendingUpload("branding",up);return}render();photoSavedToast(up)};
   const af=$("#aiForm");if(af)af.onsubmit=e=>{e.preventDefault();askAi(new FormData(af).get("q"))};
   const pf=$("#profileForm");if(pf)pf.onsubmit=e=>{e.preventDefault();const f=new FormData(pf);const prof=N().profile;const beforeProfile=JSON.stringify(prof);const beforeR={slug:R().slug,name:JSON.stringify(R().name),hero:R().hero,logo:R().logo,whatsapp:R().settings.whatsapp};const beforeNext=FC_STORE.getItem(nextKey(tenantId));const beforeTenant=FC_STORE.getItem(storageKey(tenantId));const now=new Date().toISOString();Object.assign(prof,{nameEn:f.get("nameEn"),nameAr:f.get("nameAr"),slug:String(f.get("slug")||"").trim().toLowerCase().replace(/^@+/,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""),phone:f.get("phone"),whatsapp:f.get("whatsapp"),email:f.get("email"),opening:f.get("opening"),closing:f.get("closing"),publicVisible:!!f.get("publicVisible"),savedAt:now});setLoc(prof,"tagline",f.get("tagline"));setLoc(prof,"description",f.get("description"));setLoc(prof,"city",f.get("city"));setLoc(prof,"address",f.get("address"));setLoc(prof,"openDays",f.get("openDays"));if(PROFILE_PENDING.logo){if(PROFILE_PENDING.logo.removed){prof.logo="assets/wordmark.png";delete prof.logoName;delete prof.logoSize;delete prof.logoSavedAt}else{prof.logo=PROFILE_PENDING.logo.dataUrl;prof.logoName=PROFILE_PENDING.logo.name;prof.logoSize=PROFILE_PENDING.logo.size;prof.logoSavedAt=now}}if(PROFILE_PENDING.cover){if(PROFILE_PENDING.cover.removed){prof.cover=profileDefaultCover();delete prof.coverName;delete prof.coverSize;delete prof.coverSavedAt}else{prof.cover=PROFILE_PENDING.cover.dataUrl;prof.coverName=PROFILE_PENDING.cover.name;prof.coverSize=PROFILE_PENDING.cover.size;prof.coverSavedAt=now}}R().slug=prof.slug;R().name={en:prof.nameEn,ar:prof.nameAr};R().hero=prof.cover;R().logo=isUploadedImage(prof.logo)?prof.logo:"";R().settings.whatsapp=prof.whatsapp;const okNext=saveNext();const okTenant=okNext?saveTenant():false;if(!okNext||!okTenant){N().profile=JSON.parse(beforeProfile);R().slug=beforeR.slug;R().name=JSON.parse(beforeR.name);R().hero=beforeR.hero;R().logo=beforeR.logo;R().settings.whatsapp=beforeR.whatsapp;try{if(beforeNext===null)FC_STORE.removeItem(nextKey(tenantId));else FC_STORE.setItem(nextKey(tenantId),beforeNext);if(beforeTenant===null)FC_STORE.removeItem(storageKey(tenantId));else FC_STORE.setItem(storageKey(tenantId),beforeTenant)}catch(err){}return}delete PROFILE_PENDING.logo;delete PROFILE_PENDING.cover;PROFILE_DETAILS_DIRTY=false;PROFILE_DETAILS_DRAFT=null;if(window.FC_AUTH&&FC_AUTH.session&&FC_AUTH.membership){window.__fcProfileSavedAt=now;return}profileOpenStep=null;view="profile";render();toast(upText("finalSaved")+" · "+fmtSavedAt(now))};
   const gf=$("#generalSettingsForm");if(gf)gf.onsubmit=e=>{e.preventDefault();const f=new FormData(gf);N().profile.timezone=f.get("timezone");N().profile.language=f.get("language");N().profile.notifications=!!f.get("notifications");saveNext();render();toast(xx("saved"))};
   const chat=$("#aiChat");if(chat)chat.scrollTop=chat.scrollHeight;
-  if(view==="dailyPost"&&typeof bindDailyPostForm==="function")bindDailyPostForm();__renderScroll(tenantId+":"+view+":"+(view==="plans"?plansTab:view==="ai"?(aiOpenSection||"closed"):profileTab),__y);return;
+  if(view==="dailyPost"&&typeof bindDailyPostForm==="function")bindDailyPostForm();__renderScroll(__sig,__y);return;
  }
  renderBeforeNext();
 };
@@ -12002,8 +12027,9 @@ const renderBeforeDashboard=render;
 render=function(){
  if(view==="dashboard"){
   const __y=__contentScrollY();renderShell();
-  $("#content").innerHTML=`<section class="view active">${renderDashboardView()}</section>`;
-  __renderScroll(tenantId+":dashboard",__y);return;
+  const __sig=tenantId+":dashboard";
+  $("#content").innerHTML=`<section class="${__viewCls(__sig)}">${renderDashboardView()}</section>`;
+  __renderScroll(__sig,__y);return;
  }
  renderBeforeDashboard();
 };
