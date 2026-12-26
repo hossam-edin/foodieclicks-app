@@ -261,3 +261,62 @@ spend, SMTP or backup change was made (separate approvals below).
   function does not exist; revoking EXECUTE does not stop the event
   trigger firing). Do not delete the function and do not whitelist it;
   the isolation test asserts it is not executable by anon/authenticated.
+
+## Addendum — plan split enforcement (migration 016, 2026-12-25, not yet applied)
+
+Approved split: E-Menu = menu + QR only; Menu = + orders, Daily Post
+(+ free photo session service); Growth = + accounting, inventory, HR
+(no AI, no advanced admin); Pro = + AI, advanced admin & billing
+(+ dedicated account manager service). Migration
+`202612250016_plan_split_enforcement.sql` enforces it server-side:
+`plan_features` (Growth AI off), the `can_*` role helpers also require
+the plan feature (gating their RPCs and RLS policies), direct-guard
+RPCs get `assert_plan` (internal, execute revoked from
+public/anon/authenticated), guest ordering is rejected on E-Menu while
+`get_public_menu` still loads (`orders_enabled:false` hides the guest
+cart), and `get_menu_orders` returns the menu for every plan with an
+empty orders list unless the plan includes orders. Owners cannot
+self-activate plan/cycle/cancel/resume: `set_subscription` is
+platform-admin only (activation after payment); owners record a
+request via the new owner-checked `request_plan_change` RPC (explicit
+grant to authenticated, added to the isolation whitelist), stored in
+`subscription_events` (`*_requested`) plus audit, subscription
+unchanged. `plan_allows` is re-asserted in its migration-011 form, so
+016 is correct whether or not 011 was applied first. Apply 016 after
+014/015, together with app build `2026-12-25-plan-split`. Verified
+locally only (throwaway Postgres isolation suite 90/90 incl. new plan
+cases); not applied to production and not pushed at time of writing.
+Known limits: `get_workspace` still returns the restaurant's own
+branding/CMS/docs/AI-library data to its owner/manager regardless of
+plan (writes are gated); direct selects on own daily_posts/AI tables
+are role-gated only.
+
+## Addendum — demo entry counter + demo view-only (migration 019, 2026-12-26)
+
+Partner/developer request. `record_demo_entry(p_source)` is a deliberate
+anon-callable RPC (demo needs no account), whitelisted in the isolation
+suite alongside `get_public_menu`/`place_guest_order`. It stores only a
+timestamp + coarse source label (`login`/`website`) in `demo_entries` —
+no IP, email, name, user agent or device id; the table has RLS on, no
+policies, and all privileges revoked from public/anon/authenticated.
+Server-side global rate limits (30/minute, 2000/day, silently not
+counted beyond) bound abuse to inflating a counter; 90-day retention
+pruned inline. No instant notification per entry: `admin_overview`
+(platform-admin only) reports `demoEntriesToday` (Asia/Dubai day) and
+`demoEntriesWeek` (7 days) in the admin board. Instant notification
+exists only for a visitor who leaves data/requests an offer through the
+existing plan-request flow, which is stored server-side with a
+ready-made email to support@foodieclicks-in.com — there is still no
+automatic server email, and the UI says so honestly.
+
+Demo is view-only by construction and now by test
+(`tests/demo-safety.test.cjs`): demo tenants (`crispy`/`golden`) are
+local JS seed data, never rows in the real database; every server write
+path is gated on a real session/membership (`isReal()`), so a demo
+session writes no DB rows, uploads no storage files, places no real
+orders and sends no emails. The only network call in a demo session is
+the anonymous counter ping above. AI image generation is blocked in
+demo tenants before any unit increment (`generateArt`/`artForm` guard,
+2026-12-26), so demo consumes zero AI units; the local assistant never
+calls an external AI. Evidence report:
+`~/workspace/foodieclicks/research/demo-safety-evidence-2026-12-26.md`.

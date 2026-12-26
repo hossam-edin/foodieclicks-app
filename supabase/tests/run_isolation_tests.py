@@ -868,6 +868,81 @@ console.log(JSON.stringify({{netSales:pc.netSales,foodCost:pc.food,labourCost:pc
     check("admin board v2: counters/users/audit, suspend blocks guest",
           admin_board_v2)
 
+
+    # ---- demo entry counter (migration 019) ----------------------------
+    # Deliberate anon RPC: counts an anonymous demo entry, stores no
+    # personal data, table itself stays closed, rate limit caps abuse,
+    # admin_overview reports today/week to platform admins only.
+    def demo_counter():
+        db.as_admin()
+        db.sql("delete from public.demo_entries")
+        conn.commit()
+        # anon can record; source is coerced to the whitelist
+        db.as_user(None)
+        ok1 = db.one("select public.record_demo_entry('login')")
+        conn.commit()
+        db.as_user(None)
+        ok2 = db.one("select public.record_demo_entry('evil<script>')")
+        conn.commit()
+        # table itself: no direct read/write for anon or authenticated
+        db.as_user(None)
+        anon_read = db.denied("select count(*) from public.demo_entries")
+        db.as_user("ownerA")
+        auth_read = db.denied("select count(*) from public.demo_entries")
+        db.as_user(None)
+        anon_insert = db.denied(
+            "insert into public.demo_entries (source) values (%s)",
+            ("login",))
+        # columns carry no personal data
+        db.as_admin()
+        cols = [r[0] for r in db.sql(
+            "select column_name from information_schema.columns "
+            "where table_schema='public' and table_name='demo_entries' "
+            "order by 1")]
+        rows = db.sql("select source from public.demo_entries order by id")
+        conn.commit()
+        # rate limit: seed 30 entries in the last minute, next is refused
+        db.as_admin()
+        db.sql("insert into public.demo_entries (source) "
+               "select 'login' from generate_series(1,30)")
+        conn.commit()
+        db.as_user(None)
+        capped = db.one("select public.record_demo_entry('login')")
+        conn.commit()
+        db.as_admin()
+        total = db.one("select count(*) from public.demo_entries")
+        conn.commit()
+        # admin overview counters (platform admin only)
+        db.as_admin()
+        db.sql("insert into public.platform_admins (user_id) values (%s) "
+               "on conflict do nothing", (U["ownerB"],))
+        conn.commit()
+        try:
+            db.as_user("ownerB")
+            ov = db.one("select public.admin_overview()")
+            conn.rollback()
+            db.as_user("ownerA")
+            non_admin = db.denied42501("select public.admin_overview()")
+        finally:
+            db.as_admin()
+            db.sql("delete from public.platform_admins where user_id=%s",
+                   (U["ownerB"],))
+            db.sql("delete from public.demo_entries")
+            conn.commit()
+        ok = (ok1 is True and ok2 is True and anon_read and auth_read
+              and anon_insert
+              and cols == ["entered_at", "id", "source"]
+              and [r[0] for r in rows] == ["login", "login"]
+              and capped is False and total == 32
+              and ov["demoEntriesToday"] == 32
+              and ov["demoEntriesWeek"] == 32 and non_admin)
+        return ok, (f"ok={ok1},{ok2} closed={anon_read},{auth_read},"
+                    f"{anon_insert} cols={cols} capped={capped} "
+                    f"total={total} today={ov.get('demoEntriesToday')} "
+                    f"week={ov.get('demoEntriesWeek')}")
+    check("demo counter: anon record, closed table, rate limit, admin counts",
+          demo_counter)
+
     # ---- function execute whitelist (2026-12-24 attacker review) --------
     # Supabase default privileges grant EXECUTE to anon/authenticated on
     # every new public function; revoking "from public, anon" leaves the
@@ -895,6 +970,7 @@ console.log(JSON.stringify({{netSales:pc.netSales,foodCost:pc.food,labourCost:pc
         "is_owner", "is_platform_admin", "list_restaurant_members",
         "log_hr_access", "member_role", "pay_purchase_remaining",
         "place_guest_order", "receive_purchase", "record_ai_usage",
+        "record_demo_entry",
         "request_plan_change",
         "record_consumption", "remove_order_accounting", "reopen_day",
         "repay_advance", "restore_accounting_record", "restore_employee",

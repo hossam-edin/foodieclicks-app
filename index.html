@@ -17107,7 +17107,9 @@ function counters(){
   pending:ov.pendingRequests!=null?ov.pendingRequests:state.requests.length,
   suspended:ov.suspendedRestaurants!=null?ov.suspendedRestaurants
    :rests.filter(r=>r.suspendedAt).length,
-  aiMonth:ov.aiUnitsThisMonth!=null?ov.aiUnitsThisMonth:"—"};
+  aiMonth:ov.aiUnitsThisMonth!=null?ov.aiUnitsThisMonth:"—",
+  demoToday:ov.demoEntriesToday!=null?ov.demoEntriesToday:"—",
+  demoWeek:ov.demoEntriesWeek!=null?ov.demoEntriesWeek:"—"};
 }
 function statCard(label,value,delta){
  return `<article class="card stat"><div class="label">${esc(label)}</div><div class="value">${esc(String(value))}</div><div class="delta">${esc(delta)}</div></article>`;
@@ -17124,6 +17126,7 @@ function overviewHtml(){
   ${statCard(L("Suspended","موقوفة"),c.suspended,L("guest menu blocked","قائمة الضيف محجوبة"))}
   ${statCard(L("AI usage this month","استهلاك الذكاء الاصطناعي هذا الشهر"),c.aiMonth,L("units, all restaurants","وحدة، كل المطاعم"))}
  </div>`;
+ h+=`<p class="muted" style="line-height:1.65;margin:14px 0 0"><b>${L("Demo entries","دخول النسخة التجريبية")}:</b> ${esc(String(c.demoToday))} ${L("today","اليوم")} · ${esc(String(c.demoWeek))} ${L("in the last 7 days","في آخر 7 أيام")} — ${L("anonymous count only, no visitor data stored.","عدّ مجهول فقط، لا تُحفظ أي بيانات عن الزائر.")}</p>`;
  h+=`<p class="muted" style="line-height:1.65;margin:14px 0 0">${L("Real server numbers only — no demo data. A restaurant's own plan/renewal is its subscription record, not platform income.",
   "أرقام حقيقية من الخادم فقط — لا بيانات تجريبية. خطة المطعم وتجديده سجل اشتراكه، وليس دخلًا للمنصة.")}</p>`;
  return h;
@@ -17755,6 +17758,50 @@ setPlansTab=function(id){
 };
 const prevLogout=window.fcLogout;
 if(prevLogout)window.fcLogout=async function(){mode=null;landedFor=null;return prevLogout()};
+})();
+</script>
+<script>
+/* Demo safety (2026-12-26, partner/developer request):
+   1) Demo entry counter: one anonymous ping per browser session to
+      record_demo_entry (migration 019, rate-limited server-side).
+      No personal data is sent: no email, name, IP handling, device
+      id or user agent in the payload -- source label only. Failure
+      (offline, migration not applied yet) never blocks the demo.
+   2) AI image generation is fully disabled in the demo tenants:
+      generateArt/artForm are blocked before any local AI-unit
+      increment, so a demo visit consumes zero AI units and makes
+      no external AI call. Real workspaces are untouched. */
+(function(){
+"use strict";
+const DEMO=["crispy","golden"];
+const inDemo=()=>typeof tenantId!=="undefined"&&DEMO.includes(tenantId);
+const prevEnter=window.fcEnterDemo;
+if(prevEnter)window.fcEnterDemo=function(event){
+ try{
+  if(!sessionStorage.getItem("fc-demo-counted")){
+   sessionStorage.setItem("fc-demo-counted","1");
+   fetch("https://tipjdwrkxhmbydqtpyeu.supabase.co/rest/v1/rpc/record_demo_entry",
+    {method:"POST",keepalive:true,
+     headers:{"apikey":"sb_publishable_Ts9iepcbjL-AYdkrCyBw5A_zgTLf90u",
+              "Content-Type":"application/json"},
+     body:JSON.stringify({p_source:"login"})}).catch(()=>{});
+  }
+ }catch(e){}
+ return prevEnter(event);
+};
+const blocked=()=>{if(typeof toast==="function")toast(
+ typeof lang!=="undefined"&&lang==="ar"
+  ?"توليد الصور بالذكاء الاصطناعي معطّل في النسخة التجريبية."
+  :"AI image generation is disabled in the demo.");return false};
+const prevGenerate=window.generateArt;
+if(prevGenerate)window.generateArt=function(){
+ if(inDemo())return blocked();
+ return prevGenerate.apply(this,arguments)};
+const prevArtForm=window.artForm;
+if(prevArtForm)window.artForm=function(){
+ if(inDemo())return blocked();
+ return prevArtForm.apply(this,arguments)};
+window.FC_DEMO_SAFETY={inDemo};
 })();
 </script>
 </body></html>

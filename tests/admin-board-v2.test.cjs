@@ -24,7 +24,7 @@ w.fetch=async(url,opts={})=>{
     factors:[{id:'factor1',factor_type:'totp',status:'verified'}]});
   if(u.includes('/rpc/admin_overview'))return json({totalRestaurants:1,publishedRestaurants:suspended?0:1,
     suspendedRestaurants:suspended?1:0,newSignupsWeek:2,newRestaurantsWeek:0,
-    restaurantsWithoutMenu:0,pendingRequests:0,aiUnitsThisMonth:0,aiUnitsAllTime:0});
+    restaurantsWithoutMenu:0,pendingRequests:0,aiUnitsThisMonth:0,aiUnitsAllTime:0,demoEntriesToday:3,demoEntriesWeek:11});
   if(u.includes('/rpc/admin_list_restaurants'))return json([restaurant()]);
   if(u.includes('/rpc/admin_list_plan_requests'))return json([]);
   if(u.includes('/rpc/admin_list_new_users'))return json([
@@ -50,7 +50,7 @@ const txt=sel=>{const e=w.document.querySelector(sel);return e?e.textContent:''}
   await w.fcAuthSubmit();await tick();await tick();await tick();await tick();
   let c=txt('#content');
   // overview counters, honest numbers
-  for(const label of ['Published restaurants','New signups this week','Restaurants without a menu','AI usage this month'])
+  for(const label of ['Published restaurants','New signups this week','Restaurants without a menu','AI usage this month','Demo entries','3 today','11 in the last 7 days'])
     assert(c.includes(label),'counter: '+label);
   assert(!c.includes('migration 018'),'no v2-missing notice when 018 data loads');
   // single sign-out: sidebar Log out only, no header Sign out
