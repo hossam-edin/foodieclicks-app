@@ -7787,8 +7787,8 @@ new MutationObserver(records=>{
     </div></div>
     <div class="login-panel"><form class="login-box" id="loginForm" novalidate onsubmit="return fcAuthSubmit(event)">
     <div class="lang-seg" id="langSegLogin" role="group" aria-label="Language"><button type="button" class="lang-opt" data-set-lang="en">EN</button><span aria-hidden="true">|</span><button type="button" class="lang-opt" data-set-lang="ar">العربية</button></div><img class="wordmark" data-asset="assets/wordmark.png" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="FOODIECLICKS">
-    <div class="eyebrow" data-i18n="welcome">Welcome back</div><h2 id="authTitle">Sign in</h2>
-    <p id="authCopy">Sign in with your real Foodieclicks account.</p>
+    <h2 id="authTitle">Welcome back</h2>
+    <p id="authCopy">Sign in to your restaurant.</p>
     <div class="auth-tabs" role="tablist" aria-label="Account">
       <button type="button" id="authTabSignin" data-auth-mode="signin" onclick="fcAuthMode('signin')">Sign in</button>
       <button type="button" id="authTabSignup" data-auth-mode="signup" onclick="fcAuthMode('signup')">Create account</button>
@@ -7800,9 +7800,8 @@ new MutationObserver(records=>{
     <div class="field" id="authPasswordField"><label id="authPasswordLabel" for="authPassword">Password</label><div class="password-wrap"><input id="authPassword" type="password" autocomplete="current-password" dir="ltr"><button type="button" class="password-toggle" id="authPasswordToggle" aria-controls="authPassword" aria-pressed="false" aria-label="Show password" title="Show password" onclick="fcTogglePassword(event)"><svg class="eye" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M4 4l16 16M9.9 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3 3.7M6.1 8A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.24 3.3-.65" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div>
     <button class="btn amber" id="authPrimary" type="submit">Sign in</button>
     <div class="auth-divider"><span></span></div>
-    <button class="btn ghost" type="button" id="authDemoBtn" onclick="fcEnterDemo(event)">Explore the demo</button>
-    <button class="btn ghost onboarding-preview-btn" type="button" id="onboardingPreviewBtn" onclick="previewOnboarding(event)">See first-time setup</button>
-    <div class="demo-note" id="authDemoNote">Demo only: sample restaurants and sample numbers. It does not use your real account.</div>
+    <button class="btn ghost" type="button" id="authDemoBtn" onclick="fcEnterDemo(event)">Try the demo</button>
+    <div class="demo-note" id="authDemoNote">Sample restaurant — no account needed.</div>
     <div class="demo-note" id="authLegalNote" style="margin-top:10px"><a href="https://foodieclicks-in.com/privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy Policy</a> · <a href="https://foodieclicks-in.com/terms.html" target="_blank" rel="noopener" style="color:inherit">Terms of Use</a> · <a href="https://foodieclicks-in.com/privacy-ar.html" target="_blank" rel="noopener" style="color:inherit">سياسة الخصوصية</a> · <a href="https://foodieclicks-in.com/terms-ar.html" target="_blank" rel="noopener" style="color:inherit">شروط الاستخدام</a></div>
   </form></div>
   </div>
@@ -7839,7 +7838,7 @@ function enterDemo(e){if(e)e.preventDefault();var v=document.getElementById('log
 <div class="drawer-wrap" id="drawerWrap"><aside class="drawer" id="drawerBox" style="position:absolute;height:100%"></aside></div>
 <script>
 const I18N={
-en:{loginEyebrow:"One platform for the whole restaurant",loginSlogan:"Perfect DINING Flow",loginTitle:"From the table to the back office.",loginCopy:"Menu, ordering, accounting, staff, suppliers and inventory — one platform for the whole restaurant.",welcome:"Welcome back",signIn:"Sign in to your restaurant",signInCopy:"Sign in with your real Foodieclicks account.",email:"Email",password:"Password",enterDemo:"Enter demo",demoNote:"Switching the demo restaurant changes every number, menu and order.",activeRestaurant:"Restaurant",sideFoot:"Demo version with sample data.",dashboard:"Dashboard",menu:"Categories & items",publicMenu:"Public menu",orders:"Live Orders",accounting:"Accounting",operations:"Employees / HR",plans:"Plans & admin",today:"Today at a glance",revenue:"Revenue today",ordersToday:"Orders today",avgOrder:"Average order",lowStock:"Low-stock items",liveOrders:"Live orders",viewAll:"View all",salesMix:"Sales mix",topItems:"Top items",menuTitle:"Menu management",menuCopy:"Categories, dishes, prices and availability for this restaurant only.",all:"All",addItem:"＋ Add item",available:"Available",paused:"Paused",publicTitle:"Guest menu preview",publicCopy:"What the guest sees after scanning this restaurant’s QR code.",add:"Add",cart:"Your order",items:"items",sendOrder:"Send order",ordersTitle:"Live Orders",ordersCopy:"New, preparing and ready orders for your restaurant.",advance:"Advance status",table:"Table",accountingTitle:"Accounting overview",accountingCopy:"A calm daily view of revenue, supplier payments, salaries and cash movement.",income:"Income this month",supplierPayments:"Supplier payments",salaries:"Salaries & advances",net:"Estimated net",recent:"Recent records",date:"Date",record:"Record",type:"Type",amount:"Amount",operationsTitle:"Employees / HR",operationsCopy:"Private employee files, documents and entitlements — separate from stock control.",employees:"Employees / HR",role:"Role",status:"Status",active:"Active",leave:"On leave",stock:"Inventory",item:"Item",qty:"Quantity",threshold:"Alert at",plansTitle:"Plans & admin boundary",plansCopy:"Restaurant users see their plan. Platform administration stays behind a separate, audited boundary.",current:"Current plan",growth:"Growth",growthCopy:"Menu, orders, accounting, stock and team tools for a busy restaurant.",pro:"Pro",proCopy:"Everything in Growth, plus advanced reports, AI tools and multi-branch controls.",adminTitle:"Platform admin is separate",adminCopy:"Support access is never silent: it requires a reason, a time limit and an audit record. Restaurant data does not open just because someone is an admin.",requestAccess:"Request access",isolated:"Your restaurant",onlyData:"Demo version with sample data.",switched:"Workspace switched. All visible data changed with the restaurant.",added:"Demo item added to this restaurant only.",cartAdded:"Added to the guest demo order.",orderSent:"Demo order sent to this restaurant’s order board.",statusUpdated:"Order status updated.",support:"Demo support request recorded. No data was opened.",aed:"AED",featured:"Featured",categories:"categories",dishes:"dishes",qr:"QR menu",scan:"Scan. Order. Done."},
+en:{loginEyebrow:"One platform for the whole restaurant",loginSlogan:"Perfect DINING Flow",loginTitle:"From the table to the back office.",loginCopy:"Menu, ordering, accounting, staff, suppliers and inventory — one platform for the whole restaurant.",welcome:"Welcome back",signIn:"Sign in to your restaurant",signInCopy:"Sign in to your restaurant.",email:"Email",password:"Password",enterDemo:"Enter demo",demoNote:"Switching the demo restaurant changes every number, menu and order.",activeRestaurant:"Restaurant",sideFoot:"Demo version with sample data.",dashboard:"Dashboard",menu:"Categories & items",publicMenu:"Public menu",orders:"Live Orders",accounting:"Accounting",operations:"Employees / HR",plans:"Plans & admin",today:"Today at a glance",revenue:"Revenue today",ordersToday:"Orders today",avgOrder:"Average order",lowStock:"Low-stock items",liveOrders:"Live orders",viewAll:"View all",salesMix:"Sales mix",topItems:"Top items",menuTitle:"Menu management",menuCopy:"Categories, dishes, prices and availability for this restaurant only.",all:"All",addItem:"＋ Add item",available:"Available",paused:"Paused",publicTitle:"Guest menu preview",publicCopy:"What the guest sees after scanning this restaurant’s QR code.",add:"Add",cart:"Your order",items:"items",sendOrder:"Send order",ordersTitle:"Live Orders",ordersCopy:"New, preparing and ready orders for your restaurant.",advance:"Advance status",table:"Table",accountingTitle:"Accounting overview",accountingCopy:"A calm daily view of revenue, supplier payments, salaries and cash movement.",income:"Income this month",supplierPayments:"Supplier payments",salaries:"Salaries & advances",net:"Estimated net",recent:"Recent records",date:"Date",record:"Record",type:"Type",amount:"Amount",operationsTitle:"Employees / HR",operationsCopy:"Private employee files, documents and entitlements — separate from stock control.",employees:"Employees / HR",role:"Role",status:"Status",active:"Active",leave:"On leave",stock:"Inventory",item:"Item",qty:"Quantity",threshold:"Alert at",plansTitle:"Plans & admin boundary",plansCopy:"Restaurant users see their plan. Platform administration stays behind a separate, audited boundary.",current:"Current plan",growth:"Growth",growthCopy:"Menu, orders, accounting, stock and team tools for a busy restaurant.",pro:"Pro",proCopy:"Everything in Growth, plus advanced reports, AI tools and multi-branch controls.",adminTitle:"Platform admin is separate",adminCopy:"Support access is never silent: it requires a reason, a time limit and an audit record. Restaurant data does not open just because someone is an admin.",requestAccess:"Request access",isolated:"Your restaurant",onlyData:"Demo version with sample data.",switched:"Workspace switched. All visible data changed with the restaurant.",added:"Demo item added to this restaurant only.",cartAdded:"Added to the guest demo order.",orderSent:"Demo order sent to this restaurant’s order board.",statusUpdated:"Order status updated.",support:"Demo support request recorded. No data was opened.",aed:"AED",featured:"Featured",categories:"categories",dishes:"dishes",qr:"QR menu",scan:"Scan. Order. Done."},
 ar:{loginEyebrow:"منصة واحدة لمطعمك بالكامل",loginSlogan:"ضيافة بانسيابية مثالية",loginTitle:"من الطاولة إلى إدارة المطعم.",loginCopy:"القائمة والطلبات والمحاسبة والموظفون والموردون والمخزون — منصة واحدة لمطعمك بالكامل.",welcome:"مرحبًا بعودتك",signIn:"سجّل الدخول إلى مطعمك",signInCopy:"سجّل الدخول بحساب فودي كليكس الحقيقي.",email:"البريد الإلكتروني",password:"كلمة المرور",enterDemo:"دخول التجربة",demoNote:"تبديل المطعم التجريبي يغيّر كل رقم وقائمة وطلب.",activeRestaurant:"المطعم",sideFoot:"نسخة تجريبية ببيانات وهمية.",dashboard:"لوحة التحكم",menu:"التصنيفات والأصناف",publicMenu:"القائمة العامة",orders:"الطلبات المباشرة",accounting:"المحاسبة",operations:"الموظفون",plans:"الباقات والإدارة",today:"نظرة على اليوم",revenue:"إيرادات اليوم",ordersToday:"طلبات اليوم",avgOrder:"متوسط الطلب",lowStock:"أصناف منخفضة المخزون",liveOrders:"الطلبات المباشرة",viewAll:"عرض الكل",salesMix:"توزيع المبيعات",topItems:"الأصناف الأكثر طلبًا",menuTitle:"إدارة القائمة",menuCopy:"التصنيفات والأطباق والأسعار والتوفر لهذا المطعم فقط.",all:"الكل",addItem:"＋ إضافة صنف",available:"متاح",paused:"متوقف مؤقتًا",publicTitle:"معاينة قائمة الضيف",publicCopy:"ما يراه الضيف بعد مسح رمز هذا المطعم.",add:"إضافة",cart:"طلبك",items:"أصناف",sendOrder:"إرسال الطلب",ordersTitle:"الطلبات المباشرة",ordersCopy:"الطلبات الجديدة وقيد التحضير والجاهزة في مطعمك.",advance:"تقديم الحالة",table:"طاولة",accountingTitle:"نظرة عامة على المحاسبة",accountingCopy:"عرض يومي هادئ للإيرادات ومدفوعات الموردين والرواتب وحركة النقد.",income:"دخل هذا الشهر",supplierPayments:"مدفوعات الموردين",salaries:"الرواتب والسُلف",net:"الصافي التقديري",recent:"أحدث السجلات",date:"التاريخ",record:"السجل",type:"النوع",amount:"المبلغ",operationsTitle:"الموظفون",operationsCopy:"ملفات الموظفين والمستندات والمستحقات خاصة، ومنفصلة عن مراقبة المخزون.",employees:"الموظفون",role:"الدور",status:"الحالة",active:"نشط",leave:"في إجازة",stock:"المخزون",item:"الصنف",qty:"الكمية",threshold:"التنبيه عند",plansTitle:"الباقات وحدود الإدارة",plansCopy:"يرى مستخدمو المطعم باقتهم، بينما تبقى إدارة المنصة خلف حد منفصل ومسجل.",current:"الباقة الحالية",growth:"باقة التطوير",growthCopy:"القائمة والطلبات والمحاسبة والمخزون وأدوات الفريق لمطعم كثير الطلبات.",pro:"باقة احتراف",proCopy:"كل ما تشمله باقة التطوير، مع تقارير متقدمة وأدوات ذكاء اصطناعي وتحكم متعدد الفروع.",adminTitle:"إدارة المنصة منفصلة",adminCopy:"وصول فريق الدعم لا يكون صامتًا أبدًا: يحتاج إلى سبب ومدة محددة وسجل تدقيق. بيانات المطعم لا تُفتح لمجرد أن الشخص مدير.",requestAccess:"طلب الوصول",isolated:"مطعمك",onlyData:"نسخة تجريبية ببيانات وهمية.",switched:"تم تبديل مساحة العمل، وتغيّرت كل البيانات الظاهرة مع المطعم.",added:"أُضيف الصنف التجريبي إلى هذا المطعم فقط.",cartAdded:"أُضيف إلى طلب الضيف التجريبي.",orderSent:"أُرسل الطلب التجريبي إلى لوحة طلبات هذا المطعم.",statusUpdated:"تم تحديث حالة الطلب.",support:"سُجل طلب الدعم التجريبي، ولم تُفتح أي بيانات.",aed:"درهم",featured:"مميز",categories:"تصنيفات",dishes:"أطباق",qr:"قائمة رمز QR",scan:"امسح. اطلب. انتهى."}};
 const DATA={
 crispy:{id:"crispy",name:{en:"Crispy House",ar:"بيت القرمشة"},slug:"crispy-house",hero:"assets/crispy-fried-chicken.jpg",stats:{revenue:4820,orders:126,avg:38,low:3},mix:[["Chicken",72],["Burgers",18],["Sides",10]],categories:[{id:"chicken",name:{en:"Crispy chicken",ar:"الدجاج المقرمش"}},{id:"sides",name:{en:"Sides & drinks",ar:"الأطباق الجانبية والمشروبات"}}],
@@ -7906,7 +7905,7 @@ function addDemoItem(){const r=R();const base=r.items[0];r.items.unshift({...bas
    it flashed the demo dashboard before auth answered and left users inside it
    whenever sign-in was slow or failed. Demo entry is the explicit demo button. */
 $("#tenantSelect").addEventListener("change",e=>{tenantId=e.target.value;filter="all";cart=[];accordionResetPending=true;render();toast(t("switched"))});
-window.setLang=function(l){if(l===lang)return;lang=l;applyI18n();if($("#app").style.display==="block")render()};window.toggleLang=function(){setLang(lang==="en"?"ar":"en")};document.querySelectorAll("[data-set-lang]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.setLang)));
+window.setLang=function(l){if(l===lang)return;lang=l;applyI18n();if(typeof window.fcRenderAuth==="function")window.fcRenderAuth();if($("#app").style.display==="block")render()};window.toggleLang=function(){setLang(lang==="en"?"ar":"en")};document.querySelectorAll("[data-set-lang]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.setLang)));
 applyI18n();
 </script>
 <script>
@@ -14141,17 +14140,17 @@ const ar=()=>typeof lang!=="undefined"&&lang==="ar";
 const L=(en,arText)=>ar()?arText:en;
 const TEXT={
  signin:["Sign in","تسجيل الدخول"],signup:["Create account","إنشاء حساب"],forgot:["Forgot password","نسيت كلمة المرور"],
- welcome:["Welcome back","مرحبًا بعودتك"],createTitle:["Create your account","أنشئ حسابك"],resetTitle:["Reset your password","استعد كلمة المرور"],newPassTitle:["Choose a new password","اختر كلمة مرور جديدة"],
- signinCopy:["Sign in with your real Foodieclicks account.","سجّل الدخول بحساب فودي كليكس الحقيقي."],
- signupCopy:["Create your account, confirm your email, then set up your restaurant.","أنشئ حسابك، أكّد بريدك الإلكتروني، ثم جهّز مطعمك."],
- forgotCopy:["Write your email and we will send you a reset link.","اكتب بريدك الإلكتروني وسنرسل إليك رابط الاستعادة."],
- recoveryCopy:["Write a new password for your account.","اكتب كلمة مرور جديدة لحسابك."],
+ welcome:["Welcome back","مرحبًا بعودتك"],createTitle:["Your restaurant, one step away","مطعمك على بُعد خطوة"],resetTitle:["Locked out? Happens.","نسيت كلمة المرور؟ يحدث ذلك."],newPassTitle:["Almost there","اقتربت من الدخول"],
+ signinCopy:["Sign in to your restaurant.","سجّل الدخول إلى مطعمك."],
+ signupCopy:["Create your account to get started.","أنشئ حسابك للبدء."],
+ forgotCopy:["Enter your email and we will send you a reset link.","اكتب بريدك الإلكتروني وسنرسل إليك رابط الاستعادة."],
+ recoveryCopy:["Choose a new password.","اختر كلمة مرور جديدة."],
  name:["Your name","اسمك"],email:["Email","البريد الإلكتروني"],password:["Password","كلمة المرور"],newPassword:["New password","كلمة المرور الجديدة"],
  sendReset:["Send reset link","إرسال رابط الاستعادة"],savePassword:["Save new password","حفظ كلمة المرور الجديدة"],
  showPassword:["Show password","إظهار كلمة المرور"],hidePassword:["Hide password","إخفاء كلمة المرور"],
- demo:["Explore the demo","استكشف النسخة التجريبية"],demoNote:["Demo only: sample restaurants and sample numbers. It does not use your real account.","للتجربة فقط: مطاعم وأرقام تجريبية، ولا تستخدم حسابك الحقيقي."],
- inviteNote:["You have a restaurant invitation. Sign in or create an account with the invited email to accept it.","لديك دعوة إلى مطعم. سجّل الدخول أو أنشئ حسابًا بالبريد المدعو لقبولها."],
- checkEmail:["Check your email and confirm your account, then sign in.","راجع بريدك الإلكتروني وأكّد حسابك، ثم سجّل الدخول."],
+ demo:["Try the demo","جرّب النسخة التجريبية"],demoNote:["Sample restaurant — no account needed.","مطعم تجريبي — لا حاجة إلى حساب."],
+ inviteNote:["You have been invited. Sign in with the invited email.","لديك دعوة. سجّل الدخول بالبريد المدعو."],
+ checkEmail:["Almost there — check your email to confirm your account.","اقتربت من الدخول — راجع بريدك الإلكتروني لتأكيد حسابك."],
  resetSent:["If this email has an account, a reset link is on its way.","إذا كان لهذا البريد حساب، فسيصله رابط الاستعادة."],
  working:["Please wait…","يرجى الانتظار…"],needFields:["Write your email and password.","اكتب البريد الإلكتروني وكلمة المرور."],
  needEmail:["Write your email.","اكتب البريد الإلكتروني."],shortPass:["Use a password of at least 10 characters.","استخدم كلمة مرور من ١٠ أحرف على الأقل."],
@@ -14163,8 +14162,8 @@ const TEXT={
  generic:["Something went wrong. Please try again.","حدث خطأ. يرجى المحاولة مرة أخرى."],
  inviteBad:["This invitation could not be accepted. Sign in with the invited email, or ask the owner for a new link.","تعذّر قبول هذه الدعوة. سجّل الدخول بالبريد المدعو، أو اطلب رابطًا جديدًا من المالك."],
  inviteDone:["Invitation accepted. Welcome to the restaurant.","قُبلت الدعوة. مرحبًا بك في المطعم."],
- realFoot:["Real account · your own workspace on the server.","حساب حقيقي · مساحة عملك الخاصة على الخادم."],
- demoFoot:["Demo version with sample data.","نسخة تجريبية ببيانات تجريبية."],
+ realFoot:["Your restaurant","مطعمك"],
+ demoFoot:["Demo — sample data","نسخة تجريبية — بيانات تجريبية"],
  restaurant:["Restaurant","المطعم"],demoRestaurant:["Demo restaurant","مطعم تجريبي"],logout:["Log out","تسجيل الخروج"],
  creating:["Creating your restaurant…","جارٍ إنشاء مطعمك…"],createFailed:["Your restaurant could not be created yet. Press Enter my dashboard to try again.","تعذّر إنشاء مطعمك بعد. اضغط «الدخول إلى لوحة التحكم» للمحاولة مرة أخرى."]
 };
@@ -14200,9 +14199,10 @@ function renderAuth(){
  if(recovery){title.textContent=tx("newPassTitle");copy.textContent=tx("recoveryCopy");primary.textContent=tx("savePassword")}
  else if(mode==="signup"){title.textContent=tx("createTitle");copy.textContent=tx("signupCopy");primary.textContent=tx("signup")}
  else if(mode==="forgot"){title.textContent=tx("resetTitle");copy.textContent=tx("forgotCopy");primary.textContent=tx("sendReset")}
- else{title.textContent=tx("signin");copy.textContent=tx("signinCopy");primary.textContent=tx("signin")}
+ else{title.textContent=tx("welcome");copy.textContent=tx("signinCopy");primary.textContent=tx("signin")}
  primary.disabled=busy;
 }
+window.fcRenderAuth=renderAuth;
 window.fcAuthMode=function(next){mode=next;recovery=false;const p=$id("authPassword");if(p)p.type="password";setStatus("");renderAuth()};
 const CONTEXT_KEY="foodieclicks-real-context-v1";
 function persistSet(key,value){
@@ -14481,8 +14481,8 @@ function showMfaGate(){
  el.style.cssText="position:fixed;inset:0;z-index:9999;background:#0f1e32;display:flex;align-items:center;justify-content:center;padding:20px";
  el.innerHTML=`<div style="width:min(430px,100%);background:#16283f;border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:30px;color:#fff;text-align:center">
   <div style="font-size:13px;letter-spacing:.14em;color:#f5a600;font-weight:700">FOODIECLICKS</div>
-  <h2 style="margin:12px 0 8px;font-size:26px">${L("Enter your authenticator code","أدخل رمز المصادقة")}</h2>
-  <p style="color:#c7d2e0;line-height:1.65;margin:0 0 18px">${L("This account is protected by an authenticator app. Your password alone is not enough — type the current 6-digit code to enter.","هذا الحساب محمي بتطبيق مصادقة. كلمة السر وحدها لا تكفي — اكتب الرمز الحالي المكوّن من 6 أرقام للدخول.")}</p>
+  <h2 style="margin:12px 0 8px;font-size:26px">${L("One more step","خطوة أخيرة")}</h2>
+  <p style="color:#c7d2e0;line-height:1.65;margin:0 0 18px">${L("Enter the 6-digit code from your authenticator app.","أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة.")}</p>
   <input id="fcMfaGateCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" dir="ltr"
    style="width:180px;text-align:center;font-size:24px;letter-spacing:.3em;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff">
   ${mfaGate.error?`<p role="alert" style="color:#ff9d8a;line-height:1.6;margin:14px 0 0"><b>${mfaGate.error}</b></p>`:""}
@@ -14531,8 +14531,8 @@ window.fcMfaGateVerify=async function(){
   await bootContext();
  }catch(e){
   mfaGate.busy=false;
-  mfaGate.error=L("That code is not correct or has expired. Type the current code and try again — you stay signed out of the app until it is verified.",
-   "هذا الرمز غير صحيح أو انتهت صلاحيته. اكتب الرمز الحالي وحاول مرة أخرى — لن تدخل التطبيق حتى يتم التحقق.");
+  mfaGate.error=L("That code is not correct or has expired. Try the current code.",
+   "هذا الرمز غير صحيح أو انتهت صلاحيته. جرّب الرمز الحالي.");
   showMfaGate();
  }
 };

@@ -1,0 +1,14 @@
+const assert=require('assert');const {w}=require('./harness.cjs');
+const d=w.document,t=()=>d.getElementById('authTitle').textContent,c=()=>d.getElementById('authCopy').textContent;
+w.fcAuthMode('signin');assert.strictEqual(t(),'Welcome back');assert.strictEqual(c(),'Sign in to your restaurant.');
+w.fcAuthMode('signup');assert.strictEqual(t(),'Your restaurant, one step away');assert(!/welcome back/i.test(t()+c()));
+w.fcAuthMode('forgot');assert.strictEqual(t(),'Locked out? Happens.');assert(!/welcome back/i.test(t()+c()));
+assert.strictEqual(d.getElementById('authDemoBtn').textContent,'Try the demo');
+assert.strictEqual(d.getElementById('authDemoNote').textContent,'Sample restaurant — no account needed.');
+assert(!d.getElementById('onboardingPreviewBtn'),'internal preview button removed');
+w.setLang('ar');w.fcAuthMode('signin');assert.strictEqual(t(),'مرحبًا بعودتك');assert.strictEqual(d.documentElement.dir,'rtl');
+w.fcAuthMode('signup');assert.strictEqual(t(),'مطعمك على بُعد خطوة');
+w.fcAuthMode('forgot');assert.strictEqual(t(),'نسيت كلمة المرور؟ يحدث ذلك.');
+const html=d.documentElement.innerHTML;
+assert(!html.includes('real Foodieclicks account'));assert(!html.includes('Demo only: sample'));
+console.log('auth-copy ok');
