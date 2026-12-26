@@ -1,0 +1,35 @@
+// Login polish: 2 tabs, forgot link, legal one language, consent+hint,
+// no hidden name field on sign-in, pill+glow kept, buttons <=44px.
+const assert=require('assert');const {w,errors}=require('./harness.cjs');
+const d=w.document;
+assert.strictEqual(d.querySelectorAll('#login .auth-tabs button').length,2,'two tabs');
+assert(!d.getElementById('authTabForgot'),'no forgot tab');
+w.fcAuthMode('signin');
+assert.strictEqual(d.getElementById('authForgotLink').style.display,'','forgot link visible on signin');
+assert(!d.getElementById('authName'),'no hidden Your name on signin');
+assert(!d.querySelector('#login .login-copy'),'no hidden login copy');
+let links=[...d.querySelectorAll('#authLegalNote a')];
+assert.strictEqual(links.length,2,'two legal links');
+assert(links.every(a=>!a.href.includes('-ar.html')),'EN legal only');
+w.fcAuthMode('signup');
+assert(d.getElementById('authName'),'name field appears on signup');
+assert.strictEqual(d.getElementById('authTitle').textContent,'Start your restaurant');
+assert(d.getElementById('authConsent').textContent.includes('Terms of Use'),'consent terms');
+assert(d.getElementById('authConsent').textContent.includes('Privacy Policy'),'consent privacy');
+assert(d.getElementById('authPassHint').textContent.includes('10'),'password hint');
+assert.strictEqual(d.getElementById('authForgotLink').style.display,'none','forgot link hidden on signup');
+w.setLang('ar');w.fcAuthMode('signup');
+links=[...d.querySelectorAll('#authLegalNote a')];
+assert(links.every(a=>a.href.includes('-ar.html')),'AR legal only');
+assert(d.getElementById('authDemoBtn').querySelector('svg'),'demo play svg');
+assert(!/[⧉⎘]/.test(d.getElementById('authDemoBtn').textContent),'no copy symbol');
+w.fcAuthMode('forgot');
+assert.strictEqual(d.getElementById('authTitle').textContent,'نسيت كلمة المرور؟ يحدث ذلك.');
+const css=d.querySelector('#login-glass-v2').textContent;
+assert(css.includes('rgba(38,45,61,.68)'),'more opaque card');
+assert(css.includes('border-radius:999px'),'pill kept');
+assert(css.includes('fcLoginBreathe'),'glow kept');
+assert(css.includes('height:44px!important'),'main button 44');
+assert(css.includes('height:40px!important'),'demo 40');
+assert.deepStrictEqual(errors,[],'no console errors: '+errors.join(';'));
+console.log('login-polish ok');

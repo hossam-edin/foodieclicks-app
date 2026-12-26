@@ -9,7 +9,7 @@ assert(wm.compareDocumentPosition(card)&4,'wordmark before card');
 const css=d.querySelector('#login-glass-v2').textContent;
 assert(css.includes('fcLoginBreathe'),'breathing amber glow');
 assert(css.includes('border-radius:999px'),'pill inputs/buttons');
-assert(css.includes('rgba(38,45,61,.42)'),'glass navy card');
+assert(css.includes('rgba(38,45,61,.68)'),'glass navy card');
 assert(css.includes('#login .login-copy{display:none!important}'),'no side copy, centered stack');
 for(const m of ['signin','signup','forgot']){w.fcAuthMode(m);
  assert(d.getElementById('authTitle').textContent.length>0,m+' title');}
