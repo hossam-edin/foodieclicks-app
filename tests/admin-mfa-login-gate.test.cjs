@@ -31,7 +31,9 @@ const tick=()=>new Promise(r=>setTimeout(r,60));
   // blocked: gate visible, app hidden
   assert(w.document.querySelector('#fcMfaGate'),'blocking code screen shown after password login');
   assert(w.document.querySelector('#app').style.display==='none','app not entered with password alone');
-  assert(w.document.body.textContent.includes('password alone is not enough'),'clear explanation shown');
+  assert(w.document.body.textContent.includes('Enter the 6-digit code from your authenticator app.'),'clear explanation shown');
+  assert(w.document.querySelector('#fcMfaGate .fc-mfa-card'),'glass MFA card shown');
+  assert(w.document.querySelector('#fcMfaGate .fc-mfa-wordmark'),'wordmark above MFA card');
   // wrong code stays blocked with error
   w.document.querySelector('#fcMfaGateCode').value='000000';
   await w.fcMfaGateVerify();await tick();
